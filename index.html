@@ -403,6 +403,17 @@ footer b{font-family:var(--hand);font-weight:700;color:var(--sun);font-size:30px
 .fri-sec{border-top:3px dashed var(--sun);margin-top:6px}
 .fri-sec .section-head h2{color:var(--sun)}
 .ws-sec{border-top-color:#B5541C}.ws-sec .section-head h2{color:#B5541C}
+.ws-video{margin:18px 0 0;background:#FFF6EE;border:2px solid #F0CDB4;border-radius:16px;padding:14px}
+.ws-video figcaption{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.ws-video figcaption b{color:#8A3A10;font-size:1.15rem}
+.ws-video figcaption span{color:#3E3A36}
+.ws-vbox{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#1d1d1d;max-width:760px}
+.ws-vbox iframe,.ws-play{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ws-play{padding:0;cursor:pointer;background:#1d1d1d}
+.ws-play img{width:100%;height:100%;object-fit:cover;display:block}
+.ws-pi{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:#C2185B;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;padding-left:6px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.ws-play:hover .ws-pi{background:#A3124C}.ws-play:focus-visible{outline:4px solid #FFE08A;outline-offset:-4px}
+.ws-vsrc{font-size:.85rem;color:#5B524B;margin:8px 0 0}
 #grid-ws{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}@media (max-width:620px){#grid-ws{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 #sup-h{color:var(--heart)}
 #sup-when{display:block;font-size:.58em;line-height:1.3;margin-top:4px}#sup-when:empty{display:none}
@@ -1437,6 +1448,17 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
     <div class="section-head"><h2 id="ws-h">סדנאות 🥟</h2>
       <p>סדנאות בישול חווייתיות. ההרשמה בטופס, ומועד הסדנה נקבע מול המנחה.</p></div>
     <div class="grid" id="grid-ws"></div>
+    <figure class="ws-video">
+      <figcaption><b>📺 הסדנה של אסיה הקטנה בכאן חדשות</b>
+        <span>אסיה הקטנה היא יצרנית שלנו, וגם אני והבן שלי השתתפנו בסדנה שצולמה לכתבה 💛 – ורד</span></figcaption>
+      <div class="ws-vbox">
+        <button type="button" class="ws-play" data-yt="7ta4w8LLBJ0" data-start="340" aria-label="ניגון הכתבה של כאן חדשות על סדנת הכיסונים של אסיה הקטנה (יוטיוב)">
+          <img src="https://i.ytimg.com/vi/7ta4w8LLBJ0/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+          <span class="ws-pi" aria-hidden="true">▶</span>
+        </button>
+      </div>
+      <p class="ws-vsrc">מתוך הכתבה "איך הצליחו הכיסונים לכבוש את הלב והחך של הישראלים?", כאן חדשות, נובמבר 2026. הסרטון נטען מיוטיוב רק אחרי לחיצה.</p>
+    </figure>
   </section>
   <section class="info" aria-label="חשוב לדעת">
     <div class="note"><h3>כשרות</h3><p>"כשר" כתוב רק אצל ספקים שיש להם תעודת כשרות. שאר המידע על כשרות נמסר על ידי הספקים עצמם, בלי פיקוח של גוף כשרות. לשאלות על כשרות יש לפנות לספק ישירות.</p></div>
@@ -2621,6 +2643,12 @@ document.addEventListener("click",e=>{if(!e.target.closest("#ed"))return;
 let AUTHP=null;function adminAuth(){if(!AUTHP)AUTHP=import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js").then(m=>new Promise(res=>{const a=m.getAuth(FB);const un=m.onAuthStateChanged(a,u=>{un();res(u||null)})})).catch(()=>null);return AUTHP}
 function adminCheck(){if(/admin/.test(location.hash)){OWNER=true;adminAuth();$("ed-open").hidden=false;renderMedia();if(/edit/.test(location.hash)){if(window!==window.top)$("ed-cancel").hidden=true;if(SITE_LOADED)edOpen();else WANT_EDIT=true}}}
 adminCheck();window.addEventListener("hashchange",adminCheck);
+</script>
+<script>
+document.addEventListener("click",e=>{const b=e.target.closest(".ws-play");if(!b)return;const f=document.createElement("iframe");
+f.src="https://www.youtube-nocookie.com/embed/"+b.dataset.yt+"?autoplay=1&rel=0&start="+(b.dataset.start||0);
+f.title="כאן חדשות: סדנת הכיסונים של אסיה הקטנה";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
+b.replaceWith(f);f.focus()});
 </script>
 </body>
 </html>
