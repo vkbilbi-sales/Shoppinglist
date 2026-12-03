@@ -160,6 +160,8 @@ details.pdesc div{white-space:pre-line;background:var(--bg);border-radius:10px;p
 .popt.fixed{opacity:.85;cursor:default}
 .popt.out{opacity:.45;cursor:not-allowed}
 .popt .soon{color:var(--heart);font-size:13px}
+.popt .qty button{width:38px;height:38px;font-size:21px}
+.popt .qty output{min-width:20px;font-size:17px}
 /* ערכת נושא איטליה */
 body.theme-italy{--bg:#FBF7EE;--leaf-soft:#E5F3EA;--leaf-deep:#0B6B39;--heart:#CD212A;
   background:#FBF7EE linear-gradient(0deg,transparent,transparent);
@@ -351,7 +353,7 @@ const F = FORMS[FID];
 const qty = {};
 const fqty = {};   // טעמים: כמה מכל טעם
 const FORIG = {};
-const PSEL = {};   // בחירת פיצות בתוך כל מארז: PSEL[מוצר] = [[טעם, טעם], ...] – רשימה לכל מארז
+const PSEL = {};   // הפיצות שנבחרו לכל מבצע: PSEL[מוצר] = [טעם, טעם, ...] (n × כמות המבצעים)
 const isPick = p => p && p.pick && Number(p.pick.n) > 0;
 const inlinePick = () => CFG && CFG.products.some(isPick);
 const ORIG = {};   // הכמויות שכבר היו בהזמנה הקיימת (לחישוב מה שנשאר במלאי)
@@ -573,62 +575,89 @@ function pickFlavors(p) {
   const from = p.pick.from && p.pick.from.length ? p.pick.from : CFG.flavors.map(f => f.id);
   return from.map(id => CFG.flavors.find(f => f.id === id)).filter(Boolean);
 }
-function packDone(p, i) { return ((PSEL[p.id] || [])[i] || []).length === Number(p.pick.n); }
+function pickNeed(p) { return Number(p.pick.n) * (qty[p.id] || 0); }
+function packDone(p) { return (PSEL[p.id] || []).length === pickNeed(p); }
+/* חלון אחד לכל מבצע: אם הזמינו 2 מבצעים של 2 פיצות – בוחרים 4 פיצות. אפשר כמה מאותו סוג */
 function renderPicks(p) {
   const box = $("picks-" + p.id);
   if (!box) return;
-  const n = Number(p.pick.n), cnt = qty[p.id] || 0;
-  const sel = PSEL[p.id] = (PSEL[p.id] || []).slice(0, cnt);
-  while (sel.length < cnt) sel.push([]);
+  const need = pickNeed(p), cnt = qty[p.id] || 0;
+  PSEL[p.id] = (PSEL[p.id] || []).slice(0, need);
   box.innerHTML = "";
+  if (!cnt) return;
   const imgs = CFG.images || {};
-  sel.forEach((chosen, i) => {
-    const fs = el("fieldset", { class: "pack", id: "pack-" + p.id + "-" + i });
-    fs.append(el("legend", {}, (cnt > 1 ? "מארז " + (i + 1) + ": " : "") + (n === 1 ? "בחרו פיצה מיוחדת אחת" : "בחרו " + n + " פיצות מיוחדות")));
-    const st = el("p", { class: "pst", "aria-live": "polite" });
-    fs.append(st);
-    (p.pick.fixed || []).forEach(name => {
-      const lab = el("label", { class: "popt fixed" });
-      const cb = el("input", { type: "checkbox" }); cb.checked = true; cb.disabled = true;
-      const fp = CFG.products.find(x => x.name === name);
-      const src = fp && (imgs[fp.img] || (/^https:\/\//.test(String(fp.img || "")) ? fp.img : ""));
-      lab.append(cb); if (src) lab.append(el("img", { src: src, alt: "" }));
-      lab.append(el("span", {}, name + " ✓ כלולה במבצע"));
-      fs.append(lab);
-    });
-    pickFlavors(p).forEach(f => {
+  const fs = el("fieldset", { class: "pack", id: "pack-" + p.id });
+  fs.append(el("legend", {}, need === 1 ? "בחרו פיצה מיוחדת אחת" : "בחרו " + need + " פיצות מיוחדות (אפשר גם כמה מאותו סוג)"));
+  const st = el("p", { class: "pst", "aria-live": "polite" });
+  fs.append(st);
+  (p.pick.fixed || []).forEach(name => {
+    const lab = el("div", { class: "popt fixed" });
+    const fp = CFG.products.find(x => x.name === name);
+    const src = fp && (imgs[fp.img] || (/^https:\/\//.test(String(fp.img || "")) ? fp.img : ""));
+    lab.append(el("span", { "aria-hidden": "true" }, "✅")); if (src) lab.append(el("img", { src: src, alt: "" }));
+    lab.append(el("span", {}, name + (cnt > 1 ? " × " + cnt : "") + " – כלולה במבצע"));
+    fs.append(lab);
+  });
+  const status = () => {
+    const k = PSEL[p.id].length;
+    fs.className = "pack " + (k === need ? "ok" : "need");
+    st.textContent = k === need ? "✓ נבחר" + (need > 1 ? "ו " + need + " פיצות" : "ה") : (need === 1 ? "חובה לבחור פיצה אחת" : "נבחרו " + k + " מתוך " + need + " – חובה לבחור " + need);
+  };
+  pickFlavors(p).forEach(f => {
+    const count = () => PSEL[p.id].filter(x => x === f.id).length;
+    const out = f.soldOut && !((FORIG[f.id] || 0) > 0 && count() > 0);
+    const src = imgs[f.img] || (/^https:\/\//.test(String(f.img || "")) ? f.img : "");
+    if (need === 1) {
       const lab = el("label", { class: "popt" });
-      const inp = el("input", { type: n === 1 ? "radio" : "checkbox", name: "pk-" + p.id + "-" + i, value: f.id });
-      inp.checked = chosen.includes(f.id);
-      const prevHad = (FORIG[f.id] || 0) > 0 && inp.checked;
-      const out = f.soldOut && !prevHad;
+      const inp = el("input", { type: "radio", name: "pk-" + p.id, value: f.id });
+      inp.checked = count() > 0;
       if (out) { inp.disabled = true; lab.classList.add("out"); }
-      inp.onchange = () => {
-        let c = PSEL[p.id][i];
-        if (n === 1) c = inp.checked ? [f.id] : [];
-        else if (inp.checked) { if (c.length >= n) { inp.checked = false; $("err").textContent = "במארז הזה בוחרים רק " + n + " פיצות. כדי להחליף, קודם מורידים סימון מפיצה אחרת."; return; } c = c.concat(f.id); }
-        else c = c.filter(x => x !== f.id);
-        PSEL[p.id][i] = c; $("err").textContent = ""; status();
-      };
-      const src = imgs[f.img] || (/^https:\/\//.test(String(f.img || "")) ? f.img : "");
+      inp.onchange = () => { PSEL[p.id] = inp.checked ? [f.id] : []; $("err").textContent = ""; status(); };
       lab.append(inp); if (src) lab.append(el("img", { src: src, alt: "" }));
       lab.append(el("span", {}, f.name)); if (out) lab.append(el("span", { class: "soon" }, "אזל"));
       fs.append(lab);
-    });
-    const status = () => {
-      const k = PSEL[p.id][i].length;
-      fs.className = "pack " + (k === n ? "ok" : "need");
-      st.textContent = k === n ? "✓ נבחר" + (n > 1 ? "ו " + n + " פיצות" : "ה") : (n === 1 ? "חובה לבחור פיצה אחת" : "נבחרו " + k + " מתוך " + n + " – חובה לבחור " + n);
+      return;
+    }
+    const row = el("div", { class: "popt" + (out ? " out" : "") });
+    if (src) row.append(el("img", { src: src, alt: "" }));
+    row.append(el("span", { style: "flex:1" }, f.name));
+    if (out) row.append(el("span", { class: "soon" }, "אזל"));
+    const q = el("div", { class: "qty" });
+    const minus = el("button", { type: "button", "aria-label": "פחות " + f.name }, "−");
+    const o = el("output", { "aria-live": "polite", "aria-label": "כמות " + f.name }, String(count()));
+    const plus = el("button", { type: "button", class: "plus", "aria-label": "עוד " + f.name }, "+");
+    plus.onclick = () => {
+      if (PSEL[p.id].length >= need) { $("err").textContent = "כבר בחרת " + need + " פיצות. כדי להחליף, קודם מורידים פיצה אחרת."; return; }
+      PSEL[p.id] = PSEL[p.id].concat(f.id); o.textContent = count(); $("err").textContent = ""; status();
     };
-    status();
-    box.appendChild(fs);
+    minus.onclick = () => {
+      const c = PSEL[p.id], k = c.lastIndexOf(f.id);
+      if (k < 0) return;
+      PSEL[p.id] = c.slice(0, k).concat(c.slice(k + 1)); o.textContent = count(); status();
+    };
+    if (out) { plus.disabled = true; if (!count()) minus.disabled = true; }
+    q.append(plus, o, minus);
+    row.append(q);
+    fs.append(row);
   });
+  status();
+  box.appendChild(fs);
+}
+/* לשרת נשלחות הבחירות מחולקות למארזים (n פיצות בכל מארז) */
+function picksForServer() {
+  const out = {};
+  CFG.products.filter(isPick).forEach(p => {
+    const n = Number(p.pick.n), all = (PSEL[p.id] || []).slice(0, pickNeed(p));
+    out[p.id] = [];
+    for (let i = 0; i < all.length; i += n) out[p.id].push(all.slice(i, i + n));
+  });
+  return out;
 }
 /* הטעמים לשליחה מחושבים מהבחירות שבתוך המארזים */
 function syncPicks() {
   if (!inlinePick()) return;
   Object.keys(fqty).forEach(k => fqty[k] = 0);
-  CFG.products.filter(isPick).forEach(p => (PSEL[p.id] || []).slice(0, qty[p.id] || 0).forEach(c => c.forEach(f => { if (f in fqty) fqty[f]++; })));
+  CFG.products.filter(isPick).forEach(p => (PSEL[p.id] || []).slice(0, pickNeed(p)).forEach(f => { if (f in fqty) fqty[f]++; }));
 }
 
 /* טעמים: אחרי בחירת המארזים מסמנים כמה מכל טעם, עד שהמספר שווה לגודל המארזים */
@@ -703,9 +732,9 @@ function validate() {
   const lowP = CFG.products.find(p => qty[p.id] > 0 && Number(p.min) > 1 && qty[p.id] < Number(p.min));
   if (lowP) return "מ" + lowP.name + " מזמינים לפחות " + lowP.min;
   if (inlinePick()) {
-    for (const p of CFG.products.filter(isPick)) for (let i = 0; i < (qty[p.id] || 0); i++) if (!packDone(p, i)) {
-      const fs = $("pack-" + p.id + "-" + i); if (fs) fs.scrollIntoView({ behavior: "smooth", block: "center" });
-      return "צריך לבחור את הפיצות ב" + p.name.replace(/^🔥\s*/, "") + ((qty[p.id] || 0) > 1 ? " (מארז " + (i + 1) + ")" : "");
+    for (const p of CFG.products.filter(isPick)) if (qty[p.id] && !packDone(p)) {
+      const fs = $("pack-" + p.id); if (fs) fs.scrollIntoView({ behavior: "smooth", block: "center" });
+      return "צריך לבחור " + pickNeed(p) + " פיצות ב" + p.name.replace(/^🔥\s*/, "") + " (נבחרו " + (PSEL[p.id] || []).length + ")";
     }
     syncPicks();
   } else if (CFG.flavors && CFG.flavors.length) {
@@ -730,7 +759,7 @@ $("send").onclick = async () => {
   const data = {
     token: CUR_TOKEN, name: $("name").value.trim().replace(/\s+/g, " "), phone: $("phone").value.trim(), email: $("email").value.trim(),
     point: radio("point"), city: $("city").value.trim(), location: radio("loc"), date: $("date").value,
-    notes: $("notes").value, qty: qty, flav: (syncPicks(), fqty), picks: inlinePick() ? PSEL : undefined, agree: true,
+    notes: $("notes").value, qty: qty, flav: (syncPicks(), fqty), picks: inlinePick() ? picksForServer() : undefined, agree: true,
     siteUrl: location.origin + location.pathname + "?f=" + FID,
   };
   try {
@@ -832,7 +861,7 @@ function fillOrder(o, token, fromDevice) {
   document.querySelectorAll("input[name=loc]").forEach(r => r.checked = r.value === o.location);
   Object.keys(o.qty || {}).forEach(k => { if (k in qty) { qty[k] = o.qty[k]; ORIG[k] = o.qty[k]; } });
   Object.keys(o.flav || {}).forEach(k => { if (k in fqty) { fqty[k] = o.flav[k]; FORIG[k] = o.flav[k]; } });
-  Object.keys(o.picks || {}).forEach(k => { if (Array.isArray(o.picks[k])) PSEL[k] = o.picks[k].map(a => Array.isArray(a) ? a.slice() : []); });
+  Object.keys(o.picks || {}).forEach(k => { if (Array.isArray(o.picks[k])) PSEL[k] = [].concat(...o.picks[k].map(a => Array.isArray(a) ? a : [])); });
   renderProds();
   if (CFG.flavors && CFG.flavors.length) renderFlavors();
   $("agree").checked = true;
