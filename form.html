@@ -139,6 +139,12 @@ details.pdesc summary{cursor:pointer;color:var(--leaf-deep);font-weight:700;list
 details.pdesc summary::before{content:"▸ ";}
 details.pdesc[open] summary::before{content:"▾ ";}
 details.pdesc div{white-space:pre-line;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:4px;line-height:1.6;color:var(--ink)}
+/* קטעים נפתחים בכרטיס הפתיחה: המלצות לקוחות, מתכונים */
+details.sec{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:#fff}
+details.sec summary{cursor:pointer;font-weight:800;color:var(--c);font-size:16.5px}
+details.sec .stext{white-space:pre-line;line-height:1.65;margin-top:6px}
+details.sec .sgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+details.sec .sgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;cursor:zoom-in}
 /* מחיר מבצע ותגית */
 .pwas{color:var(--muted);font-weight:600;margin-inline-start:8px;font-size:15px}
 .pbadges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:3px}
@@ -208,6 +214,7 @@ body.theme-italy .card h2{color:#0B6B39}
         <p class="rec" id="rec" hidden></p>
         <p class="gift" id="gift" hidden></p>
         <p class="desc" id="desc"></p>
+        <div id="sections"></div>
         <div class="facts" id="facts" hidden></div>
         <p class="muted" id="schedule" hidden></p>
         <a id="calLink" target="_blank" rel="noopener" hidden>📅 לצפייה בתאריכים הפנויים</a>
@@ -340,6 +347,9 @@ const FORMS = {
   noorz: { api: "https://script.google.com/macros/s/AKfycbys_RecQ1hgUSeTh-IH9wSuDKNetnIs0YSjdA5uMoIoztVTbr9jQ0pQHT4EjP19j2iu/exec", emoji: "🍪", illu: "img/noorz-illu.svg", color: "#8A4B2A", noun: "הזמנה",
           weekly: true,
           pitch: "🍪 נור׳ז קוקיז לחנוכה – קינוח עבה עם מילויים, בין סופלה לעוגייה! מארזים של 4, 6 או 8 בטעמים לבחירה.\n⏰ ההזמנות נסגרות ביום שלישי 1.12 ב-14:00, חלוקה ביום רביעי 2.12.", cta: "להזמנה" },
+  hanoch: { api: "https://script.google.com/macros/s/AKfycbzo4Tiqw1jEaeTHv54VRN0xCSQHxdYFs_sDDPu3ryNcAQwC5ld6FWgD1Qr1SoZHW7wWcg/exec", emoji: "🫓", illu: "img/hanoch-illu.svg", color: "#B5651D", noun: "הזמנה",
+          weekly: true,
+          pitch: "🫓 הבצקים של חנוך – ג'חנון קפוא או אפוי, קובנות, כדורי בצק לפיצה ולחצ'פורי, לחמניות שום, סחוג וקינוחים. הכול בעבודת יד!", cta: "להזמנה" },
   napoli: { api: "https://script.google.com/macros/s/AKfycbyAohDSTGa_gOkXlsFeEyT9jVA5p5PM7avrPmlW-V2zxdwyMcBx9qRiAjr3LkYEOJXYEg/exec", emoji: "🍕", illu: "img/napoli-illu.svg", color: "#008C45", noun: "הזמנה", theme: "italy",
           weekly: true,
           pitch: "🍕 אלי נאפולי – פיצה נפוליטנית אמיתית מהטאבון: פיצות מוכנות, ערכות להכנה בבית וכדורי בצק בהתפחה של 48 שעות!", cta: "להזמנה" },
@@ -411,6 +421,18 @@ function render() {
   if (c.recommend) { $("rec").hidden = false; $("rec").textContent = "👈 " + c.recommend; }
   if (c.gift) { $("gift").hidden = false; $("gift").textContent = "🎁 " + c.gift; }
   $("desc").textContent = c.description || "";
+  (c.sections || []).forEach((sc, i) => {
+    const d = el("details", { class: "sec" });
+    if (sc.open) d.open = true;
+    d.append(el("summary", {}, sc.title || ""));
+    if (sc.text) d.append(el("div", { class: "stext" }, sc.text));
+    if (sc.imgs && sc.imgs.length) {
+      const g = el("div", { class: "sgal" });
+      sc.imgs.forEach((u, k) => { const im = el("img", { src: u, alt: (sc.title || "") + " " + (k + 1), loading: "lazy", tabindex: "0", role: "button" }); im.onclick = () => zoom(u, sc.title); im.onkeydown = e => { if (e.key === "Enter") zoom(u, sc.title); }; g.append(im); });
+      d.append(g);
+    }
+    $("sections").append(d);
+  });
   if (c.schedule) { $("schedule").hidden = false; $("schedule").textContent = c.schedule; }
   if (c.calendarUrl) { $("calLink").hidden = false; $("calLink").href = c.calendarUrl; }
   if (c.learn && c.learn.length) {
@@ -490,7 +512,10 @@ const norm = s => String(s || "").replace(/שליחות/g, "").replace(/תקוו
 const COURIER = "שליחות ";
 function pointOptions() {
   if (CFG.pointsFromSite && (SITE_OK || !(CFG.points && CFG.points.length))) {
-    return SITE_POINTS.map(p => String(p.n).trim()).concat(SITE_COURIERS.map(c => COURIER + String(c.area).trim()));
+    /* pointsOnly: ספק שמגיע רק לחלק מהנקודות (למשל חנוך – גני תקוה בלבד). שליחים רק מאותם אזורים */
+    const only = Array.isArray(CFG.pointsOnly) && CFG.pointsOnly.length ? CFG.pointsOnly.map(norm) : null;
+    const ok = n => !only || only.some(o => norm(n).includes(o) || o.includes(norm(n)));
+    return SITE_POINTS.filter(p => ok(p.n)).map(p => String(p.n).trim()).concat(SITE_COURIERS.filter(c => ok(c.area)).map(c => COURIER + String(c.area).trim()));
   }
   return CFG.points || [];
 }
@@ -547,6 +572,7 @@ function renderProds() {
     if (p.desc) { const dd = el("details", { class: "pdesc" }); dd.append(el("summary", {}, "פרטים והוראות"), el("div", {}, p.desc)); t.append(dd); }
     if (p.locked) t.append(el("div", { class: "plock" }, p.lockNote || "ההזמנה למוצר הזה נסגרה"));
     const pr = el("div", { class: "pprice" }, p.price + " ₪");
+    if (Array.isArray(p.tiers) && p.tiers.length) t.append(el("div", { class: "pnote tiers" }, "💰 " + p.tiers.map(x => "מ-" + x[0] + (p.group ? " " + p.group : "") + ": " + x[1] + " ₪ ליחידה").join(" · ") + (p.group ? " (אפשר לשלב סוגים)" : "")));
     if (p.was && p.was > p.price) { const w = el("span", { class: "pwas" }, "במקום "); w.append(el("s", {}, p.was + " ₪")); pr.append(w); }
     t.append(pr);
     info.appendChild(t);
@@ -575,6 +601,7 @@ function pickFlavors(p) {
   const from = p.pick.from && p.pick.from.length ? p.pick.from : CFG.flavors.map(f => f.id);
   return from.map(id => CFG.flavors.find(f => f.id === id)).filter(Boolean);
 }
+function pickWord(p) { return p.pick.word || "פיצות"; }
 function pickNeed(p) { return Number(p.pick.n) * (qty[p.id] || 0); }
 function packDone(p) { return (PSEL[p.id] || []).length === pickNeed(p); }
 /* חלון אחד לכל מבצע: אם הזמינו 2 מבצעים של 2 פיצות – בוחרים 4 פיצות. אפשר כמה מאותו סוג */
@@ -587,7 +614,8 @@ function renderPicks(p) {
   if (!cnt) return;
   const imgs = CFG.images || {};
   const fs = el("fieldset", { class: "pack", id: "pack-" + p.id });
-  fs.append(el("legend", {}, need === 1 ? "בחרו פיצה מיוחדת אחת" : "בחרו " + need + " פיצות מיוחדות (אפשר גם כמה מאותו סוג)"));
+  const PW = pickWord(p);
+  fs.append(el("legend", {}, need === 1 ? (p.pick.label || "בחרו פיצה מיוחדת אחת") : (p.pick.labelN ? p.pick.labelN.replace("{n}", need) : "בחרו " + need + " פיצות מיוחדות (אפשר גם כמה מאותו סוג)")));
   const st = el("p", { class: "pst", "aria-live": "polite" });
   fs.append(st);
   (p.pick.fixed || []).forEach(name => {
@@ -601,7 +629,7 @@ function renderPicks(p) {
   const status = () => {
     const k = PSEL[p.id].length;
     fs.className = "pack " + (k === need ? "ok" : "need");
-    st.textContent = k === need ? "✓ נבחר" + (need > 1 ? "ו " + need + " פיצות" : "ה") : (need === 1 ? "חובה לבחור פיצה אחת" : "נבחרו " + k + " מתוך " + need + " – חובה לבחור " + need);
+    st.textContent = k === need ? "✓ נבחר" + (need > 1 ? "ו " + need + " " + PW : (p.pick.label ? "" : "ה")) : (need === 1 ? (p.pick.label ? "חובה לבחור" : "חובה לבחור פיצה אחת") : "נבחרו " + k + " מתוך " + need + " – חובה לבחור " + need);
   };
   pickFlavors(p).forEach(f => {
     const count = () => PSEL[p.id].filter(x => x === f.id).length;
@@ -627,7 +655,7 @@ function renderPicks(p) {
     const o = el("output", { "aria-live": "polite", "aria-label": "כמות " + f.name }, String(count()));
     const plus = el("button", { type: "button", class: "plus", "aria-label": "עוד " + f.name }, "+");
     plus.onclick = () => {
-      if (PSEL[p.id].length >= need) { $("err").textContent = "כבר בחרת " + need + " פיצות. כדי להחליף, קודם מורידים פיצה אחרת."; return; }
+      if (PSEL[p.id].length >= need) { $("err").textContent = "כבר בחרת " + need + " " + PW + ". כדי להחליף, קודם מורידים אחת אחרת."; return; }
       PSEL[p.id] = PSEL[p.id].concat(f.id); o.textContent = count(); $("err").textContent = ""; status();
     };
     minus.onclick = () => {
@@ -722,7 +750,15 @@ function zoom(src, label) {
 }
 $("hero").onclick = () => zoom($("hero").src, CFG && CFG.title);
 
-function calc() { return CFG.products.reduce((s, p) => s + (qty[p.id] || 0) * p.price, 0); }
+/* מחיר לפי כמות: tiers = [[כמות, מחיר ליחידה], ...]; group = מוצרים שנספרים יחד (למשל כל הקינוחים) */
+function unitPrice(p) {
+  if (!Array.isArray(p.tiers) || !p.tiers.length) return p.price;
+  const n = CFG.products.filter(x => x === p || (p.group && x.group === p.group)).reduce((s, x) => s + (qty[x.id] || 0), 0);
+  let pr = p.price;
+  p.tiers.forEach(t => { if (n >= Number(t[0]) && Number(t[1]) < pr) pr = Number(t[1]); });
+  return pr;
+}
+function calc() { return CFG.products.reduce((s, p) => s + (qty[p.id] || 0) * unitPrice(p), 0); }
 function total() { $("total").textContent = calc() + " ₪"; $("total2").textContent = calc() + " ₪"; counter(); }
 const radio = n => { const r = document.querySelector(`input[name=${n}]:checked`); return r ? r.value : ""; };
 
@@ -734,7 +770,7 @@ function validate() {
   if (inlinePick()) {
     for (const p of CFG.products.filter(isPick)) if (qty[p.id] && !packDone(p)) {
       const fs = $("pack-" + p.id); if (fs) fs.scrollIntoView({ behavior: "smooth", block: "center" });
-      return "צריך לבחור " + pickNeed(p) + " פיצות ב" + p.name.replace(/^🔥\s*/, "") + " (נבחרו " + (PSEL[p.id] || []).length + ")";
+      return "צריך לבחור " + (p.pick.label && pickNeed(p) === 1 ? "" : pickNeed(p) + " " + pickWord(p) + " ") + "ב" + p.name.replace(/^🔥\s*/, "") + " (נבחרו " + (PSEL[p.id] || []).length + ")";
     }
     syncPicks();
   } else if (CFG.flavors && CFG.flavors.length) {

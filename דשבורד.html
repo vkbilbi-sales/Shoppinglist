@@ -226,7 +226,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     }
 
     // לינק שיתוף עם שם הטופס (תצוגה מקדימה בוואטסאפ) – לכל טופס שיש לו דף ב-f/
-    const FPAGES = ["eggs", "asia", "erlich", "noorz", "napoli"];
+    const FPAGES = ["eggs", "asia", "erlich", "noorz", "napoli", "hanoch"];
     const shareUrl = u => { const m = String(u || "").match(/^(.*\/)form\.html\?f=([\w-]+)$/); return m && FPAGES.includes(m[2]) ? m[1] + "f/" + m[2] + ".html" : u; };
     // ארכיון פרטי לכל טופס (קובץ נפרד שרק ורד רואה – הספק רואה רק את ההזמנות הנוכחיות)
     const ARCH = {
