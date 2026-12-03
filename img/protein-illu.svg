@@ -1,14 +1,15 @@
 <svg viewBox="0 0 320 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="50 גרם חלבון – משקולת, ברק וקערת אוכל">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B2BD6"/><stop offset=".5" stop-color="#E0338F"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient>
+    <linearGradient id="ttl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E0338F"/><stop offset="1" stop-color="#FF7A00"/></linearGradient>
     <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF36B"/><stop offset="1" stop-color="#FFB700"/></linearGradient>
     <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3A6"/><stop offset="1" stop-color="#0E8F73"/></linearGradient>
     <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5f6e"/><stop offset="1" stop-color="#1f2230"/></linearGradient>
   </defs>
-  <rect x="4" y="4" width="312" height="202" rx="28" fill="url(#bg)"/>
-  <g fill="#fff" opacity=".55"><circle cx="34" cy="34" r="3"/><circle cx="290" cy="40" r="2.5"/><circle cx="270" cy="178" r="3"/><circle cx="46" cy="170" r="2"/><circle cx="160" cy="24" r="2"/></g>
-  <path d="M28 70l6-14 6 14-14-6 14 0z" fill="#FFF36B" opacity=".9"/>
-  <path d="M286 118l5-11 5 11-11-5 11 0z" fill="#FFF36B" opacity=".9"/>
+  <ellipse cx="160" cy="150" rx="140" ry="10" fill="#000" opacity=".08"/>
+  <g fill="#FF8A1F" opacity=".6"><circle cx="34" cy="34" r="3"/><circle cx="290" cy="40" r="2.5"/><circle cx="270" cy="178" r="3"/><circle cx="46" cy="170" r="2"/><circle cx="160" cy="24" r="2"/></g>
+  <path d="M28 70l6-14 6 14-14-6 14 0z" fill="#FFB700" opacity=".9"/>
+  <path d="M286 118l5-11 5 11-11-5 11 0z" fill="#E0338F" opacity=".9"/>
   <!-- משקולת -->
   <g transform="rotate(-18 92 112)">
     <rect x="48" y="104" width="88" height="14" rx="7" fill="#d9dbe3"/>
@@ -16,9 +17,9 @@
     <rect x="130" y="84" width="20" height="54" rx="6" fill="url(#steel)"/><rect x="148" y="92" width="14" height="38" rx="5" fill="url(#steel)"/>
   </g>
   <!-- ברק -->
-  <path d="M168 34l-26 52h22l-12 44 40-58h-24l14-38z" fill="url(#bolt)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M168 34l-26 52h22l-12 44 40-58h-24l14-38z" fill="url(#bolt)" stroke="#E8590C" stroke-width="2.5" stroke-linejoin="round"/>
   <!-- קערה עם אוכל -->
-  <ellipse cx="248" cy="96" rx="52" ry="14" fill="#FFF4DD"/>
+  <ellipse cx="248" cy="96" rx="52" ry="14" fill="#FFF4DD" stroke="#e8dcc2" stroke-width="1.5"/>
   <circle cx="226" cy="90" r="9" fill="#FFFFFF"/><circle cx="226" cy="90" r="5" fill="#FFB700"/>
   <rect x="240" y="80" width="11" height="11" rx="2.5" fill="#B5652A"/><rect x="252" y="85" width="11" height="11" rx="2.5" fill="#9C5424"/>
   <path d="M266 84c8-5 16-1 18 5-8 4-15 1-18-5z" fill="#5BD15B"/><circle cx="279" cy="95" r="4" fill="#FF4D4D"/><circle cx="212" cy="96" r="3.5" fill="#FF4D4D"/>
@@ -26,7 +27,7 @@
   <path d="M206 108c8 14 22 22 40 24" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".45"/>
   <!-- כותרת -->
   <g font-family="Heebo, Assistant, Arial, sans-serif" font-weight="900" text-anchor="middle" direction="rtl">
-    <text x="160" y="186" font-size="34" fill="#2b0a5e" opacity=".35" dx="2" dy="2">50 גרם חלבון</text>
-    <text x="160" y="186" font-size="34" fill="#FFFFFF" stroke="#2b0a5e" stroke-width="1.2" paint-order="stroke">50 גרם חלבון</text>
+    <text x="160" y="190" font-size="34" fill="#7a2a00" opacity=".18" dx="2" dy="2">50 גרם חלבון</text>
+    <text x="160" y="190" font-size="34" fill="url(#ttl)">50 גרם חלבון</text>
   </g>
 </svg>
