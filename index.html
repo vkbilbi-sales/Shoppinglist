@@ -1809,16 +1809,23 @@ function wkIdx(y,mo,d){return Math.floor((Date.UTC(y,mo,d)/864e5+4)/7)}
 function freqNext(s,D){if(s.ps)return null;D=D||DIST;const fq=+s.fq,m=String(s.na||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);if(fq===-1){if(!m)return{now:false,w:-1,date:null,after:null,irr:1};const a=wkIdx(+m[1],+m[2]-1,+m[3]),cur=wkIdx(D.y,D.mo,D.d);if(a<cur)return{now:false,w:-1,date:null,after:null,irr:1};return{now:a===cur,w:a-cur,date:new Date(Date.UTC(+m[1],+m[2]-1,+m[3])),after:null,irr:1}}if(!(fq>0)||!m||!D)return null;
   const a=wkIdx(+m[1],+m[2]-1,+m[3]),cur=wkIdx(D.y,D.mo,D.d),n=cur+(((a-cur)%fq)+fq)%fq,sun=n*7-4,off=s.f?5:(n===cur?D.wd:3);
   return{now:n===cur,w:n-cur,date:new Date((sun+off)*864e5),after:new Date((sun+off+fq*7)*864e5)}}
+/* the arrival dates shown to customers also respect the dashboard's "this week" switch (s.ov) */
+function freqEff(s,D){const r=freqNext(s,D);D=D||DIST;if(!r||!D||!s.ov)return r;const cur=wkIdx(D.y,D.mo,D.d);if(s.ov.w!==cur)return r;
+  const fq=+s.fq;
+  if(!s.ov.o){if(!r.now)return r;if(r.irr||!(fq>0))return{now:false,w:-1,date:null,after:null,irr:1};
+    return{now:false,w:fq,date:new Date(r.date.getTime()+fq*7*864e5),after:r.after?new Date(r.after.getTime()+fq*7*864e5):null}}
+  if(r.now)return r;const sun=cur*7-4,off=s.f?5:D.wd;
+  return{now:true,w:0,date:new Date((sun+off)*864e5),after:r.date||null,irr:r.irr}}
 function fqTxt(fq){fq=+fq;return fq===-1?"לא קבוע":fq===1?"כל שבוע":fq===2?"כל שבועיים":"כל "+fq+" שבועות"}
 function dTxt(dt,wd){return (wd?"יום "+DAYN[dt.getUTCDay()]+" ":"")+dt.getUTCDate()+"."+(dt.getUTCMonth()+1)}
 function applyFreq(){const cur=DIST?wkIdx(DIST.y,DIST.mo,DIST.d):null;(DATA.suppliers||[]).forEach(s=>{if(s.ps){s.o=0;s.nx=0;return}const r=freqNext(s);if(r){if(s.ov&&s.ov.w===cur){s.o=s.ov.o?1:0;s.nx=0;return}s.o=r.now?1:0;s.nx=!r.now&&r.w===1?1:0}})}
-function freqLine(s){const r=freqNext(s);if(!r||+s.fq===1||r.irr)return "";
+function freqLine(s){const r=freqEff(s);if(!r||+s.fq===1||r.irr)return "";
   return r.now?`<p class="c-freq"><span aria-hidden="true">🔁</span> מגיע ${fqTxt(s.fq)} · ההגעה שאחרי: ${dTxt(r.after)}</p>`:""}
-function nextLine(s){const r=freqNext(s);if(!r)return '<p class="c-status st-next"><i aria-hidden="true"></i>מגיע בשבוע הבא</p>';
+function nextLine(s){const r=freqEff(s);if(!r)return '<p class="c-status st-next"><i aria-hidden="true"></i>מגיע בשבוע הבא</p>';
   if(!r.date)return `<p class="c-status st-next"><i aria-hidden="true"></i>מגיע בתדירות לא קבועה</p><p class="c-nextarr"><span aria-hidden="true">🗓️</span> התאריך הבא יעודכן בקרוב</p>`;
   const tp=ilParts(Date.now()),days=Math.round((r.date-Date.UTC(tp.y,tp.mo,tp.d))/864e5);
   return `<p class="c-status st-next"><i aria-hidden="true"></i>${r.irr?"מגיע בתדירות לא קבועה":"מגיע "+fqTxt(s.fq)}</p><p class="c-nextarr"><span aria-hidden="true">🗓️</span> ההגעה הבאה: <b class="nw">${dTxt(r.date,1)}</b>${days>0?` <span class="c-in">(בעוד ${days===1?"יום":days+" ימים"})</span>`:""}</p>`}
-function arrInfo(s){if(s.ps)return null;const r=freqNext(s);if(r)return r;if(+s.fq||!(s.o||s.nx))return null;
+function arrInfo(s){if(s.ps)return null;const r=freqEff(s);if(r)return r;if(+s.fq||!(s.o||s.nx))return null;
   const w=s.o?0:1,dt=new Date(Date.UTC(DIST.y,DIST.mo,DIST.d+7*w+(s.f?2:0)));return{now:!w,w,date:dt,after:null,wk:1}}
 function renderArrivals(){const box=$("arr-list");if(!box||!DIST)return;const A=(DATA.suppliers||[]).filter(s=>arrInfo(s));
   const sec=$("arr-board");if(sec)sec.hidden=!A.length;if(!A.length){box.innerHTML="";return}
