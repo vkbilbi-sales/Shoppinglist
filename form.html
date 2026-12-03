@@ -185,7 +185,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:8px}
 
       <section class="card" id="flavCard" hidden aria-labelledby="flavTitle">
         <h2 id="flavTitle">בוחרים טעמים</h2>
-        <p class="muted" style="margin-top:-4px">אפשר לבחור כמה מאותו טעם. מספר העוגיות צריך להיות שווה לגודל המארזים.</p>
+        <p class="muted" style="margin-top:-4px" id="flavHelp">אפשר לבחור כמה מאותו טעם. מספר העוגיות צריך להיות שווה לגודל המארזים.</p>
         <div class="counter" id="counter" aria-live="polite"></div>
         <div class="flav" id="flav"></div>
       </section>
@@ -296,6 +296,9 @@ const FORMS = {
   noorz: { api: "https://script.google.com/macros/s/AKfycbys_RecQ1hgUSeTh-IH9wSuDKNetnIs0YSjdA5uMoIoztVTbr9jQ0pQHT4EjP19j2iu/exec", emoji: "🍪", illu: "img/noorz-illu.svg", color: "#8A4B2A", noun: "הזמנה",
           weekly: true,
           pitch: "🍪 נור׳ז קוקיז לחנוכה – קינוח עבה עם מילויים, בין סופלה לעוגייה! מארזים של 4, 6 או 8 בטעמים לבחירה.\n⏰ ההזמנות נסגרות ביום שלישי 1.12 ב-14:00, חלוקה ביום רביעי 2.12.", cta: "להזמנה" },
+  napoli: { api: "", emoji: "🍕", illu: "img/napoli-illu.svg", color: "#B8322A", noun: "הזמנה",
+          weekly: true,
+          pitch: "🍕 אלי נאפולי – פיצה נפוליטנית אמיתית מהטאבון: פיצות מוכנות, ערכות להכנה בבית וכדורי בצק בהתפחה של 48 שעות!", cta: "להזמנה" },
 };
 
 const $ = id => document.getElementById(id);
@@ -372,7 +375,12 @@ function render() {
   c.flavors = (c.flavors || []).filter(f => !f.hidden);
   c.flavors.forEach(f => fqty[f.id] = 0);
   renderProds();
-  if (c.flavors.length) { $("flavCard").hidden = false; $("prodTitle").textContent = "כמה מארזים?"; renderFlavors(); }
+  if (c.flavors.length) {
+    $("flavCard").hidden = false; $("prodTitle").textContent = c.prodTitle || "כמה מארזים?";
+    if (c.flavTitle) $("flavTitle").textContent = c.flavTitle;
+    if (c.flavHelp) $("flavHelp").textContent = c.flavHelp;
+    renderFlavors();
+  }
 
   const pts = pointOptions();
   if (pts.length) {
@@ -480,6 +488,7 @@ function renderProds() {
     const t = el("div");
     t.append(el("div", { class: "pname" }, p.name));
     if (p.note) t.append(el("div", { class: "pnote" }, p.note));
+    if (Number(p.min) > 1) t.append(el("div", { class: "pnote" }, "מינימום " + p.min + " יחידות"));
     if (p.locked) t.append(el("div", { class: "plock" }, p.lockNote || "ההזמנה למוצר הזה נסגרה"));
     t.append(el("div", { class: "pprice" }, p.price + " ₪"));
     info.appendChild(t);
@@ -487,10 +496,11 @@ function renderProds() {
     const minus = el("button", { type: "button", "aria-label": "פחות " + p.name }, "−");
     const out = el("output", { "aria-live": "polite", "aria-label": "כמות " + p.name }, String(qty[p.id]));
     const plus = el("button", { type: "button", class: "plus", "aria-label": "עוד " + p.name }, "+");
-    minus.onclick = () => { if (qty[p.id] > 0) { qty[p.id]--; out.textContent = qty[p.id]; total(); } };
+    const pmin = Math.max(1, Number(p.min) || 1);
+    minus.onclick = () => { if (qty[p.id] > 0) { qty[p.id] = qty[p.id] <= pmin ? 0 : qty[p.id] - 1; out.textContent = qty[p.id]; total(); } };
     plus.onclick = () => {
       const cap = p.left != null ? Math.min(CFG.maxQty || 10, p.left + (ORIG[p.id] || 0)) : (CFG.maxQty || 10);
-      if (qty[p.id] < cap) { qty[p.id]++; out.textContent = qty[p.id]; total(); }
+      if (qty[p.id] < cap) { qty[p.id] = qty[p.id] ? qty[p.id] + 1 : Math.min(pmin, cap); out.textContent = qty[p.id]; total(); }
       else if (p.left != null) { $("err").textContent = "מ" + p.name + " נשארו רק " + cap; }
     };
     if (p.locked) { plus.disabled = true; minus.disabled = true; row.classList.add("locked"); }
@@ -502,16 +512,18 @@ function renderProds() {
 }
 
 /* טעמים: אחרי בחירת המארזים מסמנים כמה מכל טעם, עד שהמספר שווה לגודל המארזים */
+const UW = () => (CFG && CFG.unitWord) || "עוגיות";
 function needUnits() { return CFG.products.reduce((s, p) => s + (qty[p.id] || 0) * (Number(p.units) || 0), 0); }
 function gotUnits() { return Object.values(fqty).reduce((a, b) => a + b, 0); }
 function counter() {
   if (!CFG.flavors || !CFG.flavors.length) return;
   const need = needUnits(), got = gotUnits(), c = $("counter");
   c.className = "counter";
-  if (!need) c.textContent = got ? "בחרת " + got + " עוגיות – עכשיו צריך לבחור מארז 👆" : "קודם בוחרים מארז 👆";
-  else if (got < need) c.textContent = "בחרת " + got + " מתוך " + need + " עוגיות – נשארו עוד " + (need - got);
+  const pk = CFG.packWord || "מארז";
+  if (!need) c.textContent = got ? "בחרת " + got + " " + UW() + " – עכשיו צריך לבחור " + pk + " 👆" : "קודם בוחרים " + pk + " 👆";
+  else if (got < need) c.textContent = "בחרת " + got + " מתוך " + need + " " + UW() + " – נשארו עוד " + (need - got);
   else if (got === need) { c.textContent = "✓ בחרת " + got + " מתוך " + need + " – המארזים מלאים!"; c.classList.add("ok"); }
-  else { c.textContent = "בחרת " + got + ", אבל במארזים יש מקום ל־" + need + " – צריך להוריד " + (got - need); c.classList.add("over"); }
+  else { c.textContent = "בחרת " + got + ", אבל יש מקום רק ל־" + need + " – צריך להוריד " + (got - need); c.classList.add("over"); }
 }
 function renderFlavors() {
   const box = $("flav"); box.innerHTML = "";
@@ -567,10 +579,12 @@ const radio = n => { const r = document.querySelector(`input[name=${n}]:checked`
 
 const HEB_NAME = /^[א-ת'"׳״\-]{2,}(\s+[א-ת'"׳״\-]{2,})+$/;
 function validate() {
-  if (!CFG.products.some(p => qty[p.id] > 0)) return CFG.flavors && CFG.flavors.length ? "יש לבחור לפחות מארז אחד" : "יש לבחור לפחות פריט אחד";
+  if (!CFG.products.some(p => qty[p.id] > 0)) return CFG.flavors && CFG.flavors.length && !CFG.unitWord ? "יש לבחור לפחות מארז אחד" : "יש לבחור לפחות פריט אחד";
+  const lowP = CFG.products.find(p => qty[p.id] > 0 && Number(p.min) > 1 && qty[p.id] < Number(p.min));
+  if (lowP) return "מ" + lowP.name + " מזמינים לפחות " + lowP.min;
   if (CFG.flavors && CFG.flavors.length) {
     const need = needUnits(), got = gotUnits();
-    if (got !== need) return "במארזים שבחרת יש " + need + " עוגיות, ובחרת " + got + " טעמים. צריך שהמספרים יהיו שווים.";
+    if (got !== need) return CFG.unitWord ? "במבצעים שבחרת צריך לבחור " + need + " " + UW() + ", ובחרת " + got + "." : "במארזים שבחרת יש " + need + " עוגיות, ובחרת " + got + " טעמים. צריך שהמספרים יהיו שווים.";
   }
   if (!HEB_NAME.test($("name").value.trim().replace(/\s+/g, " "))) return "יש לכתוב שם מלא (פרטי ומשפחה) בעברית";
   if (!/^0\d{8,9}$/.test($("phone").value.replace(/[^\d]/g, ""))) return "מספר טלפון לא תקין";

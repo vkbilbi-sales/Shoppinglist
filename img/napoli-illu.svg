@@ -1,0 +1,29 @@
+<svg viewBox="0 0 300 210" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="crust" cx="45%" cy="40%" r="62%"><stop offset=".78" stop-color="#e9b45f"/><stop offset=".9" stop-color="#c9822f"/><stop offset="1" stop-color="#8f4f1a"/></radialGradient>
+    <radialGradient id="sauce" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#e2452f"/><stop offset="1" stop-color="#b52a1c"/></radialGradient>
+    <radialGradient id="board" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#c99560"/><stop offset="1" stop-color="#9c6a3a"/></radialGradient>
+  </defs>
+  <ellipse cx="150" cy="190" rx="118" ry="12" fill="#000" opacity=".12"/>
+  <rect x="236" y="96" width="58" height="16" rx="8" fill="#9c6a3a"/>
+  <circle cx="150" cy="105" r="96" fill="url(#board)"/>
+  <circle cx="150" cy="103" r="86" fill="url(#crust)"/>
+  <circle cx="148" cy="101" r="70" fill="url(#sauce)"/>
+  <g fill="#fbf3dc">
+    <path d="M118 70c12-8 26-2 28 9s-9 18-21 17-19-17-7-26z"/>
+    <path d="M170 76c11-6 25 1 25 12s-11 15-22 13-14-19-3-25z"/>
+    <path d="M128 122c10-7 25-1 26 10s-10 16-21 15-16-18-5-25z"/>
+    <path d="M176 120c9-5 21 1 21 10s-9 13-18 12-12-17-3-22z"/>
+    <path d="M98 100c7-4 16 1 16 8s-7 10-13 9-9-13-3-17z"/>
+  </g>
+  <g fill="#2f7d32">
+    <path d="M150 96c8-10 22-10 26-4-6 8-18 10-26 4z"/>
+    <path d="M150 96c-2-12 6-22 13-22 1 10-5 19-13 22z" fill="#3d9a3f"/>
+    <path d="M112 136c7-8 18-8 21-3-5 6-14 8-21 3z"/>
+    <path d="M190 104c6-8 17-9 20-4-5 6-13 8-20 4z" fill="#3d9a3f"/>
+    <path d="M140 64c5-7 14-7 17-3-4 5-11 7-17 3z"/>
+  </g>
+  <g fill="#7a3a12" opacity=".55">
+    <circle cx="80" cy="80" r="3"/><circle cx="214" cy="140" r="3.5"/><circle cx="96" cy="152" r="2.5"/><circle cx="206" cy="64" r="2.5"/><circle cx="150" cy="182" r="3"/>
+  </g>
+</svg>
