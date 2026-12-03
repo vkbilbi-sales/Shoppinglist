@@ -1253,7 +1253,7 @@ function ksField(val,attrs){val=val||"";const pre=KS_PRE.some(([v])=>v===val),e=
 document.addEventListener("change",ev=>{const sel=ev.target.closest&&ev.target.closest(".ks-sel");if(!sel)return;const t=sel.parentNode.querySelector(".ks-txt");
   if(sel.value==="__c"){t.hidden=false;if(KS_PRE.some(([v])=>v===t.value))t.value="";t.dispatchEvent(new Event("input",{bubbles:true}));t.focus()}
   else{t.hidden=true;t.value=sel.value;t.dispatchEvent(new Event("input",{bubbles:true}))}});
-const SUPFIELDS=["ov","ps","fq","na","o","nx","n","url","c","cd","ct","d","p","pl","img","cov","ks","ksd","tags","spl"];
+const SUPFIELDS=["ov","ps","fq","na","o","nx","n","url","c","cd","ct","d","p","pl","img","cov","ks","ksd","tags","spl","pts"];
 const DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const PICS=new Map();
 function picSrc(v){v=String(v||"");if(/^(https:\/\/|img\/)/.test(v))return v;const m=v.match(/^fb:([A-Za-z0-9_-]+)$/);if(!m)return "";
@@ -1308,6 +1308,10 @@ function supsRender(){applyFreqD();if(!SUPEDIT)autoSort();const q=$("sup-q").val
           ${+s.fq===-1?`<label>התאריך הבא שבו הספק מגיע<input type="date" data-ef="na" data-ei="${i}" value="${esc(s.na||"")}"></label>`:""}${+s.fq>0?`<label>תאריך שבו הספק מגיע (הקרוב, או כל הגעה ידועה)<input type="date" data-ef="na" data-ei="${i}" value="${esc(s.na||"")}"></label>`:""}
           <p class="lk-p fq-info">${(()=>{const r=freqNext(s);if(+s.fq===-1){if(!r||!r.date)return "בוחרים את התאריך הבא שבו הספק מגיע. אחרי שהוא מגיע, האתר יכתוב ללקוחות 'התאריך הבא יעודכן בקרוב' עד שתקבעי תאריך חדש.";return (r.now?"✅ מגיע השבוע, ":"ההגעה הבאה: ")+dTxt(r.date)+". אחרי ההגעה צריך לקבוע תאריך חדש."}if(!(+s.fq>0))return "כשבוחרים תדירות, האתר מסמן לבד אם הספק מגיע השבוע ומראה ללקוחות את התאריך הבא.";if(!r)return "בוחרים תאריך שבו הספק מגיע, והאתר יחשב מכאן את כל ההגעות.";return (r.now?"✅ מגיע השבוע, "+dTxt(r.date)+". ":"ההגעה הבאה: <b>"+dTxt(r.date)+"</b>. ")+"ואחריה: "+dTxt(r.after)+". מתעדכן לבד אחרי כל חלוקה."})()}</p>
         </fieldset>
+        <fieldset class="fq-box pts-box"><legend>📍 לאילו נקודות הספק מגיע</legend>
+          <p class="lk-p">מסמנים את הנקודות והשליחויות שהספק מגיע אליהן. בלי סימון = כל הנקודות. משפיע על רשימת נקודות האיסוף בטופס ההזמנה של הספק.</p>
+          ${[...new Set([...(DATA.points||[]).map(p=>(p.n||"").trim()),...((CR||DATA.couriers||[]).map(c=>(c.area||"").trim()))].filter(Boolean))].map(n=>`<label class="ps-chk"><input type="checkbox" data-pt="${i}" value="${esc(n)}"${(Array.isArray(s.pts)?s.pts:[]).includes(n)?" checked":""}> ${esc(n)}</label>`).join("")}
+        </fieldset>
         <label>תיאור<input type="text" data-ef="d" data-ei="${i}" value="${esc(s.d||"")}"></label>
         <label>אופן תשלום (למשל פייבוקס)<input type="text" data-ef="p" data-ei="${i}" value="${esc(s.p||"")}"></label>
         <label>לינק לתשלום<input type="url" dir="ltr" data-ef="pl" data-ei="${i}" value="${esc(s.pl||"")}"></label>
@@ -1339,6 +1343,8 @@ document.addEventListener("input",e=>{const t=e.target.closest&&e.target.closest
   if(f==="fq"||f==="na"){if(f==="fq"){if(t.value===""){delete s.fq}else s.fq=+t.value}else s.na=t.value;SUPCH.add(s.h);supsRender();render();const x=document.querySelector(`[data-ef="${f}"][data-ei="${t.dataset.ei}"]`);if(x)x.focus();return}
   s[f]=f==="cd"?(t.value===""?null:+t.value):t.value;if((f==="url"||f==="pl")&&s[f]&&!/^https?:\/\//.test(s[f])&&/^[\w.-]+\.[a-z]{2,}/i.test(s[f]))s[f]="https://"+s[f];SUPCH.add(s.h);supDirty();
   const nm=t.closest(".sup-row")&&t.closest(".sup-row").querySelector(".aitem-name");if(nm&&f==="n")nm.firstChild.textContent=t.value});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset.pt===undefined)return;const s=DATA.suppliers[+t.dataset.pt];if(!s)return;
+  const cur=new Set(Array.isArray(s.pts)?s.pts:[]);if(t.checked)cur.add(t.value);else cur.delete(t.value);s.pts=[...cur];SUPCH.add(s.h);supDirty()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-del]");if(!b)return;const s=DATA.suppliers[+b.dataset.del];if(!s)return;
   if(SUPDELASK!==s.h){SUPDELASK=s.h;supsRender();const a=document.querySelector(`[data-del="${b.dataset.del}"]`);if(a)a.focus();return}
   SUPDELASK=null;DATA.suppliers.splice(+b.dataset.del,1);if(SUPADD.has(s.h))SUPADD.delete(s.h);else SUPDEL.add(s.h);$("sup-msg").textContent=`${s.n} נמחק מהרשימה. לא לשכוח ללחוץ "שמירה".`;supsRender();render()});

@@ -146,6 +146,10 @@ details.sec summary{cursor:pointer;font-weight:800;color:var(--c);font-size:16.5
 details.sec .stext{white-space:pre-line;line-height:1.65;margin-top:6px}
 details.sec .sgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
 details.sec .sgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;cursor:zoom-in}
+/* הערה למוצר */
+.pnote-box{margin:-4px 0 10px;padding-inline-start:4px}
+.pnote-btn{background:none;border:0;color:var(--c);font-weight:700;font-size:14.5px;cursor:pointer;padding:4px 0;text-decoration:underline}
+.pnote-box input{width:100%;box-sizing:border-box;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:15px}
 /* מחיר מבצע ותגית */
 .pwas{color:var(--muted);font-weight:600;margin-inline-start:8px;font-size:15px}
 .pbadges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:3px}
@@ -375,6 +379,7 @@ const F = FORMS[FID];
 const qty = {};
 const fqty = {};   // טעמים: כמה מכל טעם
 const FORIG = {};
+const PNOTE = {};  // הערה לכל מוצר: PNOTE[מוצר] = "טקסט". נשלחת בתוך שדה ההערות, שורה לכל מוצר: "📝 שם המוצר: הערה"
 const PSEL = {};   // הפיצות שנבחרו לכל מבצע: PSEL[מוצר] = [טעם, טעם, ...] (n × כמות המבצעים)
 const isPick = p => p && p.pick && Number(p.pick.n) > 0;
 const inlinePick = () => CFG && CFG.products.some(isPick);
@@ -518,6 +523,8 @@ async function sitePay() {
     const re = new RegExp("[?&]f=" + FID + "(&|$)");
     const s = Object.values(d || {}).find(x => x && re.test(String(x.url || x.l || "")));
     if (s && /^https:\/\//.test(s.pl || "")) CFG.payboxUrl = s.pl;
+    /* נקודות האיסוף של הספק נקבעות בדשבורד (בכרטיס הספק). אין סימון = כל הנקודות */
+    if (s) CFG.pointsOnly = Array.isArray(s.pts) ? s.pts.filter(Boolean) : (s.pts && typeof s.pts === "object" ? Object.values(s.pts).filter(Boolean) : []);
   } catch (e) {}
 }
 const norm = s => String(s || "").replace(/שליחות/g, "").replace(/תקווה/g, "תקוה").replace(/\s+/g, " ").trim();
@@ -604,6 +611,18 @@ function renderProds() {
     row.append(info, q);
     box.appendChild(row);
     if (isPick(p)) { box.appendChild(el("div", { class: "picks", id: "picks-" + p.id })); renderPicks(p); }
+    /* הערה למוצר – מופיעה רק כשהמוצר בהזמנה */
+    const pn = el("div", { class: "pnote-box", id: "pn-" + p.id });
+    const pnBtn = el("button", { type: "button", class: "pnote-btn", "aria-expanded": "false" }, "✏️ הוספת הערה למוצר");
+    const pnIn = el("input", { type: "text", maxlength: "150", id: "pni-" + p.id, "aria-label": "הערה ל" + p.name, placeholder: "הערה ל" + p.name.replace(/\s*[\u{1F300}-\u{1FAFF}\u2600-\u27BF]+/gu, "") });
+    pnIn.value = PNOTE[p.id] || "";
+    pnIn.hidden = !pnIn.value;
+    pnBtn.hidden = !!pnIn.value;
+    pnBtn.onclick = () => { pnBtn.hidden = true; pnIn.hidden = false; pnIn.focus(); };
+    pnIn.oninput = () => { PNOTE[p.id] = pnIn.value.replace(/[\r\n]+/g, " "); };
+    pn.append(pnBtn, pnIn);
+    pn.hidden = !qty[p.id];
+    box.appendChild(pn);
   });
   total();
 }
@@ -771,7 +790,24 @@ function unitPrice(p) {
   return pr;
 }
 function calc() { return CFG.products.reduce((s, p) => s + (qty[p.id] || 0) * unitPrice(p), 0); }
-function total() { $("total").textContent = calc() + " ₪"; $("total2").textContent = calc() + " ₪"; counter(); resetVis(); }
+function total() { $("total").textContent = calc() + " ₪"; $("total2").textContent = calc() + " ₪"; counter(); resetVis(); pnoteVis(); }
+function pnoteVis() { (CFG.products || []).forEach(p => { const b = $("pn-" + p.id); if (b) b.hidden = !qty[p.id]; }); }
+/* ההערות הכלליות + שורה לכל מוצר שיש לו הערה */
+function notesWithProducts() {
+  const lines = (CFG.products || []).filter(p => qty[p.id] && String(PNOTE[p.id] || "").trim())
+    .map(p => "📝 " + p.name + ": " + String(PNOTE[p.id]).trim());
+  return [$("notes").value.trim()].concat(lines).filter(Boolean).join("\n");
+}
+/* בעריכה: מפרקים את שורות "📝 מוצר: הערה" חזרה לכל מוצר */
+function splitNotes(t) {
+  const rest = [];
+  String(t || "").split("\n").forEach(line => {
+    const m = line.match(/^📝 (.+?): (.*)$/);
+    const p = m && (CFG.products || []).find(x => x.name === m[1]);
+    if (p) PNOTE[p.id] = m[2]; else rest.push(line);
+  });
+  return rest.join("\n");
+}
 /* כפתור "התחלה מחדש" – מופיע רק כשנבחר משהו */
 function resetVis() {
   const any = Object.values(qty).some(v => v > 0) || Object.values(fqty).some(v => v > 0);
@@ -813,7 +849,7 @@ $("send").onclick = async () => {
   const data = {
     token: CUR_TOKEN, name: $("name").value.trim().replace(/\s+/g, " "), phone: $("phone").value.trim(), email: $("email").value.trim(),
     point: radio("point"), city: $("city").value.trim(), location: radio("loc"), date: $("date").value,
-    notes: $("notes").value, qty: qty, flav: (syncPicks(), fqty), picks: inlinePick() ? picksForServer() : undefined, agree: true,
+    notes: notesWithProducts(), qty: qty, flav: (syncPicks(), fqty), picks: inlinePick() ? picksForServer() : undefined, agree: true,
     siteUrl: location.origin + location.pathname + "?f=" + FID,
   };
   try {
@@ -908,7 +944,7 @@ function fillOrder(o, token, fromDevice) {
   $("name").value = o.name || ""; $("phone").value = o.phone || ""; $("email").value = o.email || "";
   if (o.city) $("city").value = o.city;
   if (o.date) $("date").value = o.date;
-  $("notes").value = o.notes || "";
+  $("notes").value = splitNotes(o.notes);
   if (o.point && ![...document.querySelectorAll("input[name=point]")].some(r => r.value === o.point)) $("points").appendChild(choice("point", o.point));
   document.querySelectorAll("input[name=point]").forEach(r => r.checked = r.value === o.point);
   showPointInfo();
@@ -931,6 +967,7 @@ $("resetYes").onclick = () => {
   Object.keys(qty).forEach(k => qty[k] = 0);
   Object.keys(fqty).forEach(k => fqty[k] = 0);
   Object.keys(PSEL).forEach(k => PSEL[k] = []);
+  Object.keys(PNOTE).forEach(k => delete PNOTE[k]);
   $("err").textContent = "";
   $("resetAsk").hidden = true;
   renderProds();
