@@ -60,6 +60,7 @@ ul.learn{margin:0;padding:0 20px 0 0;line-height:1.9}
 #cancelAsk{background:#fff3f2;border:1.5px solid var(--heart);border-radius:14px;padding:12px;margin-top:8px}
 #cancelAsk .btn{margin:4px}
 .btn.danger{background:var(--heart);color:#fff}
+.resetbox{margin-top:14px;text-align:center}.resetbox .linkbtn{font-size:15px;font-weight:600}.resetbox p{margin:6px 0 10px}.resetbox .btn{margin:4px}
 .refund{background:#eafaf0;border-radius:14px;padding:14px;margin:12px 0;text-align:center}
 .btn.wa{background:#25D366;color:#fff;text-decoration:none;display:inline-block}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;cursor:zoom-out}
@@ -232,6 +233,14 @@ body.theme-italy .card h2{color:#0B6B39}
         <h2 id="prodTitle">מה מזמינים?</h2>
         <div id="prods"></div>
         <img class="packimg" id="packImg" alt="" hidden>
+        <div class="resetbox" id="resetWrap" hidden>
+          <button type="button" class="linkbtn" id="resetBtn">🔄 התחלה מחדש – איפוס כל הבחירות</button>
+          <div id="resetAsk" hidden>
+            <p><b>לאפס את כל הבחירות?</b> הכמויות והבחירות במארזים יחזרו לאפס. הפרטים האישיים נשארים.</p>
+            <button type="button" class="btn danger" id="resetYes">כן, לאפס</button>
+            <button type="button" class="btn light" id="resetNo">לא, להשאיר</button>
+          </div>
+        </div>
       </section>
 
       <section class="card" id="flavCard" hidden aria-labelledby="flavTitle">
@@ -759,7 +768,13 @@ function unitPrice(p) {
   return pr;
 }
 function calc() { return CFG.products.reduce((s, p) => s + (qty[p.id] || 0) * unitPrice(p), 0); }
-function total() { $("total").textContent = calc() + " ₪"; $("total2").textContent = calc() + " ₪"; counter(); }
+function total() { $("total").textContent = calc() + " ₪"; $("total2").textContent = calc() + " ₪"; counter(); resetVis(); }
+/* כפתור "התחלה מחדש" – מופיע רק כשנבחר משהו */
+function resetVis() {
+  const any = Object.values(qty).some(v => v > 0) || Object.values(fqty).some(v => v > 0);
+  $("resetWrap").hidden = !any;
+  if (!any) $("resetAsk").hidden = true;
+}
 const radio = n => { const r = document.querySelector(`input[name=${n}]:checked`); return r ? r.value : ""; };
 
 const HEB_NAME = /^[א-ת'"׳״\-]{2,}(\s+[א-ת'"׳״\-]{2,})+$/;
@@ -905,6 +920,20 @@ function fillOrder(o, token, fromDevice) {
   $("cancelWrap").hidden = !(CFG.canCancel && !o.closed && token);
   $("cancelBtn").textContent = "ביטול ה" + F.noun;
 }
+
+/* איפוס כל הבחירות בטופס (לא מבטל הזמנה שכבר נשלחה) */
+$("resetBtn").onclick = () => { $("resetAsk").hidden = false; $("resetYes").focus(); };
+$("resetNo").onclick = () => { $("resetAsk").hidden = true; $("resetBtn").focus(); };
+$("resetYes").onclick = () => {
+  Object.keys(qty).forEach(k => qty[k] = 0);
+  Object.keys(fqty).forEach(k => fqty[k] = 0);
+  Object.keys(PSEL).forEach(k => PSEL[k] = []);
+  $("err").textContent = "";
+  $("resetAsk").hidden = true;
+  renderProds();
+  if (CFG.flavors && CFG.flavors.length) renderFlavors();
+  $("prodTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
 /* ביטול הזמנה קיימת */
 $("cancelBtn").onclick = () => { $("cancelAsk").hidden = false; $("cancelYes").focus(); };

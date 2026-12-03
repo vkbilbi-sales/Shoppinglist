@@ -130,12 +130,18 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     </div>
     <div id="of-top" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.6rem">
       <span class="lk-p" style="margin:0" id="of-upd"></span>
-      <button class="btn bt" type="button" id="of-refresh">⟳ רענון</button>
+      <span style="display:flex;gap:.4rem"><button class="btn of-lb" type="button" id="of-reset">🔄 איפוס מונים</button><button class="btn bt" type="button" id="of-refresh">⟳ רענון</button></span>
+    </div>
+    <div class="of-rsask" id="of-rsask" hidden>
+      <p style="margin:.2rem 0 .5rem"><b>לאפס את המונים?</b> מעכשיו "הזמנות פתוחות" ו"סה״כ ₪" יספרו רק הזמנות חדשות. שום הזמנה לא נמחקת, והגיליונות לא משתנים.</p>
+      <button class="btn bt" type="button" id="of-rsyes">כן, לאפס</button> <button class="btn of-lb" type="button" id="of-rsno">ביטול</button>
     </div></div>
     <div id="of-kpis" class="of-kpis" hidden></div>
     <div id="of-list" aria-live="polite"></div>
   </div>
   <style>
+  .of-rsask{background:#FFF6E5;border-radius:12px;padding:.6rem .8rem;margin-bottom:.6rem}
+  .of-rsnote{grid-column:1/-1;font-size:.85rem;color:#666}.of-rsnote button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
   .of-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.8rem}
   .of-kpis div{background:#F2F8F6;border-radius:12px;padding:.5rem .7rem}.of-kpis b{display:block;font-size:1.4rem}
   .of-form{border:1.5px solid var(--border);border-top:5px solid var(--ofc,#16868C);border-radius:14px;padding:.9rem;margin-bottom:.8rem}
@@ -201,6 +207,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const r = await fetch(HUB + "?api=data&k=" + encodeURIComponent(k), { credentials: "omit" });
         const j = await r.json();
         if (!j.ok) { setKey(""); $("of-list").innerHTML = '<p class="of-err">המפתח לא נכון. נסי שוב.</p>'; $("of-login").hidden = false; $("of-top").hidden = true; return; }
+        await loadReset();
         render(j.data);
       } catch (e) {
         $("of-list").innerHTML = '<p class="of-err">לא הצלחנו לטעון את ההזמנות. נסי לרענן.</p>';
@@ -238,7 +245,12 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       DATA = d;
       $("of-upd").textContent = "עודכן " + d.updated;
       $("of-kpis").hidden = false;
-      $("of-kpis").innerHTML = "<div>הזמנות פתוחות<b>" + fmt(d.sumCount) + "</b></div><div>סה\"כ ₪<b>" + fmt(d.sumTotal) + "</b></div><div>היום<b>" + fmt(d.sumToday) + "</b></div>";
+      const since = sinceReset(d);
+      $("of-kpis").innerHTML = since
+        ? "<div>הזמנות מאז האיפוס<b>" + fmt(since.n) + "</b></div><div>סה\"כ ₪ מאז האיפוס<b>" + (since.sum == null ? "—" : fmt(since.sum)) + "</b></div><div>היום<b>" + fmt(d.sumToday) + "</b></div>" +
+          '<div class="of-rsnote">אופס ב-' + esc(fmtDT(RESET.at)) + ' · בגיליונות יש עכשיו ' + fmt(d.sumCount) + ' הזמנות · <button type="button" id="of-unreset">ביטול האיפוס</button></div>'
+        : "<div>הזמנות פתוחות<b>" + fmt(d.sumCount) + "</b></div><div>סה\"כ ₪<b>" + fmt(d.sumTotal) + "</b></div><div>היום<b>" + fmt(d.sumToday) + "</b></div>";
+      if (since) $("of-unreset").onclick = async () => { await saveReset(null); render(DATA); };
       $("of-list").innerHTML = d.forms.map((f, i) => (
         '<div class="of-form" style="--ofc:' + esc(f.color) + '">' +
         '<div class="of-h"><span aria-hidden="true">' + esc(f.emoji) + "</span>" + esc(f.name) + "</div>" +
@@ -268,6 +280,58 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     }
 
     let DATA = null;
+    /* איפוס ידני של המונים: נשמר בחשבון (adm5/ofReset), כדי שיעבוד בכל מכשיר. לא נוגע בהזמנות עצמן */
+    let RESET = null;
+    const rowSig = r => { const t = JSON.stringify(r || []); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+    const fmtDT = t => { const d = new Date(t), p = n => String(n).padStart(2, "0"); return d.getDate() + "." + (d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); };
+    /* השעות בגיליונות הן שעון ישראל – ממירים לזמן אמיתי, גם כשהדשבורד פתוח בספרד */
+    function ilTime(y, mo, d, h, mi, se) {
+      const g = Date.UTC(y, mo, d, h, mi, se);
+      const p = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date(g));
+      const v = k => +p.find(x => x.type === k).value;
+      return g - (Date.UTC(v("year"), v("month") - 1, v("day"), v("hour"), v("minute"), v("second")) - g);
+    }
+    function parseWhen(v) {
+      if (v == null || v === "") return null;
+      const m = String(v).match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return ilTime(y, m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)); }
+      if (/^\d{4}-\d{2}-\d{2}/.test(String(v))) { const t = Date.parse(v); return isNaN(t) ? null : t; }
+      return null;
+    }
+    async function resetRef() {
+      await window.__authReady;
+      const { getApps } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+      const db = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+      return { db: db, r: db.ref(db.getDatabase(getApps()[0]), "adm5/ofReset") };
+    }
+    async function loadReset() {
+      try { const x = await resetRef(); RESET = (await x.db.get(x.r)).val() || null; }
+      catch (e) { try { RESET = JSON.parse(localStorage.getItem("ofReset") || "null"); } catch (e2) { RESET = null; } }
+    }
+    async function saveReset(v) {
+      RESET = v;
+      try { localStorage.setItem("ofReset", JSON.stringify(v)); } catch (e) {}
+      try { const x = await resetRef(); await x.db.set(x.r, v); } catch (e) {}
+    }
+    /* כמה הזמנות וכמה ₪ נכנסו מאז האיפוס: לפי תאריך ההזמנה, ואם אין תאריך – הזמנה שלא הייתה ברשימה ברגע האיפוס */
+    function sinceReset(d) {
+      if (!RESET || !RESET.at) return null;
+      let n = 0, sum = 0, noSum = false;
+      (d.forms || []).forEach(f => {
+        const head = f.head || [];
+        const di = head.findIndex(h => /תאריך|זמן|נשלח/.test(h));
+        const ti = head.findIndex(h => /סה"?״?כ|סכום/.test(h));
+        const old = new Set((RESET.sig && RESET.sig[f.name]) || []);
+        (f.rows || []).forEach(r => {
+          const w = di >= 0 ? parseWhen(r[di]) : null;
+          const isNew = w != null ? w >= RESET.at : !old.has(rowSig(r));
+          if (!isNew) return;
+          n++;
+          if (ti >= 0) sum += Number(String(r[ti]).replace(/[^\d.\-]/g, "")) || 0; else noSum = true;
+        });
+      });
+      return { n: n, sum: noSum && !sum ? null : sum };
+    }
     function listEditor(title, key, items, ph) {
       return '<h4>' + title + '</h4><div data-list="' + key + '">' + items.map(v => '<div class="of-li"><input type="text" value="' + esc(v) + '" placeholder="' + ph + '"><button type="button" class="of-x" aria-label="מחיקה">✕</button></div>').join("") +
         '</div><button type="button" class="of-add" data-addli="' + key + '" data-ph="' + ph + '">+ הוספה</button>';
@@ -398,6 +462,16 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     $("of-save").onclick = () => { const k = $("of-key").value.trim(); if (k) { setKey(k); cloudKey(k).catch(() => {}); $("of-key").value = ""; load(); } };
     $("of-key").onkeydown = e => { if (e.key === "Enter") $("of-save").click(); };
     $("of-refresh").onclick = load;
+    $("of-reset").onclick = () => { $("of-rsask").hidden = false; };
+    $("of-rsno").onclick = () => { $("of-rsask").hidden = true; };
+    $("of-rsyes").onclick = async () => {
+      $("of-rsyes").disabled = true;
+      const sig = {};
+      ((DATA && DATA.forms) || []).forEach(f => { sig[f.name] = (f.rows || []).map(rowSig); });
+      await saveReset({ at: Date.now(), sig: sig });
+      $("of-rsyes").disabled = false; $("of-rsask").hidden = true;
+      if (DATA) render(DATA); toast("המונים אופסו ✅");
+    };
     document.addEventListener("DOMContentLoaded", async () => {
       try {
         const ck = await cloudKey(), lk = getKey();
