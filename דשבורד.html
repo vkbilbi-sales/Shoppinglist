@@ -140,6 +140,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     <div id="of-list" aria-live="polite"></div>
   </div>
   <style>
+  .of-frs{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.85rem;color:#666;margin:.4rem 0}
+  .of-lnk{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
   .of-rsask{background:#FFF6E5;border-radius:12px;padding:.6rem .8rem;margin-bottom:.6rem}
   .of-rsnote{grid-column:1/-1;font-size:.85rem;color:#666}.of-rsnote button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
   .of-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.8rem}
@@ -245,13 +247,14 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       DATA = d;
       $("of-upd").textContent = "עודכן " + d.updated;
       $("of-kpis").hidden = false;
-      const since = sinceReset(d);
+      const since0 = sinceReset(d), since = since0 && RESET.at ? since0 : null;
+      if (since0 && !since) { d = Object.assign({}, d, { sumCount: since0.n, sumTotal: since0.sum == null ? d.sumTotal : since0.sum }); }
       $("of-kpis").innerHTML = since
         ? "<div>הזמנות מאז האיפוס<b>" + fmt(since.n) + "</b></div><div>סה\"כ ₪ מאז האיפוס<b>" + (since.sum == null ? "—" : fmt(since.sum)) + "</b></div><div>היום<b>" + fmt(d.sumToday) + "</b></div>" +
           '<div class="of-rsnote">אופס ב-' + esc(fmtDT(RESET.at)) + ' · בגיליונות יש עכשיו ' + fmt(d.sumCount) + ' הזמנות · <button type="button" id="of-unreset">ביטול האיפוס</button></div>'
         : "<div>הזמנות פתוחות<b>" + fmt(d.sumCount) + "</b></div><div>סה\"כ ₪<b>" + fmt(d.sumTotal) + "</b></div><div>היום<b>" + fmt(d.sumToday) + "</b></div>";
-      if (since) $("of-unreset").onclick = async () => { await saveReset(null); render(DATA); };
-      $("of-list").innerHTML = d.forms.map((f, i) => (
+      if (since) $("of-unreset").onclick = async () => { const r = Object.assign({}, RESET); delete r.at; delete r.sig; await saveReset(r.forms ? r : null); render(DATA); };
+      $("of-list").innerHTML = d.forms.map((f0, i) => { const f = viewOf(f0), fr = RESET && RESET.forms && RESET.forms[fkey(f0)]; return (
         '<div class="of-form" style="--ofc:' + esc(f.color) + '">' +
         '<div class="of-h"><span aria-hidden="true">' + esc(f.emoji) + "</span>" + esc(f.name) + "</div>" +
         '<div class="of-sub">' + esc(f.note) + (f.last ? " · הזמנה אחרונה " + esc(f.last) : "") + "</div>" +
@@ -261,9 +264,28 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         '<a class="btn of-lb" href="' + esc(f.sheetUrl) + '" target="_blank" rel="noopener">📊 הזמנות נוכחיות</a>' +
         (ARCH[formId(f.formUrl)] ? '<a class="btn of-lb" href="' + esc(ARCH[formId(f.formUrl)]) + '" target="_blank" rel="noopener">🗄️ ארכיון (רק לך)</a>' : "") +
         '<button class="btn bg" type="button" data-wa="' + esc(shareUrl(f.formUrl)) + '" data-n="' + esc(f.name) + '">💬 שליחה בוואטסאפ</button>' +
-        "</div>" + (f.api ? '<button class="btn of-lb" type="button" style="width:100%;padding:.55rem" data-ed="' + i + '">✏️ עריכת הטופס – נקודות, מוצרים ומחירים</button><div class="of-ed" id="of-ed' + i + '" hidden></div>' : "") + pointTable(f) + ordersTable(f, i) +
+        "</div>" + (f.api ? '<button class="btn of-lb" type="button" style="width:100%;padding:.55rem" data-ed="' + i + '">✏️ עריכת הטופס – נקודות, מוצרים ומחירים</button><div class="of-ed" id="of-ed' + i + '" hidden></div>' : "") + 
+        '<div class="of-frs">' + (fr ? '<span>🔄 הטופס אופס ב-' + esc(fmtDT(fr.at)) + ' – מוצגות רק הזמנות חדשות (בגיליון יש ' + fmt(f0.count) + ') · <button type="button" class="of-lnk" data-unfr="' + i + '">ביטול האיפוס</button></span>' : '') +
+        '<button type="button" class="of-lnk" data-fr="' + i + '">🔄 איפוס הטופס</button></div>' +
+        '<div class="of-rsask" id="of-frask' + i + '" hidden><p style="margin:.2rem 0 .5rem"><b>לאפס את ' + esc(f.name) + '?</b> בדשבורד יוצגו מעכשיו רק הזמנות חדשות של הטופס הזה. שום הזמנה לא נמחקת, והגיליונות לא משתנים.</p>' +
+        '<button class="btn bt" type="button" data-fryes="' + i + '">כן, לאפס</button> <button class="btn of-lb" type="button" data-frno="' + i + '">ביטול</button></div>' +
+        pointTable(f) + ordersTable(f, i) +
         (f.error ? '<p class="of-err">שגיאה בקריאת הגיליון: ' + esc(f.error) + "</p>" : "") +
-        "</div>")).join("");
+        "</div>"); }).join("");
+      const D0 = d;
+      $("of-list").querySelectorAll("[data-fr]").forEach(b => b.onclick = () => { $("of-frask" + b.getAttribute("data-fr")).hidden = false; });
+      $("of-list").querySelectorAll("[data-frno]").forEach(b => b.onclick = () => { $("of-frask" + b.getAttribute("data-frno")).hidden = true; });
+      $("of-list").querySelectorAll("[data-fryes]").forEach(b => b.onclick = async () => {
+        const f = D0.forms[+b.getAttribute("data-fryes")], r = Object.assign({}, RESET || {});
+        r.forms = Object.assign({}, r.forms || {}); r.forms[fkey(f)] = { at: Date.now(), sig: (f.rows || []).map(rowSig) };
+        b.disabled = true; await saveReset(r); render(DATA); toast("הטופס אופס ✅");
+      });
+      $("of-list").querySelectorAll("[data-unfr]").forEach(b => b.onclick = async () => {
+        const f = D0.forms[+b.getAttribute("data-unfr")], r = Object.assign({}, RESET || {});
+        r.forms = Object.assign({}, r.forms || {}); delete r.forms[fkey(f)];
+        if (!Object.keys(r.forms).length) delete r.forms;
+        await saveReset(r.at || r.forms ? r : null); render(DATA);
+      });
       $("of-list").querySelectorAll("[data-copy]").forEach(b => b.onclick = () => {
         const t = b.getAttribute("data-copy");
         (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("הלינק הועתק ✅"), () => prompt("העתיקי:", t));
@@ -314,21 +336,41 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       try { const x = await resetRef(); await x.db.set(x.r, v); } catch (e) {}
     }
     /* כמה הזמנות וכמה ₪ נכנסו מאז האיפוס: לפי תאריך ההזמנה, ואם אין תאריך – הזמנה שלא הייתה ברשימה ברגע האיפוס */
+    const fkey = f => formId(f.formUrl) || String(f.name || "").replace(/[.#$\[\]\/]/g, "_");
+    /* האיפוס שחל על טופס: המאוחר מבין איפוס המונים הכללי לבין איפוס של הטופס עצמו */
+    function effReset(f) {
+      if (!RESET) return null;
+      const k = fkey(f);
+      const g = RESET.at ? { at: RESET.at, sig: (RESET.sig && RESET.sig[k]) || [] } : null;
+      const fr = RESET.forms && RESET.forms[k];
+      return fr && fr.at && (!g || fr.at > g.at) ? fr : g;
+    }
+    const colOf = (f, re) => (f.head || []).findIndex(h => re.test(h));
+    const money = v => Number(String(v == null ? "" : v).replace(/[^\d.\-]/g, "")) || 0;
+    /* ההזמנות שנכנסו אחרי האיפוס: לפי תאריך ההזמנה, ואם אין תאריך – הזמנה שלא הייתה ברשימה ברגע האיפוס */
+    function freshRows(f) {
+      const rs = effReset(f), rows = f.rows || [];
+      if (!rs) return rows;
+      const di = colOf(f, /תאריך|זמן|נשלח/), old = new Set(rs.sig || []);
+      return rows.filter(r => { const w = di >= 0 ? parseWhen(r[di]) : null; return w != null ? w >= rs.at : !old.has(rowSig(r)); });
+    }
+    /* תצוגת טופס שאופס: רק ההזמנות החדשות, וסיכום לפי נקודה (הזמנות וסכום) */
+    function viewOf(f) {
+      if (!(RESET && RESET.forms && RESET.forms[fkey(f)])) return f;
+      const rows = freshRows(f), pi = colOf(f, /נקוד/), ti = colOf(f, /סה"?״?כ|סכום/);
+      const bp = {};
+      rows.forEach(r => { const pt = pi >= 0 ? (r[pi] || "—") : "—"; bp[pt] = bp[pt] || { point: pt, n: 0, q: [], sum: 0 }; bp[pt].n++; if (ti >= 0) bp[pt].sum += money(r[ti]); });
+      const v = Object.assign({}, f, { rows: rows, byPoint: Object.keys(bp).map(k => bp[k]), qtyHead: [], count: rows.length });
+      v.total = v.byPoint.reduce((a, p) => a + p.sum, 0);
+      return v;
+    }
     function sinceReset(d) {
-      if (!RESET || !RESET.at) return null;
+      if (!RESET || !(RESET.at || (RESET.forms && Object.keys(RESET.forms).length))) return null;
       let n = 0, sum = 0, noSum = false;
       (d.forms || []).forEach(f => {
-        const head = f.head || [];
-        const di = head.findIndex(h => /תאריך|זמן|נשלח/.test(h));
-        const ti = head.findIndex(h => /סה"?״?כ|סכום/.test(h));
-        const old = new Set((RESET.sig && RESET.sig[f.name]) || []);
-        (f.rows || []).forEach(r => {
-          const w = di >= 0 ? parseWhen(r[di]) : null;
-          const isNew = w != null ? w >= RESET.at : !old.has(rowSig(r));
-          if (!isNew) return;
-          n++;
-          if (ti >= 0) sum += Number(String(r[ti]).replace(/[^\d.\-]/g, "")) || 0; else noSum = true;
-        });
+        const ti = colOf(f, /סה"?״?כ|סכום/);
+        if (!effReset(f)) { n += f.count || 0; sum += f.total || 0; return; }
+        freshRows(f).forEach(r => { n++; if (ti >= 0) sum += money(r[ti]); else noSum = true; });
       });
       return { n: n, sum: noSum && !sum ? null : sum };
     }
@@ -467,8 +509,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     $("of-rsyes").onclick = async () => {
       $("of-rsyes").disabled = true;
       const sig = {};
-      ((DATA && DATA.forms) || []).forEach(f => { sig[f.name] = (f.rows || []).map(rowSig); });
-      await saveReset({ at: Date.now(), sig: sig });
+      ((DATA && DATA.forms) || []).forEach(f => { sig[fkey(f)] = (f.rows || []).map(rowSig); });
+      await saveReset(Object.assign({}, RESET || {}, { at: Date.now(), sig: sig }));
       $("of-rsyes").disabled = false; $("of-rsask").hidden = true;
       if (DATA) render(DATA); toast("המונים אופסו ✅");
     };
