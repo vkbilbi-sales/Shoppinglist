@@ -1,21 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="ג'חנון">
-  <ellipse cx="120" cy="140" rx="96" ry="10" fill="#000" opacity=".08"/>
-  <ellipse cx="120" cy="118" rx="100" ry="26" fill="#F4E9DA" stroke="#D9C3A5" stroke-width="3"/>
-  <ellipse cx="120" cy="114" rx="80" ry="17" fill="#FBF5EC"/>
+<svg viewBox="0 0 300 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ציור של קובנה, ג'חנון וביצה על קרש עץ">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9A04A"/><stop offset="1" stop-color="#A9601F"/></linearGradient>
+    <radialGradient id="hb" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#d2a06a"/><stop offset="1" stop-color="#a06c3c"/></radialGradient>
+    <radialGradient id="kub" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#f3c77a"/><stop offset=".7" stop-color="#d9913f"/><stop offset="1" stop-color="#9c561d"/></radialGradient>
+    <linearGradient id="jach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b766"/><stop offset=".55" stop-color="#cf8436"/><stop offset="1" stop-color="#8f4c18"/></linearGradient>
+    <radialGradient id="jend" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#f6d79a"/><stop offset="1" stop-color="#d09048"/></radialGradient>
+    <radialGradient id="egg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#e6c49b"/><stop offset="1" stop-color="#9c7148"/></radialGradient>
+    <radialGradient id="tom" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#ee5b3c"/><stop offset="1" stop-color="#b7301d"/></radialGradient>
   </defs>
-  <g stroke="#8A4B1A" stroke-width="2.5" stroke-linecap="round">
-    <rect x="52" y="86" width="96" height="26" rx="13" fill="url(#g)" transform="rotate(-8 100 99)"/>
-    <rect x="86" y="74" width="100" height="28" rx="14" fill="url(#g)" transform="rotate(6 136 88)"/>
-    <rect x="66" y="58" width="96" height="27" rx="13.5" fill="url(#g)" transform="rotate(-3 114 71)"/>
+  <ellipse cx="150" cy="192" rx="128" ry="12" fill="#000" opacity=".12"/>
+  <rect x="246" y="118" width="46" height="15" rx="7.5" fill="#9c6a3a"/>
+  <ellipse cx="148" cy="128" rx="118" ry="62" fill="url(#hb)"/>
+  <ellipse cx="148" cy="124" rx="110" ry="55" fill="#c99560" opacity=".35"/>
+  <!-- קובנה -->
+  <ellipse cx="112" cy="102" rx="60" ry="36" fill="#7a3f12" opacity=".25"/>
+  <ellipse cx="110" cy="96" rx="58" ry="36" fill="url(#kub)"/>
+  <g fill="none" stroke="#8a4a17" stroke-width="3.2" stroke-linecap="round" opacity=".75">
+    <path d="M110 96c8 0 10 7 4 10s-17 0-17-9 11-15 22-13 21 10 18 20-18 18-32 16-27-12-25-25 18-23 35-22 34 9 36 22"/>
   </g>
-  <g fill="none" stroke="#7A3F12" stroke-width="2" opacity=".55" stroke-linecap="round">
-    <path d="M84 63c-3 7-3 14 0 21M104 61c-3 7-3 14 0 21M124 60c-3 7-3 14 0 21M144 60c-3 7-3 14 0 21"/>
-    <path d="M110 80c-3 7-3 14 0 21M132 82c-3 7-3 14 0 21M154 84c-3 7-3 14 0 21"/>
+  <ellipse cx="96" cy="80" rx="18" ry="7" fill="#fff" opacity=".22"/>
+  <!-- ג'חנון 1 -->
+  <g>
+    <rect x="128" y="118" width="96" height="34" rx="17" fill="url(#jach)"/>
+    <g stroke="#9a5420" stroke-width="2" opacity=".5" fill="none"><path d="M150 119c-4 10-4 22 0 32M172 119c-4 10-4 22 0 32M194 119c-4 10-4 22 0 32"/></g>
+    <ellipse cx="224" cy="135" rx="12" ry="17" fill="url(#jend)" stroke="#a5611f" stroke-width="2"/>
+    <path d="M224 135c2-2 4 0 3 3s-6 3-6-2 5-8 9-6 5 9 2 13-11 5-13-1" fill="none" stroke="#a5611f" stroke-width="2" stroke-linecap="round"/>
   </g>
-  <ellipse cx="190" cy="112" rx="18" ry="14" fill="#C9A27A"/>
-  <ellipse cx="186" cy="108" rx="6" ry="4" fill="#fff" opacity=".45"/>
-  <circle cx="44" cy="108" r="11" fill="#B23A2A"/>
-  <path d="M38 104l12 8M38 112l12-8" stroke="#E9C46A" stroke-width="2"/>
+  <!-- ג'חנון 2 -->
+  <g>
+    <rect x="110" y="146" width="92" height="32" rx="16" fill="url(#jach)"/>
+    <g stroke="#9a5420" stroke-width="2" opacity=".5" fill="none"><path d="M132 147c-4 9-4 21 0 30M154 147c-4 9-4 21 0 30M176 147c-4 9-4 21 0 30"/></g>
+    <ellipse cx="202" cy="162" rx="11" ry="16" fill="url(#jend)" stroke="#a5611f" stroke-width="2"/>
+    <path d="M202 162c2-2 4 0 3 3s-6 3-6-2 5-8 9-6 5 9 2 13-11 5-13-1" fill="none" stroke="#a5611f" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <!-- ביצה חומה -->
+  <ellipse cx="200" cy="96" rx="17" ry="21" fill="url(#egg)"/>
+  <ellipse cx="194" cy="88" rx="5" ry="7" fill="#fff" opacity=".35"/>
+  <!-- קערת עגבניות מגוררות -->
+  <ellipse cx="62" cy="150" rx="26" ry="10" fill="#7a3f12" opacity=".25"/>
+  <path d="M36 140h52c0 14-11 22-26 22s-26-8-26-22z" fill="#f5efe4" stroke="#d8cbb5" stroke-width="2"/>
+  <ellipse cx="62" cy="140" rx="26" ry="8" fill="url(#tom)"/>
+  <circle cx="55" cy="139" r="1.6" fill="#ffb199"/><circle cx="68" cy="141" r="1.4" fill="#ffb199"/><circle cx="62" cy="137" r="1.2" fill="#ffb199"/>
 </svg>
