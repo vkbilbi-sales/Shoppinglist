@@ -208,6 +208,7 @@ body.theme-italy .card h2{color:#0B6B39}
       <p class="sub" id="subtitle"></p>
       <span class="chip" id="closeChip" hidden></span>
       <span class="chip" id="distChip" hidden></span>
+      <span class="chip" id="minChip" hidden></span>
     </header>
 
     <div id="formView">
@@ -343,7 +344,7 @@ body.theme-italy .card h2{color:#0B6B39}
 
 <div class="bar" id="bar" hidden>
   <div class="in">
-    <div><div class="muted">סה"כ</div><div class="total" id="total" aria-live="polite">0 ₪</div></div>
+    <div><div class="muted">סה"כ</div><div class="total" id="total" aria-live="polite">0 ₪</div><div class="muted" id="minNote" hidden></div></div>
     <button class="btn" id="send" type="button">שליחת הזמנה</button>
   </div>
 </div>
@@ -374,7 +375,7 @@ const FORMS = {
   monka: { api: "https://script.google.com/macros/s/AKfycbx6ftrgfgHHcIecPAC50Bk913oWazYDPgk3n5dY3C-jQn3GooJoIhis81_mIsRPv4Yr/exec", emoji: "🥐", illu: "img/monka-illu.svg", color: "#8E3B5E", noun: "הזמנה",
           weekly: true,
           pitch: "🥐 מונקה – עוגות בריוש כרוך גדולות במילויים עשירים, עוגות מיוחדות, עוגיות וקינוחים טבעוניים וללא גלוטן.", cta: "להזמנה" },
-  hummus: { api: "https://script.google.com/macros/s/AKfycbyiGYBDwiblnvGxguXdOzlyFUOEn5F6P9L7kLNemZqmIftgwW_uvGEwvCCn7lZL4JPMew/exec", emoji: "🧆", illu: "img/hummus-illu.svg", color: "#9C5A1A", noun: "הזמנה",
+  hummus: { api: "https://script.google.com/macros/s/AKfycbyiGYBDwiblnvGxguXdOzlyFUOEn5F6P9L7kLNemZqmIftgwW_uvGEwvCCn7lZL4JPMew/exec", emoji: "🧆", illu: "img/hummus-illu.svg", color: "#9C5A1A", noun: "הזמנה", minOrder: 35,
           weekly: true,
           pitch: "🧆 חומוס הגיבור מפרדס חנה – חומוסים עם תוספות, טחינה מוכנה וגולמית, פיתות, סלטים, מארזים משפחתיים ומלבי.", cta: "להזמנה" },
   napoli: { api: "https://script.google.com/macros/s/AKfycbyAohDSTGa_gOkXlsFeEyT9jVA5p5PM7avrPmlW-V2zxdwyMcBx9qRiAjr3LkYEOJXYEg/exec", emoji: "🍕", illu: "img/napoli-illu.svg", color: "#008C45", noun: "הזמנה", theme: "italy",
@@ -443,6 +444,7 @@ function render() {
 
   if (c.heroImg && imgs[c.heroImg]) { $("hero").src = imgs[c.heroImg]; $("hero").hidden = false; }
   if (c.distText) { $("distChip").hidden = false; $("distChip").textContent = c.distText; }
+  if (minOrder()) { $("minChip").hidden = false; $("minChip").textContent = "מינימום הזמנה " + minOrder() + " ₪"; }
   if (c.alert) document.querySelectorAll("[data-alert]").forEach(a => { a.hidden = false; a.innerHTML = ""; if (c.alertTitle) a.append(el("b", {}, c.alertTitle)); a.append(document.createTextNode(c.alert)); });
   if (c.facts && c.facts.length) { $("facts").hidden = false; c.facts.forEach(t => $("facts").appendChild(el("span", {}, t))); }
   if (c.packImg && imgs[c.packImg]) { $("packImg").src = imgs[c.packImg]; $("packImg").hidden = false; $("packImg").onclick = () => zoom($("packImg").src, ""); }
@@ -806,7 +808,13 @@ function unitPrice(p) {
   return pr;
 }
 function calc() { return CFG.products.reduce((s, p) => s + (qty[p.id] || 0) * unitPrice(p), 0); }
-function total() { $("total").textContent = calc() + " ₪"; $("total2").textContent = calc() + " ₪"; counter(); resetVis(); pnoteVis(); }
+function minOrder() { return Number((CFG && CFG.minOrder) || F.minOrder || 0); }
+function minNoteVis() {
+  const m = minOrder(), t = calc(), n = $("minNote"); if (!n) return;
+  n.hidden = !(m && t > 0 && t < m);
+  if (!n.hidden) n.textContent = "עוד " + (m - t) + " ₪ למינימום (" + m + " ₪)";
+}
+function total() { $("total").textContent = calc() + " ₪"; $("total2").textContent = calc() + " ₪"; counter(); resetVis(); pnoteVis(); minNoteVis(); }
 function pnoteVis() { (CFG.products || []).forEach(p => { const b = $("pn-" + p.id); if (b) b.hidden = !qty[p.id]; }); }
 /* ההערות הכלליות + שורה לכל מוצר שיש לו הערה */
 function notesWithProducts() {
@@ -835,6 +843,7 @@ const radio = n => { const r = document.querySelector(`input[name=${n}]:checked`
 const HEB_NAME = /^[א-ת'"׳״\-]{2,}(\s+[א-ת'"׳״\-]{2,})+$/;
 function validate() {
   if (!CFG.products.some(p => qty[p.id] > 0)) return CFG.flavors && CFG.flavors.length && !CFG.unitWord ? "יש לבחור לפחות מארז אחד" : "יש לבחור לפחות פריט אחד";
+  if (minOrder() && calc() < minOrder()) return "מינימום הזמנה מ" + CFG.title + " הוא " + minOrder() + " ₪ – כרגע בהזמנה " + calc() + " ₪";
   const lowP = CFG.products.find(p => qty[p.id] > 0 && Number(p.min) > 1 && qty[p.id] < Number(p.min));
   if (lowP) return "מ" + lowP.name + " מזמינים לפחות " + lowP.min;
   if (inlinePick()) {
