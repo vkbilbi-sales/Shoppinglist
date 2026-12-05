@@ -169,7 +169,10 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-x{background:#FDE6E5;color:#C9393B;border:0;border-radius:8px;padding:.45rem .6rem;cursor:pointer;font-weight:800}
   .of-add{background:#DDF0EF;color:#126F74;border:0;border-radius:8px;padding:.45rem .8rem;cursor:pointer;font-weight:700}
   .of-hid{font-size:.8rem;display:flex;gap:.2rem;align-items:center;white-space:nowrap}
-  .of-prod{border-bottom:1px solid var(--border);padding:.35rem 0 .15rem;margin-bottom:.3rem}
+  .of-prod{border-bottom:1px solid var(--border);padding:.35rem 0 .15rem;margin-bottom:.3rem;background:#fff}
+  [data-prods] .sort-ghost{opacity:.4;background:#E0F7F4}
+  [data-prods] .sort-drag{box-shadow:0 6px 16px rgba(0,0,0,.18)}
+  .of-grip{cursor:grab;font-size:1.25rem;padding:0 .3rem;color:#4A6E6B;touch-action:none;user-select:none;flex:none}
   .of-pic{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none}
   .of-picbtn{display:inline-flex;align-items:center;gap:.25rem;font-size:.85rem;font-weight:700;border:1.5px dashed var(--border);border-radius:10px;padding:.35rem .6rem;cursor:pointer;background:#fff}
   .of-picbtn:focus-within{outline:3px solid #126F74}
@@ -392,7 +395,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const left = p.left != null ? " (נשארו " + p.left + ")" : "";
         const pic = prodPic(p), fb = /^fb:[A-Za-z0-9_-]+$/.test(String(p.img || "")) ? p.img : "";
         return '<div class="of-prod" data-pid="' + esc(p.id || "") + '">' +
-          '<div class="of-li of-picrow"><img class="of-pic" alt="" src="' + esc(pic) + '"' + (fb ? ' data-fb="' + esc(fb) + '"' : '') + (pic || fb ? '' : ' hidden') + '>' +
+          '<div class="of-li of-picrow"><span class="of-grip" title="גררי כדי לשנות את הסדר" aria-hidden="true">☰</span><img class="of-pic" alt="" src="' + esc(pic) + '"' + (fb ? ' data-fb="' + esc(fb) + '"' : '') + (pic || fb ? '' : ' hidden') + '>' +
           '<label class="of-picbtn">📷 ' + (pic || fb ? 'החלפת תמונה' : 'הוספת תמונה') + '<input type="file" accept="image/*" data-p="file" hidden></label>' +
           '<input type="hidden" data-p="img" value=""><span class="of-picmsg"></span></div>' +
           '<div class="of-li"><input type="text" data-p="name" value="' + esc(p.name) + '" placeholder="שם המוצר" aria-label="שם המוצר">' +
@@ -402,7 +405,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           '<label class="of-hid"><input type="checkbox" data-p="soldOut"' + ((p.soldOutSet != null ? p.soldOutSet : p.soldOut) ? " checked" : "") + '> אזל</label>' +
           '<label class="of-hid"><input type="checkbox" data-p="hidden"' + (p.hidden ? " checked" : "") + '> מוסתר</label></div></div>';
       }
-      return '<div class="of-li" data-pid="' + esc(p.id || "") + '"><input type="text" value="' + esc(p.name) + '" placeholder="שם המוצר" aria-label="שם המוצר">' +
+      return '<div class="of-li" data-pid="' + esc(p.id || "") + '"><span class="of-grip" title="גררי כדי לשנות את הסדר" aria-hidden="true">☰</span><input type="text" value="' + esc(p.name) + '" placeholder="שם המוצר" aria-label="שם המוצר">' +
         '<input type="number" min="0" step="0.5" value="' + esc(p.price) + '" aria-label="מחיר"><span>₪</span>' +
         '<label class="of-hid"><input type="checkbox"' + (p.hidden ? " checked" : "") + '> מוסתר</label></div>';
     }
@@ -430,7 +433,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         else if (c.points) h += listEditor("נקודות איסוף", "points", c.points, "שם הנקודה");
         if (c.pointsNote != null && !c.pointsFromSite) h += '<h4>הערה מתחת לנקודות</h4><input type="text" data-k="pointsNote" value="' + esc(c.pointsNote || "") + '">';
         if (c.locations) h += listEditor("מיקומים", "locations", c.locations, "מיקום");
-        h += '<h4>מוצרים ומחירים</h4><p class="lk-p" style="margin:0 0 .3rem">מוצר שלא רוצים יותר – מסמנים "מוסתר" (אי אפשר למחוק, כדי לא לשבש הזמנות קיימות).' +
+        h += '<h4>מוצרים ומחירים</h4><p class="lk-p" style="margin:0 0 .3rem">☰ גוררים מוצר כדי לשנות את הסדר בטופס. מוצר שלא רוצים יותר – מסמנים "מוסתר" (אי אפשר למחוק, כדי לא לשבש הזמנות קיימות).' +
           (ADV ? ' <b>מלאי</b>: כמה יחידות יש למכירה – כשנגמר, המוצר מסומן "אזל" לבד. אפשר להגדיל את המלאי בכל רגע. ריק = בלי הגבלה. <b>אזל</b>: סוגר את המוצר מיד.' : '') + '</p><div data-prods>' + c.products.map(prodRow).join("") + "</div>";
         if (ADV) h += '<button type="button" class="of-add" data-addprod>+ מוצר חדש</button><p class="lk-p" style="margin:.2rem 0 0">אפשר להוסיף מוצר גם באמצע השבוע.</p>';
         else if (c.points) h += '<button type="button" class="of-add" data-addprod>+ מוצר חדש</button><p class="lk-p" style="margin:.2rem 0 0">מוצר חדש אפשר להוסיף רק כשאין עדיין הזמנות לשבוע הנוכחי.</p>';
@@ -467,6 +470,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const af = box.querySelector("[data-addflav]");
         if (af) af.onclick = () => { box.querySelector("[data-flavs]").insertAdjacentHTML("beforeend", flavRow({ name: "" })); };
         if (ap) ap.onclick = () => { box.querySelector("[data-prods]").insertAdjacentHTML("beforeend", prodRow({ name: "", price: "" })); };
+        if (window.Sortable) Sortable.create(box.querySelector("[data-prods]"), { handle: ".of-grip", forceFallback: true, fallbackTolerance: 3, animation: 150, ghostClass: "sort-ghost", dragClass: "sort-drag" });
         box.querySelector("[data-cancel]").onclick = () => { box.hidden = true; };
         box.querySelector("[data-savecfg]").onclick = () => saveCfg(f, box);
       } catch (e) { box.innerHTML = '<p class="of-err">לא הצלחנו לטעון את הטופס לעריכה.</p>'; }
