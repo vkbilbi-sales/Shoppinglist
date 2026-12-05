@@ -1,0 +1,52 @@
+<svg viewBox="0 0 320 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ציור של עוגת בריוש כרוך, פרוסת עוגת גבינה ועוגיות">
+  <defs>
+    <linearGradient id="crust" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0A055"/><stop offset="1" stop-color="#A8612A"/></linearGradient>
+    <linearGradient id="choc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B3A1E"/><stop offset="1" stop-color="#3E1F0E"/></linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6E3"/><stop offset="1" stop-color="#F3DDB0"/></linearGradient>
+    <linearGradient id="berry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D1456E"/><stop offset="1" stop-color="#8E3B5E"/></linearGradient>
+  </defs>
+  <!-- מגש -->
+  <ellipse cx="160" cy="188" rx="150" ry="14" fill="#F2D8E2"/>
+  <ellipse cx="160" cy="184" rx="138" ry="10" fill="#FBEFF3"/>
+  <!-- עוגת בריוש כרוך -->
+  <g>
+    <path d="M58 176c-6-22-2-56 14-74 14-16 36-22 58-20 26 2 44 14 52 32 8 18 8 42 2 62z" fill="url(#crust)"/>
+    <g fill="none" stroke="url(#choc)" stroke-width="9" stroke-linecap="round">
+      <path d="M74 112c16 10 30 26 38 62"/>
+      <path d="M104 92c12 16 22 40 24 82"/>
+      <path d="M140 90c8 20 12 50 8 84"/>
+      <path d="M168 106c4 22 6 46 2 68"/>
+    </g>
+    <g fill="none" stroke="#F4C27A" stroke-width="3" stroke-linecap="round" opacity=".8">
+      <path d="M70 120c14 8 26 24 32 52"/><path d="M98 98c10 14 18 36 20 74"/><path d="M134 96c6 18 10 46 6 76"/>
+    </g>
+    <!-- אבקת סוכר -->
+    <g fill="#FFFFFF" opacity=".9">
+      <circle cx="92" cy="100" r="1.8"/><circle cx="118" cy="92" r="1.6"/><circle cx="150" cy="98" r="1.8"/><circle cx="132" cy="110" r="1.4"/>
+      <circle cx="104" cy="114" r="1.5"/><circle cx="160" cy="116" r="1.4"/><circle cx="80" cy="122" r="1.4"/>
+    </g>
+  </g>
+  <!-- פרוסת עוגת גבינה -->
+  <g>
+    <path d="M196 176l26-58 60 18-4 40z" fill="url(#cream)"/>
+    <path d="M222 118l60 18-4 8-60-18z" fill="#FFFFFF"/>
+    <path d="M196 176l82 0 0 8h-84z" fill="#C98B4E"/>
+    <path d="M196 176l26-58" stroke="#E8C896" stroke-width="2"/>
+    <path d="M220 120c10-6 18 2 26 0s14 6 22 4 12 6 14 12l-60-18z" fill="url(#berry)"/>
+    <circle cx="238" cy="116" r="5" fill="#B8325A"/><circle cx="256" cy="120" r="4.5" fill="#6A2C70"/><circle cx="270" cy="126" r="4" fill="#B8325A"/>
+  </g>
+  <!-- עוגיות -->
+  <g>
+    <circle cx="246" cy="62" r="20" fill="#D9A15C"/>
+    <circle cx="246" cy="62" r="20" fill="none" stroke="#B57A3C" stroke-width="2"/>
+    <g fill="url(#choc)"><circle cx="238" cy="56" r="3"/><circle cx="252" cy="54" r="2.6"/><circle cx="246" cy="68" r="3"/><circle cx="256" cy="66" r="2.2"/><circle cx="236" cy="68" r="2"/></g>
+    <circle cx="286" cy="84" r="15" fill="url(#choc)"/>
+    <g fill="#FFFFFF" opacity=".85"><rect x="280" y="80" width="2.5" height="2.5" rx=".6"/><rect x="289" y="86" width="2.2" height="2.2" rx=".6"/><rect x="284" y="90" width="2" height="2" rx=".5"/></g>
+    <path transform="translate(-40 6)" d="M206 40c4-8 14-10 20-4 6-6 16-4 18 4-2 10-12 14-19 20-7-6-17-10-19-20z" fill="url(#berry)" opacity=".9"/>
+  </g>
+  <!-- לבבות קטנים -->
+  <g fill="#D1456E" opacity=".75">
+    <path d="M40 54c2-4 7-4 8 0 1-4 6-4 8 0 0 5-8 9-8 9s-8-4-8-9z"/>
+    <path d="M180 30c1.5-3 5.5-3 6 0 .5-3 4.5-3 6 0 0 4-6 7-6 7s-6-3-6-7z"/>
+  </g>
+</svg>
