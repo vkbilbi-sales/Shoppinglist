@@ -1,7 +1,7 @@
 <svg viewBox="0 64 320 146" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ציור של קערת חומוס עם שמן זית, גרגרי חומוס ופטרוזיליה, ליד פיתה ולימון">
   <defs>
     <radialGradient id="hum" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#F6E2B3"/><stop offset="1" stop-color="#E2C07E"/></radialGradient>
-    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FA7A0"/><stop offset="1" stop-color="#1F6E6A"/></linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8823A"/><stop offset="1" stop-color="#B8501A"/></linearGradient>
     <linearGradient id="pita" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2CE8E"/><stop offset="1" stop-color="#D49A55"/></linearGradient>
     <radialGradient id="oil" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#E7C23A"/><stop offset="1" stop-color="#C89A1C"/></radialGradient>
     <radialGradient id="pea" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#F1D49A"/><stop offset="1" stop-color="#C99A55"/></radialGradient>
@@ -17,7 +17,7 @@
   <!-- קערה -->
   <g>
     <path d="M98 128c0 34 28 58 62 58s62-24 62-58z" fill="url(#bowl)"/>
-    <ellipse cx="160" cy="128" rx="62" ry="20" fill="#2C8A84"/>
+    <ellipse cx="160" cy="128" rx="62" ry="20" fill="#C9612A"/>
     <ellipse cx="160" cy="126" rx="56" ry="16" fill="url(#hum)"/>
     <path d="M122 126c10-10 28-12 38-4 10-8 28-6 36 4-10 8-26 10-36 4-12 6-28 6-38-4z" fill="none" stroke="#D8B06A" stroke-width="3"/>
     <ellipse cx="160" cy="125" rx="14" ry="5" fill="url(#oil)"/>

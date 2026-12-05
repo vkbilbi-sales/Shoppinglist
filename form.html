@@ -176,6 +176,19 @@ details.sec .sgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9
 .popt .qty button{width:38px;height:38px;font-size:21px}
 .popt .qty output{min-width:20px;font-size:17px}
 /* ערכת נושא איטליה */
+.illurow{display:flex;align-items:center;justify-content:center;gap:10px}
+.illurow .illu{margin:0 0 4px}
+.illurow .logo:not([hidden]) + .illu{max-width:58%}
+.logo{width:150px;max-width:36%;height:auto}
+/* חומוס הגיבור – צבעים חמים מהלוגו (כתום, אדום-כתום, חום) */
+body.theme-hummus{--bg:#FFF6E8;--line:#F0DCC0;--leaf-soft:#FDE9CC;--leaf-deep:#B8501A}
+body.theme-hummus .top{background:linear-gradient(90deg,#E2522A,#F39A1E)}
+body.theme-hummus h1{color:#5B3A21}
+body.theme-hummus .chip{background:#FDE9CC;color:#8A3E12}
+body.theme-hummus .pprice{color:#D9531E}
+body.theme-hummus .btn{background:#E0621F}
+body.theme-hummus #send{background:#E2522A}
+body.theme-hummus .card h2{color:#5B3A21}
 body.theme-italy{--bg:#FBF7EE;--leaf-soft:#E5F3EA;--leaf-deep:#0B6B39;--heart:#CD212A;
   background:#FBF7EE linear-gradient(0deg,transparent,transparent);
   background-image:linear-gradient(45deg,rgba(205,33,42,.035) 25%,transparent 25%,transparent 75%,rgba(205,33,42,.035) 75%),linear-gradient(45deg,rgba(205,33,42,.035) 25%,transparent 25%,transparent 75%,rgba(205,33,42,.035) 75%);
@@ -202,7 +215,7 @@ body.theme-italy .card h2{color:#0B6B39}
 
   <div id="app" hidden>
     <header class="h">
-      <img class="illu" id="illu" alt="" hidden>
+      <div class="illurow"><img class="logo" id="logo" alt="" hidden><img class="illu" id="illu" alt="" hidden></div>
       <div class="emoji" id="emoji" aria-hidden="true"></div>
       <h1 id="title"></h1>
       <p class="sub" id="subtitle"></p>
@@ -375,7 +388,7 @@ const FORMS = {
   monka: { api: "https://script.google.com/macros/s/AKfycbx6ftrgfgHHcIecPAC50Bk913oWazYDPgk3n5dY3C-jQn3GooJoIhis81_mIsRPv4Yr/exec", emoji: "🥐", illu: "img/monka-illu.svg", color: "#8E3B5E", noun: "הזמנה",
           weekly: true,
           pitch: "🥐 מונקה – עוגות בריוש כרוך גדולות במילויים עשירים, עוגות מיוחדות, עוגיות וקינוחים טבעוניים וללא גלוטן.", cta: "להזמנה" },
-  hummus: { api: "https://script.google.com/macros/s/AKfycbyiGYBDwiblnvGxguXdOzlyFUOEn5F6P9L7kLNemZqmIftgwW_uvGEwvCCn7lZL4JPMew/exec", emoji: "🧆", illu: "img/hummus-illu.svg", color: "#9C5A1A", noun: "הזמנה", minOrder: 35, hero: "img/hummus-hero.jpg",
+  hummus: { api: "https://script.google.com/macros/s/AKfycbyiGYBDwiblnvGxguXdOzlyFUOEn5F6P9L7kLNemZqmIftgwW_uvGEwvCCn7lZL4JPMew/exec", emoji: "🧆", illu: "img/hummus-illu.svg", color: "#E0621F", noun: "הזמנה", minOrder: 35, hero: "img/hummus-hero.jpg", theme: "hummus", logo: "img/hummus-logo.webp", logoName: "חומוס הגיבור",
           weekly: true,
           pitch: "🧆 חומוס הגיבור מפרדס חנה – חומוסים עם תוספות, טחינה מוכנה וגולמית, פיתות, סלטים, מארזים משפחתיים ומלבי.", cta: "להזמנה" },
   napoli: { api: "https://script.google.com/macros/s/AKfycbyAohDSTGa_gOkXlsFeEyT9jVA5p5PM7avrPmlW-V2zxdwyMcBx9qRiAjr3LkYEOJXYEg/exec", heads: { deal2: "🔥 מבצעים", margherita: "🍕 פיצות נפוליטניות", kit: "📦 ערכות ובצק להכנה בבית", sauce: "🧀 רטבים, גבינות וקמח" }, emoji: "🍕", illu: "img/napoli-illu.svg", color: "#008C45", noun: "הזמנה", theme: "italy",
@@ -438,6 +451,7 @@ function render() {
   if (F.theme) document.body.classList.add("theme-" + F.theme);
   if (F.theme === "italy") { const fl = el("div", { class: "flagline" }); fl.append(el("i", { "aria-hidden": "true" }), el("span", {}, "Pizza Napoletana · אמיתית מנאפולי")); $("title").after(fl); }
   if (F.illu) { $("illu").src = F.illu; $("illu").hidden = false; } else $("emoji").textContent = F.emoji;
+  if (F.logo) { $("logo").src = F.logo; $("logo").alt = "הלוגו של " + (F.logoName || ""); $("logo").hidden = false; }
   $("title").textContent = c.title;
   $("subtitle").textContent = c.subtitle || "";
   if (c.closeAt && !c.isClosed) { $("closeChip").hidden = false; $("closeChip").textContent = "ההזמנות נסגרות ב-" + niceClose(c.closeAt); }
