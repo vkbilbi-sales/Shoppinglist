@@ -375,7 +375,7 @@ const FORMS = {
   monka: { api: "https://script.google.com/macros/s/AKfycbx6ftrgfgHHcIecPAC50Bk913oWazYDPgk3n5dY3C-jQn3GooJoIhis81_mIsRPv4Yr/exec", emoji: "🥐", illu: "img/monka-illu.svg", color: "#8E3B5E", noun: "הזמנה",
           weekly: true,
           pitch: "🥐 מונקה – עוגות בריוש כרוך גדולות במילויים עשירים, עוגות מיוחדות, עוגיות וקינוחים טבעוניים וללא גלוטן.", cta: "להזמנה" },
-  hummus: { api: "https://script.google.com/macros/s/AKfycbyiGYBDwiblnvGxguXdOzlyFUOEn5F6P9L7kLNemZqmIftgwW_uvGEwvCCn7lZL4JPMew/exec", emoji: "🧆", illu: "img/hummus-illu.svg", color: "#9C5A1A", noun: "הזמנה", minOrder: 35,
+  hummus: { api: "https://script.google.com/macros/s/AKfycbyiGYBDwiblnvGxguXdOzlyFUOEn5F6P9L7kLNemZqmIftgwW_uvGEwvCCn7lZL4JPMew/exec", emoji: "🧆", illu: "img/hummus-illu.svg", color: "#9C5A1A", noun: "הזמנה", minOrder: 35, hero: "img/hummus-hero.jpg",
           weekly: true,
           pitch: "🧆 חומוס הגיבור מפרדס חנה – חומוסים עם תוספות, טחינה מוכנה וגולמית, פיתות, סלטים, מארזים משפחתיים ומלבי.", cta: "להזמנה" },
   napoli: { api: "https://script.google.com/macros/s/AKfycbyAohDSTGa_gOkXlsFeEyT9jVA5p5PM7avrPmlW-V2zxdwyMcBx9qRiAjr3LkYEOJXYEg/exec", emoji: "🍕", illu: "img/napoli-illu.svg", color: "#008C45", noun: "הזמנה", theme: "italy",
@@ -442,7 +442,8 @@ function render() {
   $("subtitle").textContent = c.subtitle || "";
   if (c.closeAt && !c.isClosed) { $("closeChip").hidden = false; $("closeChip").textContent = "ההזמנות נסגרות ב-" + niceClose(c.closeAt); }
 
-  if (c.heroImg && imgs[c.heroImg]) { $("hero").src = imgs[c.heroImg]; $("hero").hidden = false; }
+  if (F.hero) { $("hero").src = F.hero; $("hero").hidden = false; }
+  else if (c.heroImg && imgs[c.heroImg]) { $("hero").src = imgs[c.heroImg]; $("hero").hidden = false; }
   if (c.distText) { $("distChip").hidden = false; $("distChip").textContent = c.distText; }
   if (minOrder()) { $("minChip").hidden = false; $("minChip").textContent = "מינימום הזמנה " + minOrder() + " ₪"; }
   if (c.alert) document.querySelectorAll("[data-alert]").forEach(a => { a.hidden = false; a.innerHTML = ""; if (c.alertTitle) a.append(el("b", {}, c.alertTitle)); a.append(document.createTextNode(c.alert)); });
