@@ -1112,6 +1112,8 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .mb-list{list-style:none;margin:0 0 .7rem;padding:0;display:grid;gap:.35rem;max-height:340px;overflow:auto}
 .mb-list li{border:1px solid var(--border);border-radius:10px;padding:.4rem .6rem;font-size:.9rem;background:#fff}
 .mb-pts{list-style:none;margin:.35rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem;font-weight:400;font-size:.9rem}
+.mb-wa{color:#128C4A;font-weight:700;text-decoration:none;white-space:nowrap}
+.mb-wa:hover,.mb-wa:focus{text-decoration:underline}
 .mb-pts li{border:1px solid var(--border);border-radius:999px;padding:.15rem .6rem;background:#fff}
 .edit-wrap[hidden]{display:none}
 .edit-wrap iframe{width:100%;height:85vh;border:2px solid var(--border);border-radius:12px;background:#fff}
@@ -1228,6 +1230,10 @@ $("look-save").addEventListener("click",async()=>{if(lookCheck(LOOK).some(x=>!x.
 });
 // ---- visits + members ----
 let MEMBERS=[];
+// טלפון לחיץ – פותח שיחת וואטסאפ עם הלקוח
+function waLink(ph){const d=String(ph||"").replace(/\D/g,"");if(d.length<9)return `<span dir="ltr">${esc(ph||"")}</span>`;
+  const intl=d.startsWith("972")?d:"972"+d.replace(/^0/,"");
+  return `<a class="mb-wa" dir="ltr" href="https://wa.me/${intl}" target="_blank" rel="noopener" aria-label="וואטסאפ ל-${esc(ph)}">💬 ${esc(ph)}</a>`}
 async function statsLoad(){
   try{const [v,t,m]=await Promise.all([get(ref(db,"visits")),get(ref(db,"tracking")),get(ref(db,"members"))]);
     const V=v.val()||{},T=t.val()||{},M=m.val()||{};
@@ -1246,7 +1252,7 @@ async function statsLoad(){
     MEMBERS.forEach(x=>{const p=x.point||"לא נבחרה נקודה";byPt[p]=(byPt[p]||0)+1});
     $("mb-sum").innerHTML=`${MEMBERS.length} לקוחות נרשמו`+(dup?` <span class="st">(אוחדו ${dup} כפילויות)</span>`:"")+
       (MEMBERS.length?`<ul class="mb-pts">${Object.entries(byPt).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<li>📍 ${esc(p)}: <b>${n}</b></li>`).join("")}</ul>`:"");
-    $("mb-list").innerHTML=MEMBERS.length?MEMBERS.map(x=>`<li><b>${esc(x.name)}</b> · 📍 ${esc(x.point||"לא נבחרה נקודה")} · <span dir="ltr">${esc(x.phone)}</span>${x.email?` · <a dir="ltr" href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:""} · <span class="st">${esc(x.date||"")}</span></li>`).join(""):"<li>עוד אין נרשמים.</li>";
+    $("mb-list").innerHTML=MEMBERS.length?MEMBERS.map(x=>`<li><b>${esc(x.name)}</b> · 📍 ${esc(x.point||"לא נבחרה נקודה")} · ${waLink(x.phone)}${x.email?` · <a dir="ltr" href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:""} · <span class="st">${esc(x.date||"")}</span></li>`).join(""):"<li>עוד אין נרשמים.</li>";
   }catch(e){$("st-rows").innerHTML='<tr><td colspan="3">לא הצלחתי לטעון. נסי לרענן.</td></tr>';$("mb-list").innerHTML="<li>לא הצלחתי לטעון.</li>"}
 }
 $("mb-export").addEventListener("click",()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
