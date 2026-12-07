@@ -385,6 +385,9 @@ const FORMS = {
   hanoch: { api: "https://script.google.com/macros/s/AKfycbzo4Tiqw1jEaeTHv54VRN0xCSQHxdYFs_sDDPu3ryNcAQwC5ld6FWgD1Qr1SoZHW7wWcg/exec", heads: { jf15: "🫓 ג'חנון", dough5: "🍕 בצקים ורסק לפיצה", kubFam: "🥖 קובנות ולחמניות", schug: "🌶️ סחוג וקינוחים" }, emoji: "🫓", illu: "img/hanoch-illu.svg", color: "#B5651D", noun: "הזמנה",
           weekly: true,
           optWord: "מארז",
+          /* החלפת מילים בכל הטקסטים שמגיעים מהסקריפט (שמות, תיאורים, טעמים, כותרות בחירה) */
+          rename: [[/מרגרינה/g, "נטורינה"], [/מזורקת/g, "מזוקקת"]],
+          pickHint: { test: /נטורינה/, text: "נטורינה = תחליף חמאה צמחי (פרווה) על בסיס חלב קוקוס. לא שמן ולא מרגרינה." },
           /* בחירות במקום לכתוב בשם המוצר: לפי השם המקורי של המוצר בטופס */
           opts: [
             { test: /ג.?חנו[נן]/, also: /נטורינה|מרגרינה|חמאה/,
@@ -462,8 +465,21 @@ function niceClose(s) {
   return `${+m[2]}.${+m[1]} בשעה ${m[3]}`;
 }
 
+function renameAll(c) {
+  const R = F.rename || [];
+  if (!R.length) return;
+  const fix = v => typeof v === "string" ? R.reduce((t, [a, b]) => t.replace(a, b), v) : v;
+  ["title", "subtitle", "description", "prodTitle", "flavTitle", "flavHelp", "schedule"].forEach(k => { c[k] = fix(c[k]); });
+  (c.products || []).forEach(p => {
+    ["name", "note", "desc", "badge", "lockNote"].forEach(k => { p[k] = fix(p[k]); });
+    if (p.pick) ["label", "labelN", "word"].forEach(k => { p.pick[k] = fix(p.pick[k]); });
+  });
+  (c.flavors || []).forEach(f => { f.name = fix(f.name); });
+}
+
 function render() {
   const c = CFG, imgs = c.images || {};
+  renameAll(c);
   document.title = c.title + " – רכישות כדאיות";
   document.documentElement.style.setProperty("--c", F.color);
   if (F.theme) document.body.classList.add("theme-" + F.theme);
@@ -830,6 +846,7 @@ function renderPicks(p) {
     fs.append(row);
   });
   status();
+  if (F.pickHint && pickFlavors(p).some(f => F.pickHint.test.test(f.name))) fs.append(el("p", { class: "ohint", style: "font-size:13.5px;color:var(--muted);margin:6px 0 0" }, F.pickHint.text));
   box.appendChild(fs);
 }
 /* לשרת נשלחות הבחירות מחולקות למארזים (n פיצות בכל מארז) */
