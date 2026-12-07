@@ -297,7 +297,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       $("of-list").querySelectorAll("[data-supwa]").forEach(b => b.onclick = () => {
         const f = D0.forms[+b.getAttribute("data-supwa")];
         const t = ["היי 🙂", "זה הלינק לגיליון ההזמנות של " + f.name + " מרכישות כדאיות:", f.supUrl, "",
-          "הגיליון מתעדכן לבד עם כל הזמנה (בלי טלפונים ומיילים של לקוחות).", "צריך לפתוח אותו כשאתם מחוברים לג׳ימייל שלכם, וכדאי לשמור אותו במועדפים 📌", "",
+          "הגיליון מתעדכן לבד עם כל הזמנה.", "צריך לפתוח אותו כשאתם מחוברים לג׳ימייל שלכם, וכדאי לשמור אותו במועדפים 📌", "",
           "ורד קיסר - רכישות כדאיות"].join("\n");
         window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
       });
