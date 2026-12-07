@@ -268,7 +268,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         '<button class="btn of-lb" type="button" data-copy="' + esc(shareUrl(f.formUrl)) + '">📋 העתקת הלינק</button>' +
         '<a class="btn of-lb" href="' + esc(f.sheetUrl) + '" target="_blank" rel="noopener">📊 הזמנות נוכחיות</a>' +
         (f.supUrl ? '<button class="btn bg" type="button" data-supwa="' + i + '">💬 גיליון ליצרן בוואטסאפ</button>' : '') +
-        '<button class="btn of-lb" type="button" data-mail="' + i + '">📧 שליחת האקסל ליצרן</button>' +
+        '<button class="btn of-lb" type="button" data-mail="' + i + '">📧 שליחת הגיליון החי למייל של היצרן</button>' +
         (ARCH[formId(f.formUrl)] ? '<a class="btn of-lb" href="' + esc(ARCH[formId(f.formUrl)]) + '" target="_blank" rel="noopener">🗄️ ארכיון (רק לך)</a>' : "") +
         '<button class="btn bg" type="button" data-wa="' + esc(shareUrl(f.formUrl)) + '" data-n="' + esc(f.name) + '">💬 שליחה בוואטסאפ</button>' +
         "</div>" + (f.api ? '<button class="btn of-lb" type="button" style="width:100%;padding:.55rem" data-ed="' + i + '">✏️ עריכת הטופס – נקודות, מוצרים ומחירים</button><div class="of-ed" id="of-ed' + i + '" hidden></div>' : "") + 
@@ -301,7 +301,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           "ורד קיסר - רכישות כדאיות"].join("\n");
         window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
       });
-      /* 📧 שליחת גיליון היצרן (בלי פרטי לקוחות) כקובץ אקסל למייל של היצרן – דרך מרכז הטפסים */
+      /* 📧 שליחת הלינק לגיליון החי של היצרן (בלי פרטי לקוחות) למייל של היצרן – דרך מרכז הטפסים (&x=1 מצרף גם אקסל) */
       $("of-list").querySelectorAll("[data-mail]").forEach(b => b.onclick = async () => {
         const f = D0.forms[+b.getAttribute("data-mail")];
         const send = async to => {
@@ -309,7 +309,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           try {
             const r = await fetch(HUB + "?api=mailsup&k=" + encodeURIComponent(getKey()) + "&f=" + encodeURIComponent(f.name) + (to ? "&to=" + encodeURIComponent(to) : ""), { credentials: "omit" });
             const j = await r.json();
-            if (j.ok) toast("נשלח ✅ ל: " + j.data.to.join(", "));
+            if (j.ok) toast("הלינק לגיליון החי נשלח ✅ ל: " + j.data.to.join(", "));
             else if (j.error === "NO_EMAIL") { const m = prompt("לגיליון של " + f.name + " עוד לא הוגדר מייל של היצרן.\nלאיזה מייל לשלוח? (אפשר כמה, מופרדים בפסיק – הם יישמרו לפעם הבאה)"); if (m && m.trim()) { b.disabled = false; b.textContent = t0; return send(m.trim()); } }
             else toast("⚠️ " + (j.error || "השליחה נכשלה"));
           } catch (e) { toast("⚠️ השליחה נכשלה – נסי שוב"); }
