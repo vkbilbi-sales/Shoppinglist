@@ -267,6 +267,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         '<a class="btn bt" href="' + esc(f.formUrl) + '" target="_blank" rel="noopener">🔗 הטופס ללקוחות</a>' +
         '<button class="btn of-lb" type="button" data-copy="' + esc(shareUrl(f.formUrl)) + '">📋 העתקת הלינק</button>' +
         '<a class="btn of-lb" href="' + esc(f.sheetUrl) + '" target="_blank" rel="noopener">📊 הזמנות נוכחיות</a>' +
+        '<button class="btn of-lb" type="button" data-mail="' + i + '">📧 שליחת האקסל ליצרן</button>' +
         (ARCH[formId(f.formUrl)] ? '<a class="btn of-lb" href="' + esc(ARCH[formId(f.formUrl)]) + '" target="_blank" rel="noopener">🗄️ ארכיון (רק לך)</a>' : "") +
         '<button class="btn bg" type="button" data-wa="' + esc(shareUrl(f.formUrl)) + '" data-n="' + esc(f.name) + '">💬 שליחה בוואטסאפ</button>' +
         "</div>" + (f.api ? '<button class="btn of-lb" type="button" style="width:100%;padding:.55rem" data-ed="' + i + '">✏️ עריכת הטופס – נקודות, מוצרים ומחירים</button><div class="of-ed" id="of-ed' + i + '" hidden></div>' : "") + 
@@ -290,6 +291,22 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         r.forms = Object.assign({}, r.forms || {}); delete r.forms[fkey(f)];
         if (!Object.keys(r.forms).length) delete r.forms;
         await saveReset(r.at || r.forms ? r : null); render(DATA);
+      });
+      /* 📧 שליחת גיליון היצרן (בלי פרטי לקוחות) כקובץ אקסל למייל של היצרן – דרך מרכז הטפסים */
+      $("of-list").querySelectorAll("[data-mail]").forEach(b => b.onclick = async () => {
+        const f = D0.forms[+b.getAttribute("data-mail")];
+        const send = async to => {
+          b.disabled = true; const t0 = b.textContent; b.textContent = "⏳ שולחת…";
+          try {
+            const r = await fetch(HUB + "?api=mailsup&k=" + encodeURIComponent(getKey()) + "&f=" + encodeURIComponent(f.name) + (to ? "&to=" + encodeURIComponent(to) : ""), { credentials: "omit" });
+            const j = await r.json();
+            if (j.ok) toast("נשלח ✅ ל: " + j.data.to.join(", "));
+            else if (j.error === "NO_EMAIL") { const m = prompt("לגיליון של " + f.name + " עוד לא הוגדר מייל של היצרן.\nלאיזה מייל לשלוח? (אפשר כמה, מופרדים בפסיק – הם יישמרו לפעם הבאה)"); if (m && m.trim()) { b.disabled = false; b.textContent = t0; return send(m.trim()); } }
+            else toast("⚠️ " + (j.error || "השליחה נכשלה"));
+          } catch (e) { toast("⚠️ השליחה נכשלה – נסי שוב"); }
+          b.disabled = false; b.textContent = t0;
+        };
+        send("");
       });
       $("of-list").querySelectorAll("[data-copy]").forEach(b => b.onclick = () => {
         const t = b.getAttribute("data-copy");
