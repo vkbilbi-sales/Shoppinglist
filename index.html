@@ -368,7 +368,8 @@ footer b{font-family:var(--hand);font-weight:700;color:var(--sun);font-size:30px
 .ed-sec h3{font-size:20.5px;color:var(--leaf-deep)}
 .ed-sechead{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .ed-pt{display:grid;grid-template-columns:1fr 1fr 1.6fr auto;gap:8px;align-items:end}
-@media (max-width:620px){.ed-pt{grid-template-columns:1fr 1fr auto}.ed-pt label:nth-child(3){grid-column:1/3}}
+.ed-pt .field,.ed-pt input{min-width:0}.ed-pt input{width:100%;box-sizing:border-box}
+@media (max-width:620px){.ed-pt{grid-template-columns:1fr;gap:6px;padding:10px 0 12px;border-bottom:1px solid var(--line,#dfe7e6)}.ed-pt label{grid-column:auto!important}.ed-pt .rm{justify-self:start}}
 .ed-sup{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--bg)}
 .ed-sup summary{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;flex-wrap:wrap}
 .ed-sup .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
@@ -2458,7 +2459,17 @@ function edPostsBind(){
     const d=e.target.closest("[data-podel]");if(d){const i=+d.dataset.podel;if(arm!==i){arm=i;d.textContent="לחצי שוב כדי למחוק";d.classList.add("warn");setTimeout(()=>{arm=null},4000);return}arm=null;draft.posts.splice(i,1);edPosts();return}
     const r=e.target.closest("[data-poimgdel]");if(r){const i=+r.dataset.poimgdel;draft.posts[i].img="";draft.posts[i]._open=1;edPosts()}});
 }
-function edOpen(){draft=JSON.parse(JSON.stringify(DATA));draft.people=draft.people||[];draft.products=draft.products||[];draft.collabs=draft.collabs||[];draft.posts=(draft.posts||[]).map(p=>({...p,_open:0}));edPosts();edThumbs("people");edThumbs("products");edCollabs();edPoints();if(!Array.isArray(draft.couriers)||!draft.couriers.length)draft.couriers=JSON.parse(JSON.stringify(COURIERS_DEF));edCours();edSups(-1);if($("ed-supq"))$("ed-supq").value="";$("ed-msg").textContent="";APPROVED=[];loadSubs();$("ed").hidden=false;document.body.style.overflow="hidden"}
+/* תיקונים חד-פעמיים בפתיחת העורך: שיוך המלצות קיימות ליצרנים (ניחוש), וחתימה לתמונת הדגים על הגריל. נשמרים רק כשלוחצים "שמירה" */
+function edFixups(){let n=0,w=0;
+  (draft.posts||[]).forEach(p=>{
+    if(p.sec!=="reviews")return;
+    if(/review-grill/.test(String(p.img||""))&&!/יוסי/.test(p.who||"")){p.who="יוסי רמת השרון";p._open=1;w++}
+    if(!p.sup){const u=String(p.url||"");const x=u&&(draft.suppliers||[]).find(x=>x&&x.n&&((x.url&&x.url===u)||(x.h&&new RegExp("[/=]"+x.h+"($|[?&#/])").test(u))));
+      const g=x?(x.h||x.n):guessSup([p.t,p.b].join(" "));if(g){p.sup=g;p._open=1;n++}}
+  });
+  if(n||w)setTimeout(()=>{const m=$("ed-msg");if(m)m.textContent=(n?"שייכתי "+n+" המלצות קיימות ליצרנים (בדקי שהשיוך נכון – הן פתוחות בחלק ההמלצות). ":"")+(w?"הוספתי חתימה \"יוסי רמת השרון\" לתמונת הדגים על הגריל. ":"")+"כדי לפרסם – לחצי \"שמירה\".";},50);
+}
+function edOpen(){draft=JSON.parse(JSON.stringify(DATA));draft.people=draft.people||[];draft.products=draft.products||[];draft.collabs=draft.collabs||[];draft.posts=(draft.posts||[]).map(p=>({...p,_open:0}));edFixups();edPosts();edThumbs("people");edThumbs("products");edCollabs();edPoints();if(!Array.isArray(draft.couriers)||!draft.couriers.length)draft.couriers=JSON.parse(JSON.stringify(COURIERS_DEF));edCours();edSups(-1);if($("ed-supq"))$("ed-supq").value="";$("ed-msg").textContent="";APPROVED=[];loadSubs();$("ed").hidden=false;document.body.style.overflow="hidden"}
 function edClose(){$("ed").hidden=true;document.body.style.overflow=""}
 function edBind(){
   $("ed-open").addEventListener("click",edOpen);
