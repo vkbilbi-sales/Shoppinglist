@@ -214,6 +214,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         if (!j.ok) { setKey(""); $("of-list").innerHTML = '<p class="of-err">המפתח לא נכון. נסי שוב.</p>'; $("of-login").hidden = false; $("of-top").hidden = true; return; }
         await loadReset();
         render(j.data);
+        runPending().catch(() => {});
       } catch (e) {
         $("of-list").innerHTML = '<p class="of-err">לא הצלחנו לטעון את ההזמנות. נסי לרענן.</p>';
       }
@@ -474,6 +475,59 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         box.querySelector("[data-cancel]").onclick = () => { box.hidden = true; };
         box.querySelector("[data-savecfg]").onclick = () => saveCfg(f, box);
       } catch (e) { box.innerHTML = '<p class="of-err">לא הצלחנו לטעון את הטופס לעריכה.</p>'; }
+    }
+    // ---- עדכונים חד-פעמיים שקלוד הכין לטפסים: רצים לבד בפתיחת הדשבורד (פעם אחת, דרך עורך הטופס הרגיל) ----
+    const PENDING = [{
+      id: "hanoch-natorina-2026-12-07", api: "AKfycbzo4Tiq",
+      apply(box) {
+        const fixName = v => /ג.?חנון|גחנון/.test(v)
+          ? v.replace(/מרגרינה/g, "נטורינה").replace(/מזורקת/g, "מזוקקת").replace(/(^|[\s/(])שמן(?=$|[\s/)])/g, "$1נטורינה")
+          : v;
+        box.querySelectorAll('[data-prods] [data-p="name"], [data-prods] .of-li > input[type="text"]').forEach(inp => { inp.value = fixName(inp.value); });
+        const ex = "נטורינה = תחליף חמאה צמחי (פרווה) על בסיס חלב קוקוס. לא שמן ולא מרגרינה.";
+        const d = box.querySelector('[data-k="description"]');
+        if (d && !d.value.includes("נטורינה =")) d.value = (d.value.trim() ? d.value.trim() + "\n\n" : "") + ex;
+        const names = [...box.querySelectorAll('[data-prods] [data-p="name"], [data-prods] .of-li > input[type="text"]')].map(x => x.value);
+        let added = false;
+        if (!names.some(n => n.includes("מבצע מארז משפחתי") && n.includes("קפוא"))) {
+          const ap = box.querySelector("[data-addprod]");
+          if (ap) {
+            ap.click();
+            const rows = box.querySelectorAll("[data-prods] .of-prod, [data-prods] > .of-li");
+            const r = rows[rows.length - 1], g = k => r.querySelector('[data-p="' + k + '"]');
+            const nm = "🔥 מבצע מארז משפחתי: 5 ג'חנונים קפואים (חמאה מזוקקת / נטורינה) + 5 מלבי";
+            if (g("name")) {
+              g("name").value = nm; g("price").value = 109; g("note").value = "רק 109 ₪";
+              if (g("img")) g("img").value = "https://firebasestorage.googleapis.com/v0/b/plantonic-eco.appspot.com/o/groups%2FRsdAvuwLChCHy5ax75BI%2Fproducts%2FuUciGOsh52YEdlI2WkzU%2F1f03da6f3f6bfb.jpeg?alt=media&token=cf9e088d-2153-4202-b22f-586f19c95d79";
+              const list = box.querySelector("[data-prods]"), first = list.firstElementChild;
+              if (first && first !== r) list.insertBefore(r, first);
+            } else { const ins = r.querySelectorAll("input"); ins[0].value = nm; ins[1].value = 109; }
+            added = true;
+          }
+        }
+        return added ? "" : (names.some(n => n.includes("מבצע מארז משפחתי") && n.includes("קפוא")) ? "" : "nopromo");
+      }
+    }];
+    async function runPending() {
+      let done = {}; try { done = JSON.parse(localStorage.getItem("rk-pending-done") || "{}"); } catch (e) {}
+      for (const t of PENDING) {
+        if (done[t.id] || !DATA) continue;
+        const i = DATA.forms.findIndex(f => String(f.api || "").includes(t.api));
+        if (i < 0) continue;
+        const box = $("of-ed" + i);
+        if (box.hidden) await openEditor(i);
+        for (let n = 0; n < 50 && !box.querySelector("[data-savecfg]"); n++) await new Promise(r => setTimeout(r, 200));
+        if (!box.querySelector("[data-savecfg]")) continue;
+        const warn = t.apply(box);
+        await saveCfg(DATA.forms[i], box);
+        const m = box.querySelector(".of-msg");
+        if (m && m.textContent.includes("נשמר")) {
+          done[t.id] = 1; try { localStorage.setItem("rk-pending-done", JSON.stringify(done)); } catch (e) {}
+          m.textContent = "נשמר ✅ הטופס של חנוך עודכן: נטורינה במקום מרגרינה, הסבר על נטורינה" + (warn ? ". את המבצע לא הצלחתי להוסיף (יש כבר הזמנות השבוע) – אפשר להוסיף ידנית" : " ומבצע 5 ג'חנונים קפואים + 5 מלבי ב-109 ₪");
+          box.scrollIntoView({ behavior: "smooth", block: "center" });
+          toast("הטופס של חנוך עודכן ✅");
+        }
+      }
     }
     async function saveCfg(f, box) {
       const msg = box.querySelector(".of-msg");
