@@ -1139,6 +1139,12 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
 :root[data-theme="dark"]{--wm-tab-frame:#D9A400;--wm-tab-frame-sel:#F5D27A}
 .tabs-in button:not(.tab-a2hs){border:2px solid var(--wm-tab-frame)!important}
 .tabs-in button[aria-selected="true"],.tabs-in button[aria-current="true"]{border:2px solid var(--wm-tab-frame-sel)!important}
+/* kosher info: dark blue (light) / light blue (dark) */
+:root{--ks-ink:#1E3A8A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ks-ink:#93C5FD}}
+:root[data-theme="dark"]{--ks-ink:#93C5FD}
+#grid .card .badges .badge.kosher,#grid .card .badges .badge.kosher-home,#grid .card .badges .badge.kosher-none,#grid-fri .card .badges .badge.kosher,#grid-fri .card .badges .badge.kosher-home,#grid-fri .card .badges .badge.kosher-none,#grid-ws .card .badges .badge.kosher,#grid-ws .card .badges .badge.kosher-home,#grid-ws .card .badges .badge.kosher-none,.badges .badge.kosher,.badges .badge.kosher-home,.badges .badge.kosher-none{color:var(--ks-ink)!important}
+#grid .card .ksd-panel,#grid-fri .card .ksd-panel,#grid-ws .card .ksd-panel,.ksd-panel,.ksd-panel p,.note.ks-note h3,.note.ks-note p{color:var(--ks-ink)!important}
 </style>
 </head>
 <body>
@@ -1463,7 +1469,7 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
     </figure>
   </section>
   <section class="info" aria-label="חשוב לדעת">
-    <div class="note"><h3>כשרות</h3><p>"כשר" כתוב רק אצל ספקים שיש להם תעודת כשרות. שאר המידע על כשרות נמסר על ידי הספקים עצמם, בלי פיקוח של גוף כשרות. לשאלות על כשרות יש לפנות לספק ישירות.</p></div>
+    <div class="note ks-note"><h3>כשרות</h3><p>"כשר" כתוב רק אצל ספקים שיש להם תעודת כשרות. שאר המידע על כשרות נמסר על ידי הספקים עצמם, בלי פיקוח של גוף כשרות. לשאלות על כשרות יש לפנות לספק ישירות.</p></div>
     <div class="note"><h3>הזמנה ותשלום</h3><p>ההזמנה והתשלום מתבצעים אצל כל ספק בנפרד, בחנות שלו או בטופס ההזמנה. שליחת הזמנה מחייבת בתשלום.</p></div>
     <button type="button" class="note note-a2hs" data-a2hs><h3>📲 להתקנת האפליקציה במסך הבית</h3><p>לחצו כאן, וכל שבוע האתר יהיה במרחק לחיצה אחת מהמסך הראשי של הטלפון.</p></button>
     <div class="note"><h3>איסוף בזמן</h3><p>מגיעים לנקודת החלוקה בשעה שפורסמה ובודקים את ההזמנה במקום.</p></div>
