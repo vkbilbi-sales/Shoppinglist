@@ -270,7 +270,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         (f.supUrl ? '<button class="btn bg" type="button" data-supwa="' + i + '">💬 גיליון ליצרן בוואטסאפ</button>' : '') +
         '<button class="btn of-lb" type="button" data-mail="' + i + '">📧 שליחת הגיליון החי למייל של היצרן</button>' +
         (ARCH[formId(f.formUrl)] ? '<a class="btn of-lb" href="' + esc(ARCH[formId(f.formUrl)]) + '" target="_blank" rel="noopener">🗄️ ארכיון (רק לך)</a>' : "") +
-        '<button class="btn bg" type="button" data-wa="' + esc(shareUrl(f.formUrl)) + '" data-n="' + esc(f.name) + '">💬 שליחה בוואטסאפ</button>' +
+        '<button class="btn bg" type="button" data-wa="' + esc(shareUrl(f.formUrl)) + '" data-n="' + esc(f.name) + '">💬 שליחה ללקוחות בוואטסאפ</button>' +
         "</div>" + (f.api ? '<button class="btn of-lb" type="button" style="width:100%;padding:.55rem" data-ed="' + i + '">✏️ עריכת הטופס – נקודות, מוצרים ומחירים</button><div class="of-ed" id="of-ed' + i + '" hidden></div>' : "") + 
         '<div class="of-frs">' + (fr ? '<span>🔄 הטופס אופס ב-' + esc(fmtDT(fr.at)) + ' – מוצגות רק הזמנות חדשות (בגיליון יש ' + fmt(f0.count) + ') · <button type="button" class="of-lnk" data-unfr="' + i + '">ביטול האיפוס</button></span>' : '') +
         '<button type="button" class="of-lnk" data-fr="' + i + '">🔄 איפוס הטופס</button></div>' +
