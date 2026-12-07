@@ -147,6 +147,11 @@ details.sec{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;m
 details.sec summary{cursor:pointer;font-weight:800;color:var(--c);font-size:16.5px}
 details.sec .stext{white-space:pre-line;line-height:1.65;margin-top:6px}
 details.sec .sgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+details.sec .revi{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:9px 0 4px;margin-top:6px}
+details.sec .revi:first-of-type{border-top:0}
+details.sec .revi img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none;cursor:zoom-in}
+details.sec .revi .stext{margin-top:2px}
+details.sec .rwho{font-weight:800;color:var(--heart);margin-top:4px}
 details.sec .sgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;cursor:zoom-in}
 /* הערה למוצר */
 .pnote-box{margin:-4px 0 10px;padding-inline-start:4px}
@@ -512,6 +517,27 @@ function render() {
     }
     $("sections").append(d);
   });
+  if (c.siteRevs && c.siteRevs.length) {
+    const d = el("details", { class: "sec rev" });
+    d.append(el("summary", {}, "💬 לקוחות ממליצים (" + c.siteRevs.length + ")"));
+    c.siteRevs.forEach(r => {
+      const a = el("div", { class: "revi" });
+      const fb = /^fb:([A-Za-z0-9_-]+)$/.exec(String(r.img || ""));
+      if (fb || /^https:\/\//.test(String(r.img || ""))) {
+        const im = el("img", { alt: "תמונה מההמלצה", loading: "lazy", tabindex: "0", role: "button", src: fb ? "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" : r.img });
+        if (fb) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + fb[1] + ".json").then(x => x.json()).then(u => { if (u) im.src = u; }).catch(() => {});
+        im.onclick = () => zoom(im.src, "");
+        a.append(im);
+      }
+      const t = el("div");
+      if (r.t) t.append(el("b", {}, r.t));
+      if (r.b) t.append(el("div", { class: "stext" }, r.b));
+      if (r.who) t.append(el("div", { class: "rwho" }, "– " + r.who));
+      a.append(t);
+      d.append(a);
+    });
+    $("sections").append(d);
+  }
   if (c.schedule) { $("schedule").hidden = false; $("schedule").textContent = c.schedule; }
   if (c.calendarUrl) { $("calLink").hidden = false; $("calLink").href = c.calendarUrl; }
   if (c.learn && c.learn.length) {
@@ -586,6 +612,12 @@ async function sitePay() {
     const re = new RegExp("[?&]f=" + FID + "(&|$)");
     const s = Object.values(d || {}).find(x => x && re.test(String(x.url || x.l || "")));
     if (s && /^https:\/\//.test(s.pl || "")) CFG.payboxUrl = s.pl;
+    /* המלצות לקוחות מהאתר שסומנו בעורך האתר כ"על" היצרן הזה */
+    if (s) {
+      const sid = s.h || s.n;
+      const posts = await fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/posts.json", { credentials: "omit" }).then(r => r.json()).catch(() => null);
+      CFG.siteRevs = Object.values(posts || {}).filter(p => p && p.sec === "reviews" && !p.hid && p.sup === sid && (p.b || p.t));
+    }
     /* נקודות האיסוף של הספק נקבעות בדשבורד (בכרטיס הספק). אין סימון = כל הנקודות */
     if (s) CFG.pointsOnly = Array.isArray(s.pts) ? s.pts.filter(Boolean) : (s.pts && typeof s.pts === "object" ? Object.values(s.pts).filter(Boolean) : []);
   } catch (e) {}

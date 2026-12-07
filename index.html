@@ -2169,12 +2169,15 @@ async function fbStore(dataUrl){const id="i"+Date.now().toString(36)+Math.random
 const PSECS=[["news", "הודעות ועדכונים"], ["reviews", "לקוחות ממליצים"], ["recipes", "מתכונים והוראות הכנה"], ["gifts", "מארזים ומתנות"], ["perks", "הטבות לחברי הקהילה"]];
 DATA.posts=DATA.posts||[];
 function phones(h){return h.replace(/(0\d{1,2})[\u2011-]?(\d{7})/g,(m,a,b)=>`<a class="tel" href="tel:+972${a.slice(1)}${b}" dir="ltr">${a}-${b}</a>`)}
+/* בהמלצה על יצרן: שם היצרן וקישור לטופס/לחנות שלו */
+function supTag(id){const x=(DATA.suppliers||[]).find(x=>x&&(x.h||x.n)===id);if(!x)return "";const u=String(x.url||x.l||"");
+  return /^(https?:\/\/|form\.html|\.\/|f\/)/.test(u)?`<a class="co-link" href="${esc(u)}">🛒 להזמנה מ${esc(x.n)} ←</a>`:`<span class="hint" style="display:block;margin-top:4px">על ${esc(x.n)}</span>`}
 function renderPosts(){
   PSECS.forEach(([k])=>{
     const L=DATA.posts.filter(p=>p.sec===k&&!p.hid);
     $("sec-"+k).hidden=!L.length&&!OWNER;
     $("pg-"+k).innerHTML=L.length?L.map(p=>`<article class="post post-${k}${p.c?" pc-"+esc(p.c):""}">${p.img?`<img src="${blob(p.img)}" alt="" loading="lazy">`:""}
-      <div class="post-body">${p.t?`<h3>${esc(p.t)}</h3>`:""}${p.b?`<p>${phones(esc(p.b)).replace(/\n/g,"<br>")}</p>`:""}${p.who?`<span class="who">${esc(p.who)}</span>`:""}${/^https?:\/\//.test(p.url||"")?`<a class="co-link" href="${esc(p.url)}" target="_blank" rel="noopener">לפרטים ←</a>`:p.url==="#contact"?`<a class="co-link" href="#contact">לטופס התקשרות עם ורד ←</a>`:""}</div></article>`).join("")
+      <div class="post-body">${p.t?`<h3>${esc(p.t)}</h3>`:""}${p.b?`<p>${phones(esc(p.b)).replace(/\n/g,"<br>")}</p>`:""}${p.who?`<span class="who">${esc(p.who)}</span>`:""}${k==="reviews"&&p.sup?supTag(p.sup):""}${/^https?:\/\//.test(p.url||"")?`<a class="co-link" href="${esc(p.url)}" target="_blank" rel="noopener">לפרטים ←</a>`:p.url==="#contact"?`<a class="co-link" href="#contact">לטופס התקשרות עם ורד ←</a>`:""}</div></article>`).join("")
       :`<p class="gal-empty">האזור עוד ריק. מוסיפים פריטים דרך "עריכת הדף". רק את רואה את ההודעה הזו.</p>`;
   });
 }
@@ -2424,6 +2427,12 @@ function edMediaBind(){
     const c=e.target.closest("[data-codel]");if(c){draft.collabs.splice(+c.dataset.codel,1);edCollabs()}});
 }
 
+/* רשימת היצרנים לבחירה בהמלצה: המזהה הוא h (החנות) או השם */
+function supOpts(cur){const L=(draft.suppliers||[]).filter(x=>x&&x.n).map(x=>[x.h||x.n,x.n]).sort((a,b)=>a[1].localeCompare(b[1],"he"));
+  if(cur&&!L.some(x=>x[0]===cur))L.unshift([cur,cur]);
+  return L.map(([v,n])=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(n)}</option>`).join("")}
+/* המלצה שלקוח שלח: מנחשים את היצרן לפי מה שכתב ב"על איזה ספק או מוצר?" */
+function guessSup(t){t=String(t||"");if(!t)return "";const x=(draft.suppliers||[]).filter(x=>x&&x.n&&x.n.length>2).sort((a,b)=>b.n.length-a.n.length).find(x=>t.includes(x.n)||t.includes(x.n.replace(/^(משק|מחלבת|הבצקים של)\s+/,"")));return x?(x.h||x.n):""}
 function edPosts(){
   $("ed-posts").innerHTML=(draft.posts||[]).map((p,i)=>`<details class="ed-sup"${p._open?" open":""}><summary><span class="mv"><button type="button" class="mvb" data-mv="posts:${i}:-1" aria-label="להזיז למעלה">↑</button><button type="button" class="mvb" data-mv="posts:${i}:1" aria-label="להזיז למטה">↓</button></span><b>${p.hid?"🙈 ":""}${esc(p.t||p.b?.slice(0,40)||"פריט חדש")}</b><span class="hint">${p.hid?"מוסתר מהלקוחות · ":""}${(PSECS.find(x=>x[0]===p.sec)||["",""])[1]}</span></summary>
     <div class="ed-grid">
@@ -2433,6 +2442,7 @@ function edPosts(){
       <label class="field">כותרת<input data-po="${i}" data-f="t" value="${esc(p.t||"")}"></label>
       <label class="field wide">טקסט<textarea data-po="${i}" data-f="b" rows="5">${esc(p.b||"")}</textarea></label>
       <label class="field">חתימה (בהמלצות: שם הלקוח)<input data-po="${i}" data-f="who" value="${esc(p.who||"")}"></label>
+      ${p.sec==="reviews"?`<label class="field">על איזה יצרן? (ההמלצה תופיע גם בטופס ההזמנה שלו)<select data-po="${i}" data-f="sup"><option value="">— רק באתר —</option>${supOpts(p.sup)}</select></label>`:""}
       <label class="field">קישור<input data-po="${i}" data-f="url" value="${esc(p.url||"")}" dir="ltr" placeholder="https://"></label>
       <div class="ed-co-img wide">${p.img?`<img src="${blob(p.img)}" alt="">`:""}<label class="linkbtn" for="up-po-${i}">${p.img?"החלפת תמונה":"הוספת תמונה"}<input id="up-po-${i}" type="file" accept="image/*" data-poimg="${i}" hidden></label>${p.img?` · <button class="linkbtn" type="button" data-poimgdel="${i}">הסרת תמונה</button>`:""}</div>
       <div class="wide ed-del"><button class="btn ghost" type="button" data-podel="${i}">מחיקת הפריט</button></div>
@@ -2644,7 +2654,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#ed"))return;
   const ok=e.target.closest("[data-subok]");if(ok){const id=ok.dataset.subok,s=SUBLIST[id];if(!s)return;
     if(/^data:image\//.test(s.img||"")&&!ok.dataset.busy){ok.dataset.busy=1;fbStore(s.img).then(p=>{s.img=p;ok.click()});return}
     if(s.type==="photo"){const k=ok.dataset.to;draft[k].push({id:s.img,cap:s.t||""});edThumbs(k)}
-    else{draft.posts.unshift({sec:s.type==="review"?"reviews":s.type==="perk"?"perks":"recipes",t:s.t||"",b:s.b||"",who:s.name||"",url:"",img:s.img||"",_open:0});edPosts()}
+    else{draft.posts.unshift({sec:s.type==="review"?"reviews":s.type==="perk"?"perks":"recipes",t:s.t||"",b:s.b||"",who:s.name||"",url:"",img:s.img||"",...(s.type==="review"&&guessSup(s.t)?{sup:guessSup(s.t)}:{}),_open:s.type==="review"?1:0});edPosts()}
     APPROVED.push(id);edSubs();$("ed-msg").textContent='אושר. לחצי "שמירה" כדי לפרסם.';return}
   const del=e.target.closest("[data-subdel]");if(del){const id=del.dataset.subdel;set(ref(db,SUBS+"/"+id),null).then(()=>{delete SUBLIST[id];edSubs()});}
 });
