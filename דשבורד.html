@@ -267,6 +267,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         '<a class="btn bt" href="' + esc(f.formUrl) + '" target="_blank" rel="noopener">🔗 הטופס ללקוחות</a>' +
         '<button class="btn of-lb" type="button" data-copy="' + esc(shareUrl(f.formUrl)) + '">📋 העתקת הלינק</button>' +
         '<a class="btn of-lb" href="' + esc(f.sheetUrl) + '" target="_blank" rel="noopener">📊 הזמנות נוכחיות</a>' +
+        (f.supUrl ? '<button class="btn bg" type="button" data-supwa="' + i + '">💬 גיליון ליצרן בוואטסאפ</button>' : '') +
         '<button class="btn of-lb" type="button" data-mail="' + i + '">📧 שליחת האקסל ליצרן</button>' +
         (ARCH[formId(f.formUrl)] ? '<a class="btn of-lb" href="' + esc(ARCH[formId(f.formUrl)]) + '" target="_blank" rel="noopener">🗄️ ארכיון (רק לך)</a>' : "") +
         '<button class="btn bg" type="button" data-wa="' + esc(shareUrl(f.formUrl)) + '" data-n="' + esc(f.name) + '">💬 שליחה בוואטסאפ</button>' +
@@ -291,6 +292,14 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         r.forms = Object.assign({}, r.forms || {}); delete r.forms[fkey(f)];
         if (!Object.keys(r.forms).length) delete r.forms;
         await saveReset(r.at || r.forms ? r : null); render(DATA);
+      });
+      /* 💬 לינק לגיליון החי של היצרן (בלי פרטי לקוחות) – הודעת וואטסאפ מוכנה, בוחרים איש קשר */
+      $("of-list").querySelectorAll("[data-supwa]").forEach(b => b.onclick = () => {
+        const f = D0.forms[+b.getAttribute("data-supwa")];
+        const t = ["היי 🙂", "זה הלינק לגיליון ההזמנות של " + f.name + " מרכישות כדאיות:", f.supUrl, "",
+          "הגיליון מתעדכן לבד עם כל הזמנה (בלי טלפונים ומיילים של לקוחות).", "צריך לפתוח אותו כשאתם מחוברים לג׳ימייל שלכם, וכדאי לשמור אותו במועדפים 📌", "",
+          "ורד קיסר - רכישות כדאיות"].join("\n");
+        window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
       });
       /* 📧 שליחת גיליון היצרן (בלי פרטי לקוחות) כקובץ אקסל למייל של היצרן – דרך מרכז הטפסים */
       $("of-list").querySelectorAll("[data-mail]").forEach(b => b.onclick = async () => {
