@@ -205,18 +205,19 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 
     async function load() {
       const k = getKey();
-      if (!k) { $("of-login").hidden = false; $("of-top").hidden = true; return; }
+      if (!k) { $("of-login").hidden = false; $("of-top").hidden = true; try { if (!JSON.parse(localStorage.getItem("rk-pending-done") || "{}")["hanoch-natorina-2026-12-07"]) pendBar("⏳ מחכה עדכון לטופס של חנוך – יופעל אחרי הכנסת המפתח למטה."); } catch (e) {} return; }
       $("of-login").hidden = true; $("of-top").hidden = false;
       $("of-list").innerHTML = '<p class="lk-p">טוען הזמנות…</p>';
       try {
         const r = await fetch(HUB + "?api=data&k=" + encodeURIComponent(k), { credentials: "omit" });
         const j = await r.json();
-        if (!j.ok) { setKey(""); $("of-list").innerHTML = '<p class="of-err">המפתח לא נכון. נסי שוב.</p>'; $("of-login").hidden = false; $("of-top").hidden = true; return; }
+        if (!j.ok) { pendBar("⚠️ עדכון חנוך: המפתח לא התקבל", "#C9393B"); setKey(""); $("of-list").innerHTML = '<p class="of-err">המפתח לא נכון. נסי שוב.</p>'; $("of-login").hidden = false; $("of-top").hidden = true; return; }
         await loadReset();
         render(j.data);
         runPending().catch(() => {});
       } catch (e) {
         $("of-list").innerHTML = '<p class="of-err">לא הצלחנו לטעון את ההזמנות. נסי לרענן.</p>';
+        pendBar("⚠️ עדכון חנוך: לא הצלחנו לטעון את רשימת הטפסים – נסי לרענן.", "#C9393B");
       }
     }
 
@@ -508,24 +509,38 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         return added ? "" : (names.some(n => n.includes("מבצע מארז משפחתי") && n.includes("קפוא")) ? "" : "nopromo");
       }
     }];
-    async function runPending() {
+    function pendBar(txt, color, btn) {
+      let el = $("rk-pend");
+      if (!el) { el = document.createElement("div"); el.id = "rk-pend"; el.setAttribute("aria-live", "polite");
+        el.style.cssText = "margin:.6rem 0;padding:.7rem .9rem;border-radius:12px;border:2px solid #B5651D;background:#FFF6EC;font-weight:600;line-height:1.6";
+        const top = $("of-list"); top.parentNode.insertBefore(el, top); }
+      el.style.borderColor = color || "#B5651D";
+      el.innerHTML = txt + (btn ? ' <button type="button" class="btn bt" id="rk-pend-go" style="margin-top:.4rem">' + btn + '</button>' : "");
+      if (btn) $("rk-pend-go").onclick = () => runPending(true);
+    }
+    async function runPending(force) {
       let done = {}; try { done = JSON.parse(localStorage.getItem("rk-pending-done") || "{}"); } catch (e) {}
       for (const t of PENDING) {
-        if (done[t.id] || !DATA) continue;
+        if ((done[t.id] && !force) || !DATA) continue;
         const i = DATA.forms.findIndex(f => String(f.api || "").includes(t.api));
-        if (i < 0) continue;
-        const box = $("of-ed" + i);
-        if (box.hidden) await openEditor(i);
-        for (let n = 0; n < 50 && !box.querySelector("[data-savecfg]"); n++) await new Promise(r => setTimeout(r, 200));
-        if (!box.querySelector("[data-savecfg]")) continue;
-        const warn = t.apply(box);
-        await saveCfg(DATA.forms[i], box);
-        const m = box.querySelector(".of-msg");
-        if (m && m.textContent.includes("נשמר")) {
+        if (i < 0) { pendBar("⚠️ עדכון הטופס של חנוך: לא מצאתי את הטופס ברשימה.", "#C9393B"); continue; }
+        pendBar("⏳ מעדכנת את הטופס של חנוך (נטורינה + מבצע 5+5 ב-109 ₪)…");
+        try {
+          const box = $("of-ed" + i);
+          if (box.hidden) await openEditor(i);
+          for (let n = 0; n < 75 && !box.querySelector("[data-savecfg]"); n++) await new Promise(r => setTimeout(r, 200));
+          if (!box.querySelector("[data-savecfg]")) throw new Error("עורך הטופס לא נטען" + (box.textContent ? " (" + box.textContent.trim().slice(0, 80) + ")" : ""));
+          const warn = t.apply(box);
+          await saveCfg(DATA.forms[i], box);
+          const m = box.querySelector(".of-msg"), mt = m ? m.textContent : "";
+          if (!mt.includes("נשמר ✅")) throw new Error(mt || "השמירה לא הצליחה");
           done[t.id] = 1; try { localStorage.setItem("rk-pending-done", JSON.stringify(done)); } catch (e) {}
-          m.textContent = "נשמר ✅ הטופס של חנוך עודכן: נטורינה במקום מרגרינה, הסבר על נטורינה" + (warn ? ". את המבצע לא הצלחתי להוסיף (יש כבר הזמנות השבוע) – אפשר להוסיף ידנית" : " ומבצע 5 ג'חנונים קפואים + 5 מלבי ב-109 ₪");
-          box.scrollIntoView({ behavior: "smooth", block: "center" });
+          const ok = "✅ הטופס של חנוך עודכן: נטורינה במקום מרגרינה והסבר על נטורינה" + (warn ? ". ⚠️ את המבצע לא אפשר היה להוסיף אוטומטית – אפשר להוסיף ב\"+ מוצר חדש\"" : ", ומבצע 5 ג'חנונים קפואים + 5 מלבי ב-109 ₪ נוסף ראשון בטופס");
+          if (m) m.textContent = ok;
+          pendBar(ok, "#2F7D32");
           toast("הטופס של חנוך עודכן ✅");
+        } catch (e) {
+          pendBar("⚠️ עדכון הטופס של חנוך לא הצליח: " + esc(e && e.message || e), "#C9393B", "🔁 לנסות שוב");
         }
       }
     }
