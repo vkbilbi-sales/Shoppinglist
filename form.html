@@ -173,6 +173,12 @@ details.sec .sgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9
 .popt.fixed{opacity:.85;cursor:default}
 .popt.out{opacity:.45;cursor:not-allowed}
 .popt .soon{color:var(--heart);font-size:13px}
+/* בחירות למוצר (סוג שומן, סוג קינוח) */
+.opts{margin:-4px 0 12px}
+.ogrp{margin:4px 0 8px}
+.ogrp .olab{font-weight:800;font-size:15px;margin:0 0 5px}
+.ogrp .ohint{font-size:13.5px;color:var(--muted);margin:4px 0 0}
+.ogrp .choices{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 .popt .qty button{width:38px;height:38px;font-size:21px}
 .popt .qty output{min-width:20px;font-size:17px}
 /* ערכת נושא איטליה */
@@ -378,6 +384,16 @@ const FORMS = {
           pitch: "🍪 נור׳ז קוקיז לחנוכה – קינוח עבה עם מילויים, בין סופלה לעוגייה! מארזים של 4, 6 או 8 בטעמים לבחירה.\n⏰ ההזמנות נסגרות ביום שלישי 1.12 ב-14:00, חלוקה ביום רביעי 2.12.", cta: "להזמנה" },
   hanoch: { api: "https://script.google.com/macros/s/AKfycbzo4Tiqw1jEaeTHv54VRN0xCSQHxdYFs_sDDPu3ryNcAQwC5ld6FWgD1Qr1SoZHW7wWcg/exec", heads: { jf15: "🫓 ג'חנון", dough5: "🍕 בצקים ורסק לפיצה", kubFam: "🥖 קובנות ולחמניות", schug: "🌶️ סחוג וקינוחים" }, emoji: "🫓", illu: "img/hanoch-illu.svg", color: "#B5651D", noun: "הזמנה",
           weekly: true,
+          optWord: "מארז",
+          /* בחירות במקום לכתוב בשם המוצר: לפי השם המקורי של המוצר בטופס */
+          opts: [
+            { test: /ג.?חנו[נן]/, also: /נטורינה|מרגרינה|חמאה/,
+              groups: [{ key: "fat", label: "על מה הג׳חנון?", choices: ["חמאה מזוקקת", "נטורינה"], hint: "נטורינה = תחליף חמאה צמחי (פרווה) על בסיס חלב קוקוס. לא שמן ולא מרגרינה." }],
+              strip: [[/\s*\(\s*חמאה(\s+מזוקקת)?\s*\/\s*(נטורינה|מרגרינה|שמן)\s*\)/g, ""], [/\s*חמאה(\s+מזוקקת)?\s*\/\s*(נטורינה|מרגרינה|שמן)/g, ""]] },
+            { test: /משפחתי/, also: /מלבי/,
+              groups: [{ key: "dessert", label: "איזה קינוח?", choices: ["מלבי", "קרם בוואריה", "עוגת גבינה"] }],
+              strip: [[/(\d+)\s*מלבי/g, "$1 קינוחים"]] },
+          ],
           pitch: "🫓 הבצקים של חנוך – ג'חנון קפוא או אפוי, קובנות, כדורי בצק לפיצה ולחצ'פורי, לחמניות שום, סחוג וקינוחים. הכול בעבודת יד!", cta: "להזמנה" },
   protein: { api: "https://script.google.com/macros/s/AKfycbzCXiBRYidf8iAM87bENUaP6QoVTltdYKPixy3jiojXwfuMIZXdo5879t2cTlTLzko/exec", heads: { fish: "🌯 בוריטו", neptune: "🍛 מנות בול" }, emoji: "💪", illu: "img/protein-illu.svg", color: "#E8590C", noun: "הזמנה",
           weekly: true,
@@ -407,6 +423,8 @@ const FORIG = {};
 const PNOTE = {};  // הערה לכל מוצר: PNOTE[מוצר] = "טקסט". נשלחת בתוך שדה ההערות, שורה לכל מוצר: "📝 שם המוצר: הערה"
 const PSEL = {};   // הפיצות שנבחרו לכל מבצע: PSEL[מוצר] = [טעם, טעם, ...] (n × כמות המבצעים)
 const isPick = p => p && p.pick && Number(p.pick.n) > 0;
+const OSEL = {};   // בחירות למוצר: OSEL[מוצר] = [{fat: "...", dessert: "..."}, ...] – אחת לכל יחידה שהוזמנה
+const hasOpts = p => p && Array.isArray(p.opts) && p.opts.length > 0;
 const inlinePick = () => CFG && CFG.products.some(isPick);
 const ORIG = {};   // הכמויות שכבר היו בהזמנה הקיימת (לחישוב מה שנשאר במלאי)
 let CFG = null;
@@ -488,6 +506,7 @@ function render() {
 
   c.products = (c.products || []).filter(p => !p.hidden);
   c.products.forEach(p => qty[p.id] = 0);
+  applyOpts(c.products);
   c.flavors = (c.flavors || []).filter(f => !f.hidden);
   c.flavors.forEach(f => fqty[f.id] = 0);
   renderProds();
@@ -635,10 +654,10 @@ function renderProds() {
     const out = el("output", { "aria-live": "polite", "aria-label": "כמות " + p.name }, String(qty[p.id]));
     const plus = el("button", { type: "button", class: "plus", "aria-label": "עוד " + p.name }, "+");
     const pmin = Math.max(1, Number(p.min) || 1);
-    minus.onclick = () => { if (qty[p.id] > 0) { qty[p.id] = qty[p.id] <= pmin ? 0 : qty[p.id] - 1; out.textContent = qty[p.id]; total(); if (isPick(p)) renderPicks(p); } };
+    minus.onclick = () => { if (qty[p.id] > 0) { qty[p.id] = qty[p.id] <= pmin ? 0 : qty[p.id] - 1; out.textContent = qty[p.id]; total(); if (isPick(p)) renderPicks(p); if (hasOpts(p)) renderOpts(p); } };
     plus.onclick = () => {
       const cap = p.left != null ? Math.min(CFG.maxQty || 10, p.left + (ORIG[p.id] || 0)) : (CFG.maxQty || 10);
-      if (qty[p.id] < cap) { qty[p.id] = qty[p.id] ? qty[p.id] + 1 : Math.min(pmin, cap); out.textContent = qty[p.id]; total(); if (isPick(p)) renderPicks(p); }
+      if (qty[p.id] < cap) { qty[p.id] = qty[p.id] ? qty[p.id] + 1 : Math.min(pmin, cap); out.textContent = qty[p.id]; total(); if (isPick(p)) renderPicks(p); if (hasOpts(p)) renderOpts(p); }
       else if (p.left != null) { $("err").textContent = "מ" + p.name + " נשארו רק " + cap; }
     };
     if (p.locked) { plus.disabled = true; minus.disabled = true; row.classList.add("locked"); }
@@ -646,6 +665,7 @@ function renderProds() {
     row.append(info, q);
     box.appendChild(row);
     if (isPick(p)) { box.appendChild(el("div", { class: "picks", id: "picks-" + p.id })); renderPicks(p); }
+    if (hasOpts(p)) { box.appendChild(el("div", { class: "opts", id: "opts-" + p.id })); renderOpts(p); }
     /* הערה למוצר – מופיעה רק כשהמוצר בהזמנה */
     const pn = el("div", { class: "pnote-box", id: "pn-" + p.id });
     const pnBtn = el("button", { type: "button", class: "pnote-btn", "aria-expanded": "false" }, "✏️ הוספת הערה למוצר");
@@ -660,6 +680,81 @@ function renderProds() {
     box.appendChild(pn);
   });
   total();
+}
+
+/* בחירות למוצר (למשל חמאה מזוקקת / נטורינה, מלבי / בוואריה / עוגת גבינה) – מוגדרות ב-FORMS לפי שם המוצר.
+   לכל יחידה שהוזמנה בוחרים, והבחירות נשלחות בשדה ההערות בשורה "🔘 שם המוצר: 2 × חמאה מזוקקת + מלבי | 1 × נטורינה + עוגת גבינה" */
+function applyOpts(list) {
+  list.forEach(p => {
+    const orig = p.name;
+    (F.opts || []).forEach(r => {
+      if (!r.test.test(orig) || (r.also && !r.also.test(orig))) return;
+      p.opts = (p.opts || []).concat((r.groups || []).filter(g => !(p.opts || []).some(x => x.key === g.key)));
+    });
+    (F.opts || []).forEach(r => {
+      if (!r.test.test(orig) || (r.also && !r.also.test(orig))) return;
+      (r.strip || []).forEach(([a, b]) => { p.name = p.name.replace(a, b); });
+    });
+    if (p.name !== orig) p.name = p.name.replace(/\s{2,}/g, " ").replace(/\(\s*\)/g, "").trim();
+  });
+}
+const optWord = () => F.optWord || "יחידה";
+function optDone(p) { const n = qty[p.id] || 0; return (OSEL[p.id] || []).slice(0, n).length === n && OSEL[p.id].slice(0, n).every(s => p.opts.every(g => s[g.key])); }
+function renderOpts(p) {
+  const box = $("opts-" + p.id);
+  if (!box) return;
+  const n = qty[p.id] || 0;
+  OSEL[p.id] = (OSEL[p.id] || []).slice(0, n);
+  while (OSEL[p.id].length < n) OSEL[p.id].push({});
+  box.innerHTML = "";
+  for (let i = 0; i < n; i++) {
+    const sel = OSEL[p.id][i];
+    const fs = el("fieldset", { class: "pack", id: "opt-" + p.id + "-" + i });
+    fs.append(el("legend", {}, n > 1 ? "בחירה ל" + optWord() + " " + (i + 1) + " מתוך " + n : "בחירה ל" + optWord()));
+    const st = el("p", { class: "pst", "aria-live": "polite" });
+    fs.append(st);
+    const status = () => {
+      const ok = p.opts.every(g => sel[g.key]);
+      fs.className = "pack " + (ok ? "ok" : "need");
+      st.textContent = ok ? "✓ " + p.opts.map(g => sel[g.key]).join(" + ") : "חובה לבחור " + p.opts.filter(g => !sel[g.key]).map(g => g.label.replace(/[?؟]$/, "")).join(" ו");
+    };
+    p.opts.forEach(g => {
+      const gr = el("div", { class: "ogrp", role: "radiogroup", "aria-label": g.label });
+      gr.append(el("p", { class: "olab" }, g.label));
+      const ch = el("div", { class: "choices" });
+      g.choices.forEach(v => {
+        const lab = el("label", { class: "choice" });
+        const inp = el("input", { type: "radio", name: "o-" + p.id + "-" + i + "-" + g.key, value: v });
+        inp.checked = sel[g.key] === v;
+        inp.onchange = () => { if (inp.checked) { sel[g.key] = v; $("err").textContent = ""; status(); } };
+        lab.append(inp, el("span", {}, v));
+        ch.append(lab);
+      });
+      gr.append(ch);
+      if (g.hint) gr.append(el("p", { class: "ohint" }, g.hint));
+      fs.append(gr);
+    });
+    status();
+    box.append(fs);
+  }
+}
+/* שורת הבחירות של כל מוצר להערות – יחידות עם אותה בחירה מקובצות יחד, כדי שיהיה קל לארוז */
+function optLines() {
+  return (CFG.products || []).filter(p => hasOpts(p) && qty[p.id]).map(p => {
+    const cnt = {};
+    (OSEL[p.id] || []).slice(0, qty[p.id]).forEach(s => { const k = p.opts.map(g => s[g.key] || "?").join(" + "); cnt[k] = (cnt[k] || 0) + 1; });
+    const keys = Object.keys(cnt);
+    return "🔘 " + p.name + ": " + (keys.length === 1 && qty[p.id] === 1 ? keys[0] : keys.map(k => cnt[k] + " × " + k).join(" | "));
+  });
+}
+function parseOptLine(p, txt) {
+  const out = [];
+  String(txt).split(" | ").forEach(part => {
+    const m = part.match(/^(\d+) × (.+)$/), times = m ? Number(m[1]) : 1, vals = (m ? m[2] : part).split(" + ");
+    const s = {}; p.opts.forEach((g, j) => { if (g.choices.includes(vals[j])) s[g.key] = vals[j]; });
+    for (let k = 0; k < times; k++) out.push(Object.assign({}, s));
+  });
+  OSEL[p.id] = out;
 }
 
 /* בחירת הפיצות בתוך כל מארז: מתחת לכל מארז שהוזמן – בוחרים בדיוק כמה שצריך */
@@ -835,14 +930,16 @@ function total() { $("total").textContent = calc() + " ₪"; $("total2").textCon
 function pnoteVis() { (CFG.products || []).forEach(p => { const b = $("pn-" + p.id); if (b) b.hidden = !qty[p.id]; }); }
 /* ההערות הכלליות + שורה לכל מוצר שיש לו הערה */
 function notesWithProducts() {
-  const lines = (CFG.products || []).filter(p => qty[p.id] && String(PNOTE[p.id] || "").trim())
-    .map(p => "📝 " + p.name + ": " + String(PNOTE[p.id]).trim());
+  const lines = optLines().concat((CFG.products || []).filter(p => qty[p.id] && String(PNOTE[p.id] || "").trim())
+    .map(p => "📝 " + p.name + ": " + String(PNOTE[p.id]).trim()));
   return [$("notes").value.trim()].concat(lines).filter(Boolean).join("\n");
 }
 /* בעריכה: מפרקים את שורות "📝 מוצר: הערה" חזרה לכל מוצר */
 function splitNotes(t) {
   const rest = [];
   String(t || "").split("\n").forEach(line => {
+    const op = line.startsWith("🔘 ") && (CFG.products || []).find(x => hasOpts(x) && line.startsWith("🔘 " + x.name + ": "));
+    if (op) { parseOptLine(op, line.slice(("🔘 " + op.name + ": ").length)); return; }
     const m = line.match(/^📝 (.+?): (.*)$/);
     const p = m && (CFG.products || []).find(x => x.name === m[1]);
     if (p) PNOTE[p.id] = m[2]; else rest.push(line);
@@ -863,6 +960,12 @@ function validate() {
   if (minOrder() && calc() < minOrder()) return "מינימום הזמנה מ" + CFG.title + " הוא " + minOrder() + " ₪ – כרגע בהזמנה " + calc() + " ₪";
   const lowP = CFG.products.find(p => qty[p.id] > 0 && Number(p.min) > 1 && qty[p.id] < Number(p.min));
   if (lowP) return "מ" + lowP.name + " מזמינים לפחות " + lowP.min;
+  for (const p of CFG.products.filter(hasOpts)) if (qty[p.id] && !optDone(p)) {
+    const i = OSEL[p.id].findIndex(s => !p.opts.every(g => s[g.key]));
+    const fs = $("opt-" + p.id + "-" + Math.max(0, i)); if (fs) fs.scrollIntoView({ behavior: "smooth", block: "center" });
+    const g = p.opts.find(g => !(OSEL[p.id][Math.max(0, i)] || {})[g.key]);
+    return "צריך לבחור ב" + p.name.replace(/^🔥\s*/, "") + (qty[p.id] > 1 ? " (" + optWord() + " " + (i + 1) + ")" : "") + ": " + (g ? g.label : "");
+  }
   if (inlinePick()) {
     for (const p of CFG.products.filter(isPick)) if (qty[p.id] && !packDone(p)) {
       const fs = $("pack-" + p.id); if (fs) fs.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1009,6 +1112,7 @@ $("resetYes").onclick = () => {
   Object.keys(qty).forEach(k => qty[k] = 0);
   Object.keys(fqty).forEach(k => fqty[k] = 0);
   Object.keys(PSEL).forEach(k => PSEL[k] = []);
+  Object.keys(OSEL).forEach(k => OSEL[k] = []);
   Object.keys(PNOTE).forEach(k => delete PNOTE[k]);
   $("err").textContent = "";
   $("resetAsk").hidden = true;
