@@ -675,6 +675,86 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   </script>
 
   <!-- Full content editor of the customer page, inside the dashboard -->
+  <!-- הזמנות שלא הושלמו בטפסי ההזמנה (טיוטות מ-formdrafts) -->
+  <div class="card" id="dr-card">
+    <div class="slabel">🛒 הזמנות שלא הושלמו</div>
+    <p class="lk-p">לקוחות שמילאו שם וטלפון בטופס הזמנה ולא שלחו. מי שבסוף שלח הזמנה יורד מהרשימה לבד. לוחצים "💬 וואטסאפ", ההודעה נפתחת מוכנה בווטסאפ שלך, ואת רק לוחצת שליחה. מוצגות טיוטות מ-7 הימים האחרונים; טיוטות בנות יותר משבועיים נמחקות.</p>
+    <div class="st-sum" id="dr-sum"></div>
+    <div id="dr-list"><p class="lk-p">טוען…</p></div>
+    <button class="btn bg bfull" type="button" id="dr-reload">🔄 רענון</button>
+  </div>
+<style>
+.dr-form{margin:.9rem 0 .3rem;font-weight:800}
+.dr-item{border:1px solid #e5ddd0;border-radius:12px;padding:.6rem .75rem;margin:.45rem 0;background:#fff}
+.dr-item.sent{background:#f3f8f3}
+.dr-top{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:baseline;justify-content:space-between}
+.dr-name{font-weight:800}
+.dr-when{color:var(--muted);font-size:.82rem}
+.dr-items{white-space:pre-line;font-size:.88rem;margin:.35rem 0;color:#333}
+.dr-btns{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem}
+.dr-wa{background:#128C4A;color:#fff;border:0;border-radius:10px;padding:.45rem .8rem;font-weight:700;text-decoration:none;font-size:.9rem}
+.dr-wa:focus-visible,.dr-del:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+.dr-del{background:#fff;color:#7a2e2e;border:1px solid #c9a3a3;border-radius:10px;padding:.45rem .8rem;font-size:.9rem;cursor:pointer}
+.dr-sent{color:#128C4A;font-size:.82rem;font-weight:700}
+</style>
+<script type="module">
+// הזמנות שלא הושלמו: קורא את formdrafts (רק ורד מחוברת יכולה לקרוא), מציג לפי טופס, עם כפתור וואטסאפ מוכן
+import { getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+for(let i=0;i<100&&!(window.__authReady&&getApps().length);i++)await new Promise(r=>setTimeout(r,100));
+await window.__authReady;
+const db=getDatabase(getApps()[0]);
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SITE="https://vkbilbi-sales.github.io/Shoppinglist/form.html?f=";
+const DAY=864e5;
+function when(ts){const d=new Date(ts),m=Math.round((Date.now()-ts)/6e4);
+  if(m<60)return "לפני "+Math.max(1,m)+" דק׳";if(m<24*60)return "לפני "+Math.round(m/60)+" שע׳";
+  return d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric"})+" "+d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}
+function waMsg(x,f){const first=String(x.name||"").trim().split(/\s+/)[0]||"";
+  return "היי "+first+",\nשמתי לב שלא סיימת את ההזמנה שלך מ"+(x.title||"")+", ורציתי לעדכן אותך שעוד אפשר להשלים אותה ולהספיק להזמנות של השבוע, לפני שהטופס נסגר 🙂\nלחצו כאן כדי להשלים את ההזמנה: "+SITE+encodeURIComponent(f)+"\nורד, רכישות כדאיות"}
+function waHref(x,f){const d=String(x.phone||"").replace(/\D/g,"");const intl=d.startsWith("972")?d:"972"+d.replace(/^0/,"");
+  return "https://wa.me/"+intl+"?text="+encodeURIComponent(waMsg(x,f))}
+let ALL={};
+async function load(){
+  $("dr-list").innerHTML='<p class="lk-p">טוען…</p>';$("dr-sum").textContent="";
+  try{
+    const snap=await get(ref(db,"formdrafts"));ALL=snap.val()||{};
+  }catch(e){$("dr-list").innerHTML='<p class="lk-p">לא הצלחתי לטעון את ההזמנות שלא הושלמו. אם זו הפעם הראשונה, צריך להוסיף הרשאה ב-Firebase (Claude יעזור).</p>';return}
+  const now=Date.now(),groups=[];let n=0;
+  for(const [f,ds] of Object.entries(ALL)){
+    const rows=[];
+    for(const [id,x] of Object.entries(ds||{})){
+      if(!x||typeof x!=="object")continue;
+      if(now-(x.ts||0)>14*DAY){remove(ref(db,"formdrafts/"+f+"/"+id)).catch(()=>{});continue}
+      if(now-(x.ts||0)>7*DAY)continue;
+      rows.push([id,x])}
+    rows.sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
+    if(rows.length){groups.push([f,rows]);n+=rows.length}
+  }
+  groups.sort((a,b)=>(b[1][0][1].ts||0)-(a[1][0][1].ts||0));
+  $("dr-sum").textContent=n?n+" הזמנות שלא הושלמו ב-7 הימים האחרונים":"";
+  $("dr-list").innerHTML=n?groups.map(([f,rows])=>`<h3 class="dr-form">${esc(rows[0][1].title||f)} (${rows.length})</h3>`+rows.map(([id,x])=>`
+    <div class="dr-item${x.sentAt?" sent":""}">
+      <div class="dr-top"><span class="dr-name">${esc(x.name)}</span><span class="dr-when">${esc(when(x.ts||0))}</span></div>
+      <div class="dr-items">${x.items?esc(x.items)+(x.total?"\nסה״כ: "+esc(x.total)+" ₪":""):"<i>עוד לא בחר/ה מוצרים</i>"}</div>
+      <div class="dr-btns">
+        <a class="dr-wa" href="${esc(waHref(x,f))}" target="_blank" rel="noopener" data-sent="${esc(f)}/${esc(id)}" aria-label="שליחת וואטסאפ ל${esc(x.name)}">💬 וואטסאפ <span dir="ltr">${esc(x.phone)}</span></a>
+        <button class="dr-del" type="button" data-del="${esc(f)}/${esc(id)}" aria-label="הסרה מהרשימה: ${esc(x.name)}">✓ טופל – להסיר</button>
+        ${x.sentAt?`<span class="dr-sent">✓ נשלחה הודעה ${esc(when(x.sentAt))}</span>`:""}
+      </div>
+    </div>`).join("")).join(""):'<p class="lk-p">אין כרגע הזמנות שלא הושלמו 👍</p>';
+}
+$("dr-list").addEventListener("click",e=>{
+  const s=e.target.closest("[data-sent]");
+  if(s){set(ref(db,"formdrafts/"+s.dataset.sent+"/sentAt"),Date.now()).then(()=>setTimeout(load,800)).catch(()=>{});return}
+  const d=e.target.closest("[data-del]");
+  if(d){d.disabled=true;remove(ref(db,"formdrafts/"+d.dataset.del)).then(load).catch(()=>{d.disabled=false})}
+});
+$("dr-reload").onclick=load;
+load();
+</script>
+
   <div class="card" id="edit-card">
     <div class="slabel">✏️ עריכת תוכן האתר</div>
     <p class="lk-p">כאן משנים הכול: ספקים, "מגיע השבוע", יום ושעת סגירה להזמנות, אופן ולינק תשלום, נקודות חלוקה, תאריך חלוקה מיוחד, הודעות, מתכונים, המלצות ותמונות. בסוף לוחצים "שמירה", והלקוחות רואים את השינוי מיד.</p>

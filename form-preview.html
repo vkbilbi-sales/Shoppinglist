@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>טופס הזמנה – רכישות כדאיות</title>
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700;800&display=swap">
+<style>
+/* Order form page of רכישות כדאיות – same palette as the main site.
+   The page talks to the supplier's Google Apps Script only for data (config / submit / edit). */
+:root{
+  --bg:#F2F8F6; --surface:#FFFFFF; --ink:#173436; --muted:#4F6B6C; --line:#D3E4E2;
+  --leaf:#16868C; --leaf-deep:#126F74; --leaf-soft:#DDF0EF; --heart:#C9393B; --heart-soft:#FDE6E5;
+  --pay:#1a5fd1; --pay-soft:#EAF1FD;
+  --display:"Secular One","Assistant",system-ui,sans-serif;
+  --body:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --c:var(--leaf);
+}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.5}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+a{color:var(--leaf-deep)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;right:-999px;top:0;background:var(--ink);color:#fff;padding:8px 14px;z-index:99}
+.skip:focus{right:8px}
+.top{background:var(--leaf-deep);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.top .brand{font-family:var(--display);font-size:18px;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}
+.top .brand img{width:38px;height:38px;border-radius:50%;background:#fff}
+.illu{width:270px;max-width:80%;margin:0 auto 4px}
+.brandfoot{display:flex;flex-direction:column;align-items:center;gap:4px;margin:18px 0 0;color:var(--muted);font-size:14px}
+.brandfoot img{width:84px;height:84px;border-radius:50%}
+.wrap{max-width:600px;margin:0 auto;padding:16px 14px 130px}
+header.h{text-align:center;margin:6px 0 14px}
+header.h .emoji{font-size:44px;line-height:1}
+h1{font-family:var(--display);font-weight:400;font-size:30px;margin:4px 0 2px;color:var(--c)}
+.sub{color:var(--muted);margin:0;font-size:16px}
+.chip{display:inline-block;margin-top:8px;background:var(--leaf-soft);color:var(--leaf-deep);font-weight:700;border-radius:20px;padding:3px 12px;font-size:14px}
+.card{background:var(--surface);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 1px 8px rgba(23,52,54,.07)}
+.card h2{font-size:19px;margin:0 0 10px}
+.desc{margin:0 0 6px;white-space:pre-line}
+.muted{color:var(--muted);font-size:15px}
+.rec{background:var(--leaf-soft);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:600}
+.gift{color:var(--heart);font-weight:700;margin:0 0 8px}
+ul.learn{margin:0;padding:0 20px 0 0;line-height:1.9}
+.photos img{border-radius:14px;margin-bottom:10px;width:100%}
+.hero{border-radius:18px;margin-bottom:14px;width:100%}
+.prod{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.prod:last-child{border-bottom:0}
+.pinfo{display:flex;align-items:center;gap:12px;min-width:0}
+.pimg{width:96px;height:96px;border-radius:12px;object-fit:cover;flex:none;cursor:zoom-in}
+.cancelbox{margin:14px 0 4px;text-align:center}
+.linkbtn{background:none;border:0;color:var(--heart);font-weight:700;font-size:16px;text-decoration:underline;cursor:pointer;padding:8px}
+#cancelAsk{background:#fff3f2;border:1.5px solid var(--heart);border-radius:14px;padding:12px;margin-top:8px}
+#cancelAsk .btn{margin:4px}
+.btn.danger{background:var(--heart);color:#fff}
+.resetbox{margin-top:14px;text-align:center}.resetbox .linkbtn{font-size:15px;font-weight:600}.resetbox p{margin:6px 0 10px}.resetbox .btn{margin:4px}
+.refund{background:#eafaf0;border-radius:14px;padding:14px;margin:12px 0;text-align:center}
+.btn.wa{background:#25D366;color:#fff;text-decoration:none;display:inline-block}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;cursor:zoom-out}
+.zoom img{max-width:100%;max-height:90vh;border-radius:14px}
+.zoom button{position:absolute;top:12px;left:12px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;font-size:26px;font-weight:800;cursor:pointer}
+.hero{cursor:zoom-in}
+.pname{font-weight:700}
+.pnote{color:var(--muted);font-size:14px}
+.phead{margin:22px 0 4px;padding:10px 14px;border-radius:12px;background:#6B3FA0;color:#fff;font-size:19px;font-weight:800;line-height:1.3}
+.phead:first-child{margin-top:4px}
+.pprice{color:var(--c);font-weight:800}
+.qty{display:flex;align-items:center;gap:8px;flex:none}
+.qty button{width:44px;height:44px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);font-size:24px;font-weight:700;line-height:1;cursor:pointer}
+.qty button.plus{background:var(--c);color:#fff}
+.qty button:disabled{opacity:.3;cursor:default}
+.prod.locked .pinfo{opacity:.6}
+.plock{color:var(--heart);font-weight:700;font-size:14px}
+.qty output{min-width:24px;text-align:center;font-size:19px;font-weight:800}
+label.f{display:block;font-weight:700;margin:14px 0 4px}
+.req{color:var(--heart)}
+input[type=text],input[type=tel],input[type=email],input[type=date],textarea{width:100%;padding:12px;border:1.5px solid #9FB9B7;border-radius:12px;font:inherit;font-size:17px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{border-color:var(--leaf-deep);outline:none;box-shadow:0 0 0 3px var(--leaf-soft)}
+textarea{min-height:84px;resize:vertical}
+.hint{font-size:14px;color:var(--muted);margin-top:3px}
+fieldset{border:0;padding:0;margin:14px 0 0}
+legend{font-weight:700;padding:0;margin-bottom:6px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice{display:flex;align-items:center;gap:8px;border:1.5px solid #9FB9B7;border-radius:12px;padding:11px 12px;cursor:pointer;background:#fff}
+.choice input{width:20px;height:20px;accent-color:var(--leaf-deep);margin:0}
+.choice:has(input:checked){border-color:var(--leaf-deep);background:var(--leaf-soft);font-weight:700}
+.pinfo-box{background:var(--leaf-soft);border-radius:12px;padding:12px 14px;margin-top:8px;font-size:19px;line-height:1.75;font-weight:700}
+.pinfo-box a{font-weight:700}
+.privacy{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14.5px;color:#34504F;margin-top:16px}
+details.policy{font-size:14.5px;margin-top:8px;color:#34504F}
+details.policy summary{cursor:pointer;color:var(--leaf-deep);font-weight:700}
+details.policy h3{margin:10px 0 2px;font-size:15px;color:var(--ink)}
+details.policy p{margin:0}
+.agree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:16px;font-weight:800;color:#B3261E;background:#FDECEA;border:2px solid #E9A4A0;border-radius:12px;padding:10px 12px}
+.agree input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--leaf-deep)}
+.err{color:var(--heart);font-weight:700;margin-top:10px;min-height:1em}
+.notice{background:#FFF4CF;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700}
+.endbar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -4px 16px rgba(23,52,54,.12);padding:10px 14px}
+.bar .in{max-width:600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.total{font-size:22px;font-weight:800}
+.btn{display:inline-block;border:0;border-radius:26px;padding:13px 26px;font:inherit;font-weight:800;font-size:17px;cursor:pointer;text-decoration:none;color:#fff;background:var(--leaf-deep);text-align:center}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.pay{background:#C62828;font-size:19px;padding:14px 32px;box-shadow:0 3px 10px rgba(198,40,40,.3)}
+.btn.light{background:var(--leaf-soft);color:var(--leaf-deep)}
+.btn.share{background:#1F7A45}
+.done{text-align:center}
+.done h2{font-family:var(--display);font-weight:400;font-size:26px;color:var(--leaf-deep)}
+.paybox{background:var(--pay-soft);border-radius:14px;padding:16px;margin:12px 0}
+.sum{font-size:32px;font-weight:800;color:var(--pay);margin:2px 0 10px}
+.row{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:10px}
+.center{text-align:center}
+.loading{text-align:center;padding:60px 10px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:14px;margin-top:8px}
+.alert{background:#FDECEA;border:2px solid #C62828;color:#B3261E;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-weight:800;font-size:17px;line-height:1.6}
+.alert b{display:block;font-size:19px;margin-bottom:2px}
+.facts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.facts span{background:var(--leaf-soft);color:var(--ink);border-radius:20px;padding:4px 12px;font-weight:700;font-size:15px}
+.packimg{border-radius:14px;margin-top:12px;width:100%;cursor:zoom-in}
+.flav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fl{border:1.5px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:#fff}
+.fl.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+.fl.locked{opacity:.55}
+.fl img{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:10px;cursor:zoom-in}
+.fl .pname{margin:6px 0 4px;font-size:16px}
+.fl .qty{justify-content:center}
+.fl .qty button{width:40px;height:40px;font-size:22px}
+.counter{position:sticky;top:0;z-index:5;background:#fff;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:800;font-size:18px;text-align:center;box-shadow:0 2px 8px rgba(23,52,54,.12)}
+.counter.ok{background:#E3F4E6;color:#1F7A45}
+.counter.over{background:var(--heart-soft);color:var(--heart)}
+@media (max-width:420px){.choices{grid-template-columns:1fr}.pimg{width:80px;height:80px}}
+/* פרטים והוראות הכנה של מוצר */
+details.pdesc{margin-top:4px;font-size:14.5px}
+details.pdesc summary{cursor:pointer;color:var(--leaf-deep);font-weight:700;list-style:none}
+details.pdesc summary::before{content:"▸ ";}
+details.pdesc[open] summary::before{content:"▾ ";}
+details.pdesc div{white-space:pre-line;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:4px;line-height:1.6;color:var(--ink)}
+/* קטעים נפתחים בכרטיס הפתיחה: המלצות לקוחות, מתכונים */
+details.sec{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:#fff}
+details.sec summary{cursor:pointer;font-weight:800;color:var(--c);font-size:16.5px}
+details.sec .stext{white-space:pre-line;line-height:1.65;margin-top:6px}
+details.sec .sgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+details.sec .revi{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:9px 0 4px;margin-top:6px}
+details.sec .revi:first-of-type{border-top:0}
+details.sec .revi img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none;cursor:zoom-in}
+details.sec .revi .stext{margin-top:2px}
+details.sec .rwho{font-weight:800;color:var(--heart);margin-top:4px}
+details.sec .sgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;cursor:zoom-in}
+/* הערה למוצר */
+.pnote-box{margin:-4px 0 10px;padding-inline-start:4px}
+.pnote-btn{background:none;border:0;color:var(--c);font-weight:700;font-size:14.5px;cursor:pointer;padding:4px 0;text-decoration:underline}
+.pnote-box input{width:100%;box-sizing:border-box;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:15px}
+/* מחיר מבצע ותגית */
+.pwas{color:var(--muted);font-weight:600;margin-inline-start:8px;font-size:15px}
+.pbadges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:3px}
+.pbadge{background:#FFD54A;color:#3a2a00;border-radius:8px;padding:1px 9px;font-size:13.5px;font-weight:800}
+.pbadge.off{background:#F7A928;color:#fff}
+/* בחירת הפיצות בתוך כל מארז */
+.picks{margin:-4px 0 12px;padding:4px 0 6px}
+.pack{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}
+.pack.ok{border-color:#1F7A45;background:#F3FBF5}
+.pack.need{border-color:#E0A33A;background:#FFFBF0}
+.pack legend{font-weight:800;font-size:16px;padding:0 4px}
+.pack .pst{font-size:14.5px;font-weight:800;margin:0 0 6px}
+.pack.need .pst{color:#B3261E}
+.pack.ok .pst{color:#1F7A45}
+.popt{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:700}
+.popt:last-child{border-bottom:0}
+.popt img{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}
+.popt input{width:24px;height:24px;flex:none;accent-color:var(--c);margin:0}
+.popt.fixed{opacity:.85;cursor:default}
+.popt.out{opacity:.45;cursor:not-allowed}
+.popt .soon{color:var(--heart);font-size:13px}
+/* בחירות למוצר (סוג שומן, סוג קינוח) */
+.opts{margin:-4px 0 12px}
+.ogrp{margin:4px 0 8px}
+.ogrp .olab{font-weight:800;font-size:15px;margin:0 0 5px}
+.ogrp .ohint{font-size:13.5px;color:var(--muted);margin:4px 0 0}
+.ogrp .choices{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.popt .qty button{width:38px;height:38px;font-size:21px}
+.popt .qty output{min-width:20px;font-size:17px}
+/* ערכת נושא איטליה */
+.illurow{display:flex;align-items:center;justify-content:center;gap:10px}
+.illurow .illu{margin:0 0 4px}
+.illurow .logo:not([hidden]) + .illu{max-width:58%}
+.logo{width:150px;max-width:36%;height:auto}
+/* חומוס הגיבור – צבעים חמים מהלוגו (כתום, אדום-כתום, חום) */
+body.theme-hummus{--bg:#FFF6E8;--line:#F0DCC0;--leaf-soft:#FDE9CC;--leaf-deep:#B8501A}
+body.theme-hummus .top{background:linear-gradient(90deg,#E2522A,#F39A1E)}
+body.theme-hummus h1{color:#5B3A21}
+body.theme-hummus .chip{background:#FDE9CC;color:#8A3E12}
+body.theme-hummus .pprice{color:#D9531E}
+body.theme-hummus .btn{background:#E0621F}
+body.theme-hummus #send{background:#E2522A}
+body.theme-hummus .card h2{color:#5B3A21}
+body.theme-italy{--bg:#FBF7EE;--leaf-soft:#E5F3EA;--leaf-deep:#0B6B39;--heart:#CD212A;
+  background:#FBF7EE linear-gradient(0deg,transparent,transparent);
+  background-image:linear-gradient(45deg,rgba(205,33,42,.035) 25%,transparent 25%,transparent 75%,rgba(205,33,42,.035) 75%),linear-gradient(45deg,rgba(205,33,42,.035) 25%,transparent 25%,transparent 75%,rgba(205,33,42,.035) 75%);
+  background-size:36px 36px;background-position:0 0,18px 18px}
+body.theme-italy .top{background:#0B6B39;border-bottom:7px solid transparent;border-image:linear-gradient(90deg,#008C45 0 33.3%,#F4F5F0 33.3% 66.6%,#CD212A 66.6% 100%) 1}
+body.theme-italy h1{color:#CD212A;letter-spacing:.5px}
+body.theme-italy .flagline{display:flex;justify-content:center;align-items:center;gap:8px;margin:2px 0 4px;font-weight:800;color:#0B6B39;font-size:15px}
+body.theme-italy .flagline i{display:inline-block;width:30px;height:20px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25);background:linear-gradient(90deg,#008C45 0 33.3%,#F4F5F0 33.3% 66.6%,#CD212A 66.6% 100%)}
+body.theme-italy .card{border-top:5px solid transparent;border-image:linear-gradient(90deg,#008C45 0 33.3%,#F4F5F0 33.3% 66.6%,#CD212A 66.6% 100%) 1;border-radius:0 0 18px 18px}
+body.theme-italy .chip{background:#E5F3EA;color:#0B6B39}
+body.theme-italy .pprice{color:#CD212A}
+body.theme-italy .btn{background:#008C45}
+body.theme-italy #send{background:#CD212A}
+body.theme-italy .card h2{color:#0B6B39}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לטופס</a>
+<div class="top"><a href="./">→ לכל הספקים</a><a class="brand" href="./"><img src="img/icon-192.png" alt="">רכישות כדאיות</a></div>
+
+<main class="wrap" id="main" tabindex="-1">
+  <div class="loading" id="loading" role="status">טוען את הטופס…</div>
+  <div class="card center" id="fatal" hidden role="alert"></div>
+
+  <div id="app" hidden>
+    <header class="h">
+      <div class="illurow"><img class="logo" id="logo" alt="" hidden><img class="illu" id="illu" alt="" hidden></div>
+      <div class="emoji" id="emoji" aria-hidden="true"></div>
+      <h1 id="title"></h1>
+      <p class="sub" id="subtitle"></p>
+      <span class="chip" id="closeChip" hidden></span>
+      <span class="chip" id="distChip" hidden></span>
+      <span class="chip" id="minChip" hidden></span>
+    </header>
+
+    <div id="formView">
+      <div class="notice" id="editNotice" hidden>את/ה עורך/ת הזמנה קיימת</div>
+      <div class="notice" id="closedNotice" hidden role="alert"></div>
+
+      <div class="alert" data-alert hidden role="note"></div>
+      <img class="hero" id="hero" alt="" hidden>
+
+      <section class="card" id="introCard">
+        <p class="rec" id="rec" hidden></p>
+        <p class="gift" id="gift" hidden></p>
+        <p class="desc" id="desc"></p>
+        <div id="sections"></div>
+        <div class="facts" id="facts" hidden></div>
+        <p class="muted" id="schedule" hidden></p>
+        <a id="calLink" target="_blank" rel="noopener" hidden>📅 לצפייה בתאריכים הפנויים</a>
+        <div class="row"><button type="button" class="btn share" data-share>📤 שליחת הטופס לחבר</button></div>
+      </section>
+
+      <section class="card" id="learnCard" hidden>
+        <h2 id="learnTitle"></h2>
+        <ul class="learn" id="learn"></ul>
+      </section>
+
+      <section class="card photos" id="photos" hidden aria-label="תמונות"></section>
+
+      <section class="card" id="meCard" aria-labelledby="meTitle">
+        <h2 id="meTitle">הפרטים שלך</h2>
+        <p class="hint" id="savedNote" hidden>מילאנו את הפרטים שלך מהפעם הקודמת (שמורים רק במכשיר הזה). <a href="#" id="forget">לא את/ה? ניקוי</a></p>
+        <label class="f" for="name">שם מלא <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="name" autocomplete="name" required aria-describedby="nameHint">
+        <div class="hint" id="nameHint">שם פרטי ושם משפחה, בעברית בלבד</div>
+
+        <label class="f" for="phone">טלפון <span class="req" aria-hidden="true">*</span></label>
+        <input type="tel" id="phone" autocomplete="tel" inputmode="tel" required>
+
+        <label class="f" for="email">אימייל <span class="req" aria-hidden="true">*</span></label>
+        <input type="email" id="email" autocomplete="email" dir="ltr" required aria-describedby="emailHint">
+        <div class="hint" id="emailHint">לכאן יישלח אישור ולינק לעריכה</div>
+
+        <div id="cityWrap" hidden>
+          <label class="f" for="city">עיר מגורים <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="city" autocomplete="address-level2">
+        </div>
+        <p class="hint draftnote" id="draftNote">💡 הפרטים נשמרים כבר בזמן המילוי, כדי שאוכל לחזור אליך אם ההזמנה לא תושלם. ורד</p>
+      </section>
+
+      <section class="card" aria-labelledby="prodTitle">
+        <h2 id="prodTitle">מה מזמינים?</h2>
+        <div id="prods"></div>
+        <img class="packimg" id="packImg" alt="" hidden>
+        <div class="resetbox" id="resetWrap" hidden>
+          <button type="button" class="linkbtn" id="resetBtn">🔄 התחלה מחדש – איפוס כל הבחירות</button>
+          <div id="resetAsk" hidden>
+            <p><b>לאפס את כל הבחירות?</b> הכמויות והבחירות במארזים יחזרו לאפס. הפרטים האישיים נשארים.</p>
+            <button type="button" class="btn danger" id="resetYes">כן, לאפס</button>
+            <button type="button" class="btn light" id="resetNo">לא, להשאיר</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="flavCard" hidden aria-labelledby="flavTitle">
+        <h2 id="flavTitle">בוחרים טעמים</h2>
+        <p class="muted" style="margin-top:-4px" id="flavHelp">אפשר לבחור כמה מאותו טעם. מספר העוגיות צריך להיות שווה לגודל המארזים.</p>
+        <div class="counter" id="counter" aria-live="polite"></div>
+        <div class="flav" id="flav"></div>
+      </section>
+
+      <section class="card" aria-labelledby="detTitle">
+        <h2 id="detTitle">איסוף ואישור</h2>
+        <fieldset id="pointsWrap" hidden>
+          <legend>נקודת איסוף <span class="req" aria-hidden="true">*</span></legend>
+          <div class="choices" id="points"></div>
+          <div class="pinfo-box" id="pointInfo" hidden aria-live="polite"></div>
+          <div class="hint" id="pointsNote"></div>
+        </fieldset>
+
+        <fieldset id="locWrap" hidden>
+          <legend>איפה תתקיים הסדנה? <span class="req" aria-hidden="true">*</span></legend>
+          <div class="choices" id="locs"></div>
+        </fieldset>
+
+        <div id="dateWrap" hidden>
+          <label class="f" for="date">תאריך מועדף</label>
+          <input type="date" id="date">
+        </div>
+
+        <label class="f" for="notes">הערות</label>
+        <textarea id="notes"></textarea>
+
+        <div class="privacy" id="privacyNotice"></div>
+        <details class="policy"><summary>מדיניות הפרטיות המלאה</summary><div id="policy"></div></details>
+        <label class="agree"><input type="checkbox" id="agree"><span id="agreeText"></span></label>
+        <div class="alert" data-alert hidden role="note" style="margin:14px 0 0"></div>
+        <div class="err" id="err" role="alert" aria-live="assertive"></div>
+        <div class="cancelbox" id="cancelWrap" hidden>
+          <button type="button" class="linkbtn" id="cancelBtn">ביטול ההזמנה</button>
+          <div id="cancelAsk" hidden>
+            <p><b>לבטל את ההזמנה?</b> אי אפשר לשחזר אחרי הביטול.</p>
+            <button type="button" class="btn danger" id="cancelYes">כן, לבטל</button>
+            <button type="button" class="btn light" id="cancelNo">לא, להשאיר</button>
+          </div>
+        </div>
+        <div class="endbar" id="endbar">
+          <div><div class="muted">סה"כ לתשלום</div><div class="total" id="total2">0 ₪</div></div>
+          <button class="btn" id="send2" type="button">שליחת הזמנה</button>
+        </div>
+      </section>
+      <footer><div id="foot"></div></footer>
+    </div>
+
+    <section class="card done" id="doneView" hidden tabindex="-1">
+      <h2 id="doneTitle">תודה! ההזמנה התקבלה</h2>
+      <p id="thanks"></p>
+      <div class="paybox">
+        <div>סה"כ לתשלום</div>
+        <div class="sum" id="doneSum"></div>
+        <div id="payWrap"><p>לחצו כאן לתשלום בפייבוקס 👇</p><a class="btn pay" id="payBtn" target="_blank" rel="noopener">לתשלום בפייבוקס</a></div>
+        <p id="noPay" hidden></p>
+      </div>
+      <div class="refund" id="refundBox" hidden>
+        <p><b>שילמת כבר בפייבוקס, או שיש שאלה לגבי הביטול?</b><br>לחצו כאן ותישלח לורד הודעה מוכנה בוואטסאפ – כדי שתחזיר לכם את הכסף או תחזור אליכם.</p>
+        <a class="btn wa" id="refundBtn" target="_blank" rel="noopener">💬 הודעה לורד – החזר כספי בפייבוקס / שאלה על הביטול</a>
+      </div>
+      <div class="alert" data-alert hidden role="note"></div>
+      <div class="row">
+        <a class="btn light" id="editBtn">עריכת ההזמנה</a>
+        <p class="muted">שלחנו אישור עם לינק לעריכה למייל שלך</p>
+        <p>מכירים עוד מישהו שיאהב את זה?</p>
+        <button type="button" class="btn share" data-share>📤 שליחת הטופס לחבר</button>
+        <a href="./">→ חזרה לכל הספקים</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <div><div class="muted">סה"כ</div><div class="total" id="total" aria-live="polite">0 ₪</div><div class="muted" id="minNote" hidden></div></div>
+    <button class="btn" id="send" type="button">שליחת הזמנה</button>
+  </div>
+</div>
+
+<script>
+/* ---- הטפסים באתר: מזהה בלינק (?f=…) ← הסקריפט של גוגל שמחזיק את הנתונים ---- */
+const FORMS = {
+  eggs: { api: "https://script.google.com/macros/s/AKfycbwbyY-dbaqmQ8gFFa8mWLk3C8KHDOcMWJWRC6QnVsGf8Y07kGNsvjfg5u3LUtiDXGsOVQ/exec", emoji: "🥚", illu: "img/eggs-illu.svg", color: "#16868C", noun: "הזמנה",
+          weekly: true,
+          pitch: "🥚 ביצי חופש טריות עם חלמון כתום – ישר מהמשק אלינו!", cta: "להזמנה" },
+  asia: { api: "https://script.google.com/macros/s/AKfycbxJ5wrKFs5A9clvm_YmV5x3ubqVaxBAvj6In1ULuzlXk-n6Htws0Eb5qxAaLcMeZraB/exec", emoji: "🥟", color: "#B5541C", noun: "הרשמה",
+          pitch: "🥟 סדנת גיוזה ודים סאם של אסיה הקטנה – חוויה אסייתית, טעימה ומלאת יצירה!", cta: "להרשמה" },
+  kamara: { api: "https://script.google.com/macros/s/AKfycbxTU9GcW8Jkz8CyrlILKh8UrffIjTIEQi1XQjqNFHNNTHQrw-ayawDc2jLde1H_f0AvZg/exec", emoji: "🥑", illu: "img/kamara-illu.svg", color: "#4E7D3A", noun: "הזמנה",
+          weekly: true,
+          pitch: "🥑 משק כמרה מנווה ימין – אבוקדו האס ישר מהעץ, בלי הבחלה. 2 ק״ג ב־25 ₪.\n🗓️ המשק מגיע פעם בשבועיים. ההזמנות נסגרות ביום שלישי ב־20:00.", cta: "להזמנה" },
+  erlich: { api: "https://script.google.com/macros/s/AKfycbxAfgemkJ3vGe9utcFs4eNPFBRiSol18HJoppl5IZKHtOujGGoxLxEa052-RpwGuuZv-A/exec", heads: { avocado: "🥑 אבוקדו", orange: "🍊 הדרים" }, emoji: "🥑", illu: "img/erlich-illu.svg", color: "#4E8B2F", noun: "הזמנה",
+          weekly: true,
+          pitch: "🥑 אבוקדו והדרים ישר מהעץ, ממשק ארליך בעמק חפר – בלי הבחלה!\n⏰ הדרים: ההזמנה נסגרת ביום שלישי ב-9:00 בבוקר. אבוקדו: עד שלישי ב-20:00.", cta: "להזמנה" },
+  noorz: { api: "https://script.google.com/macros/s/AKfycbys_RecQ1hgUSeTh-IH9wSuDKNetnIs0YSjdA5uMoIoztVTbr9jQ0pQHT4EjP19j2iu/exec", emoji: "🍪", illu: "img/noorz-illu.svg", color: "#8A4B2A", noun: "הזמנה",
+          weekly: true,
+          pitch: "🍪 נור׳ז קוקיז לחנוכה – קינוח עבה עם מילויים, בין סופלה לעוגייה! מארזים של 4, 6 או 8 בטעמים לבחירה.\n⏰ ההזמנות נסגרות ביום שלישי 1.12 ב-14:00, חלוקה ביום רביעי 2.12.", cta: "להזמנה" },
+  hanoch: { api: "https://script.google.com/macros/s/AKfycbzo4Tiqw1jEaeTHv54VRN0xCSQHxdYFs_sDDPu3ryNcAQwC5ld6FWgD1Qr1SoZHW7wWcg/exec", heads: { jf15: "🫓 ג'חנון", dough5: "🍕 בצקים ורסק לפיצה", kubFam: "🥖 קובנות ולחמניות", schug: "🌶️ סחוג וקינוחים" }, emoji: "🫓", illu: "img/hanoch-illu.svg", color: "#B5651D", noun: "הזמנה",
+          weekly: true,
+          optWord: "מארז",
+          /* החלפת מילים בכל הטקסטים שמגיעים מהסקריפט (שמות, תיאורים, טעמים, כותרות בחירה) */
+          rename: [[/(?<!לא )מרגרינה/g, "נטורינה"], [/מזורקת/g, "מזוקקת"]],
+          pickHint: { test: /נטורינה/, text: "נטורינה = תחליף חמאה צמחי (פרווה) על בסיס חלב קוקוס. לא שמן ולא מרגרינה." },
+          /* בחירות במקום לכתוב בשם המוצר: לפי השם המקורי של המוצר בטופס */
+          opts: [
+            { test: /ג.?חנו[נן]/, also: /נטורינה|מרגרינה|חמאה/,
+              groups: [{ key: "fat", label: "על מה הג׳חנון?", choices: ["חמאה מזוקקת", "נטורינה"], hint: "נטורינה = תחליף חמאה צמחי (פרווה) על בסיס חלב קוקוס. לא שמן ולא מרגרינה." }],
+              strip: [[/\s*\(\s*חמאה(\s+מזוקקת)?\s*\/\s*(נטורינה|מרגרינה|שמן)\s*\)/g, ""], [/\s*חמאה(\s+מזוקקת)?\s*\/\s*(נטורינה|מרגרינה|שמן)/g, ""]] },
+            { test: /משפחתי/, also: /מלבי/,
+              groups: [{ key: "dessert", label: "איזה קינוח?", choices: ["מלבי פרווה", "מלבי שמנת", "קרם בוואריה", "עוגת גבינה"], hint: "שימו לב: כל 5 הקינוחים במארז זהים – בוחרים סוג אחד בלבד. אי אפשר לשלב כמה סוגים." }],
+              strip: [[/(\d+)\s*מלבי/g, "$1 קינוחים לבחירה"]] },
+          ],
+          pitch: "🫓 הבצקים של חנוך – ג'חנון קפוא או אפוי, קובנות, כדורי בצק לפיצה ולחצ'פורי, לחמניות שום, סחוג וקינוחים. הכול בעבודת יד!", cta: "להזמנה" },
+  protein: { api: "https://script.google.com/macros/s/AKfycbzCXiBRYidf8iAM87bENUaP6QoVTltdYKPixy3jiojXwfuMIZXdo5879t2cTlTLzko/exec", heads: { fish: "🌯 בוריטו", neptune: "🍛 מנות בול" }, emoji: "💪", illu: "img/protein-illu.svg", color: "#E8590C", noun: "הזמנה",
+          weekly: true,
+          pitch: "💪 50 גרם חלבון של סלאי – בוריטו ומנות בול מוכנות, לפחות 50 גרם חלבון בכל מנה, מירקות ומוצרים אורגניים. יש גם טורטיית כוסמת ללא גלוטן!", cta: "להזמנה" },
+  rosenberg: { api: "https://script.google.com/macros/s/AKfycbzDtg-qHxa-l4h9Nl_JumTuoDcma5r9vBpzbbI-uRVPh1_YsmJA53NW17v_aFAMikzJ/exec", heads: { nut: "🌴 תמרים ומוצרי תמר", aspthick: "🌱 אספרגוס טרי" }, emoji: "🌴", illu: "img/rosenberg-illu.svg", color: "#2F7D32", noun: "הזמנה",
+          weekly: true,
+          pitch: "🌴 משק רוזנברג מעין תמר – תמרי מג'הול ברמת ייצוא, סילאן טבעי, בזיליקום טרי, תבלינים, פסטו ותה מעשבי המשק.", cta: "להזמנה" },
+  monka: { api: "https://script.google.com/macros/s/AKfycbx6ftrgfgHHcIecPAC50Bk913oWazYDPgk3n5dY3C-jQn3GooJoIhis81_mIsRPv4Yr/exec", emoji: "🥐", illu: "img/monka-illu.svg", color: "#8E3B5E", noun: "הזמנה",
+          weekly: true,
+          pitch: "🥐 מונקה – עוגות בריוש כרוך גדולות במילויים עשירים, עוגות מיוחדות, עוגיות וקינוחים טבעוניים וללא גלוטן.", cta: "להזמנה" },
+  hummus: { api: "https://script.google.com/macros/s/AKfycbyiGYBDwiblnvGxguXdOzlyFUOEn5F6P9L7kLNemZqmIftgwW_uvGEwvCCn7lZL4JPMew/exec", emoji: "🧆", illu: "img/hummus-illu.svg?v=2", color: "#E0621F", noun: "הזמנה", minOrder: 35, hero: "img/hummus-hero.jpg", theme: "hummus", logo: "img/hummus-logo.webp", logoName: "חומוס הגיבור",
+          weekly: true,
+          pitch: "🧆 חומוס הגיבור מפרדס חנה – חומוסים עם תוספות, טחינה מוכנה וגולמית, פיתות, סלטים, מארזים משפחתיים ומלבי.", cta: "להזמנה" },
+  napoli: { api: "https://script.google.com/macros/s/AKfycbyAohDSTGa_gOkXlsFeEyT9jVA5p5PM7avrPmlW-V2zxdwyMcBx9qRiAjr3LkYEOJXYEg/exec", heads: { deal2: "🔥 מבצעים", margherita: "🍕 פיצות נפוליטניות", kit: "📦 ערכות ובצק להכנה בבית", sauce: "🧀 רטבים, גבינות וקמח" }, emoji: "🍕", illu: "img/napoli-illu.svg", color: "#008C45", noun: "הזמנה", theme: "italy",
+          weekly: true,
+          pitch: "🍕 אלי נאפולי – פיצה נפוליטנית אמיתית מהטאבון: פיצות מוכנות, ערכות להכנה בבית וכדורי בצק בהתפחה של 48 שעות!", cta: "להזמנה" },
+};
+
+const $ = id => document.getElementById(id);
+const P = new URLSearchParams(location.search);
+const FID = P.get("f") || "";
+const EDIT = P.get("edit") || "";
+const F = FORMS[FID];
+const qty = {};
+const fqty = {};   // טעמים: כמה מכל טעם
+const FORIG = {};
+const PNOTE = {};  // הערה לכל מוצר: PNOTE[מוצר] = "טקסט". נשלחת בתוך שדה ההערות, שורה לכל מוצר: "📝 שם המוצר: הערה"
+const PSEL = {};   // הפיצות שנבחרו לכל מבצע: PSEL[מוצר] = [טעם, טעם, ...] (n × כמות המבצעים)
+const isPick = p => p && p.pick && Number(p.pick.n) > 0;
+const OSEL = {};   // בחירות למוצר: OSEL[מוצר] = [{fat: "...", dessert: "..."}, ...] – אחת לכל יחידה שהוזמנה
+const hasOpts = p => p && Array.isArray(p.opts) && p.opts.length > 0;
+const inlinePick = () => CFG && CFG.products.some(isPick);
+const ORIG = {};   // הכמויות שכבר היו בהזמנה הקיימת (לחישוב מה שנשאר במלאי)
+let CFG = null;
+
+function fail(msg) {
+  $("loading").hidden = true;
+  $("fatal").hidden = false;
+  $("fatal").innerHTML = `<p>${msg}</p><p><a href="./">← לכל הספקים</a></p>`;
+}
+
+async function api(params) {
+  const r = await fetch(F.api + "?" + new URLSearchParams(params), { credentials: "omit" });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "שגיאה");
+  return j.data;
+}
+
+async function post(body) {
+  const r = await fetch(F.api, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "שגיאה בשליחה, נסו שוב");
+  return j.data;
+}
+
+function el(tag, attrs, text) {
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v));
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function niceClose(s) {
+  const m = String(s || "").match(/\d{4}-(\d{2})-(\d{2}) (\d{1,2}:\d{2})/);
+  if (!m) return "";
+  return `${+m[2]}.${+m[1]} בשעה ${m[3]}`;
+}
+
+function renameAll(c) {
+  const R = F.rename || [];
+  if (!R.length) return;
+  const fix = v => typeof v === "string" ? R.reduce((t, [a, b]) => t.replace(a, b), v) : v;
+  ["title", "subtitle", "description", "prodTitle", "flavTitle", "flavHelp", "schedule"].forEach(k => { c[k] = fix(c[k]); });
+  (c.products || []).forEach(p => {
+    ["name", "note", "desc", "badge", "lockNote"].forEach(k => { p[k] = fix(p[k]); });
+    if (p.pick) ["label", "labelN", "word"].forEach(k => { p.pick[k] = fix(p.pick[k]); });
+  });
+  (c.flavors || []).forEach(f => { f.name = fix(f.name); });
+}
+
+function render() {
+  const c = CFG, imgs = c.images || {};
+  renameAll(c);
+  document.title = c.title + " – רכישות כדאיות";
+  document.documentElement.style.setProperty("--c", F.color);
+  if (F.theme) document.body.classList.add("theme-" + F.theme);
+  if (F.theme === "italy") { const fl = el("div", { class: "flagline" }); fl.append(el("i", { "aria-hidden": "true" }), el("span", {}, "Pizza Napoletana · אמיתית מנאפולי")); $("title").after(fl); }
+  if (F.illu) { $("illu").src = F.illu; $("illu").hidden = false; } else $("emoji").textContent = F.emoji;
+  if (F.logo) { $("logo").src = F.logo; $("logo").alt = "הלוגו של " + (F.logoName || ""); $("logo").hidden = false; }
+  $("title").textContent = c.title;
+  $("subtitle").textContent = c.subtitle || "";
+  if (c.closeAt && !c.isClosed) { $("closeChip").hidden = false; $("closeChip").textContent = "ההזמנות נסגרות ב-" + niceClose(c.closeAt); }
+
+  if (F.hero) { $("hero").src = F.hero; $("hero").hidden = false; }
+  else if (c.heroImg && imgs[c.heroImg]) { $("hero").src = imgs[c.heroImg]; $("hero").hidden = false; }
+  if (c.distText) { $("distChip").hidden = false; $("distChip").textContent = c.distText; }
+  if (minOrder()) { $("minChip").hidden = false; $("minChip").textContent = "מינימום הזמנה " + minOrder() + " ₪"; }
+  if (c.alert) document.querySelectorAll("[data-alert]").forEach(a => { a.hidden = false; a.innerHTML = ""; if (c.alertTitle) a.append(el("b", {}, c.alertTitle)); a.append(document.createTextNode(c.alert)); });
+  if (c.facts && c.facts.length) { $("facts").hidden = false; c.facts.forEach(t => $("facts").appendChild(el("span", {}, t))); }
+  if (c.packImg && imgs[c.packImg]) { $("packImg").src = imgs[c.packImg]; $("packImg").hidden = false; $("packImg").onclick = () => zoom($("packImg").src, ""); }
+  if (c.recommend) { $("rec").hidden = false; $("rec").textContent = "👈 " + c.recommend; }
+  if (c.gift) { $("gift").hidden = false; $("gift").textContent = "🎁 " + c.gift; }
+  $("desc").textContent = c.description || "";
+  (c.sections || []).forEach((sc, i) => {
+    const d = el("details", { class: "sec" });
+    if (sc.open) d.open = true;
+    d.append(el("summary", {}, sc.title || ""));
+    if (sc.text) d.append(el("div", { class: "stext" }, sc.text));
+    if (sc.imgs && sc.imgs.length) {
+      const g = el("div", { class: "sgal" });
+      sc.imgs.forEach((u, k) => { const im = el("img", { src: u, alt: (sc.title || "") + " " + (k + 1), loading: "lazy", tabindex: "0", role: "button" }); im.onclick = () => zoom(u, sc.title); im.onkeydown = e => { if (e.key === "Enter") zoom(u, sc.title); }; g.append(im); });
+      d.append(g);
+    }
+    $("sections").append(d);
+  });
+  if (c.siteRevs && c.siteRevs.length) {
+    const d = el("details", { class: "sec rev" });
+    d.append(el("summary", {}, "💬 לקוחות ממליצים (" + c.siteRevs.length + ")"));
+    c.siteRevs.forEach(r => {
+      const a = el("div", { class: "revi" });
+      const fb = /^fb:([A-Za-z0-9_-]+)$/.exec(String(r.img || ""));
+      if (fb || /^https:\/\//.test(String(r.img || ""))) {
+        const im = el("img", { alt: "תמונה מההמלצה", loading: "lazy", tabindex: "0", role: "button", src: fb ? "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" : r.img });
+        if (fb) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + fb[1] + ".json").then(x => x.json()).then(u => { if (u) im.src = u; }).catch(() => {});
+        im.onclick = () => zoom(im.src, "");
+        a.append(im);
+      }
+      const t = el("div");
+      if (r.t) t.append(el("b", {}, r.t));
+      if (r.b) t.append(el("div", { class: "stext" }, r.b));
+      if (r.who) t.append(el("div", { class: "rwho" }, "– " + r.who));
+      a.append(t);
+      d.append(a);
+    });
+    $("sections").append(d);
+  }
+  if (c.schedule) { $("schedule").hidden = false; $("schedule").textContent = c.schedule; }
+  if (c.calendarUrl) { $("calLink").hidden = false; $("calLink").href = c.calendarUrl; }
+  if (c.learn && c.learn.length) {
+    $("learnCard").hidden = false; $("learnTitle").textContent = c.learnTitle || "מה תקבלו?";
+    c.learn.forEach(t => $("learn").appendChild(el("li", {}, t)));
+  }
+  (c.photos || []).filter(k => imgs[k]).forEach(k => { $("photos").hidden = false; $("photos").appendChild(el("img", { src: imgs[k], alt: "" })); });
+
+  c.products = (c.products || []).filter(p => !p.hidden);
+  c.products.forEach(p => qty[p.id] = 0);
+  applyOpts(c.products);
+  c.flavors = (c.flavors || []).filter(f => !f.hidden);
+  c.flavors.forEach(f => fqty[f.id] = 0);
+  renderProds();
+  if (c.flavors.length && !inlinePick()) {
+    $("flavCard").hidden = false; $("prodTitle").textContent = c.prodTitle || "כמה מארזים?";
+    if (c.flavTitle) $("flavTitle").textContent = c.flavTitle;
+    if (c.flavHelp) $("flavHelp").textContent = c.flavHelp;
+    renderFlavors();
+  }
+
+  const pts = pointOptions();
+  if (pts.length) {
+    $("pointsWrap").hidden = false;
+    pts.forEach(pt => $("points").appendChild(choice("point", pt)));
+    $("pointsNote").textContent = c.pointsFromSite ? "" : (c.pointsNote || "");
+    $("points").addEventListener("change", showPointInfo);
+  }
+  if (c.locations && c.locations.length) {
+    $("locWrap").hidden = false; $("cityWrap").hidden = false; $("dateWrap").hidden = false;
+    c.locations.forEach(l => $("locs").appendChild(choice("loc", l)));
+  }
+
+  $("privacyNotice").textContent = c.privacyNotice || "";
+  /* הפרטים נשמרים כבר בזמן המילוי (טיוטה) – כתוב גם ליד השדות וגם בהודעת הפרטיות */
+  $("draftNote").textContent = "💡 הפרטים נשמרים כבר בזמן המילוי, כדי שאוכל לחזור אליך אם ה" + F.noun + " לא תושלם. ורד";
+  if (c.privacyNotice) $("privacyNotice").textContent += " שם וטלפון, ומה שנבחר בטופס, נשמרים כבר בזמן המילוי כדי שאפשר יהיה לחזור אליך אם ה" + F.noun + " לא תושלם; אחרי שליחת ה" + F.noun + " הטיוטה נמחקת, וטיוטות שלא הושלמו נמחקות אחרי שבועיים.";
+  (c.privacyPolicy || []).forEach(([t, p]) => { $("policy").append(el("h3", {}, t), el("p", {}, p)); });
+  $("agreeText").textContent = c.agreeText || "אני מאשר/ת";
+  $("thanks").textContent = c.thanksText || "";
+  $("foot").textContent = (c.businessName || "") + (c.phone ? " · " + c.phone : "");
+  if (F.noun === "הרשמה") { $("send").textContent = "שליחת הרשמה"; $("prodTitle").textContent = "כמה משתתפים?"; }
+
+  if (c.isClosed) {
+    $("closedNotice").hidden = false;
+    $("closedNotice").textContent = "ההזמנות לשבוע זה נסגרו" + (c.reopenText ? " – ההזמנה הבאה נפתחת ביום " + c.reopenText : "");
+    $("send").disabled = true;
+  }
+  $("loading").hidden = true; $("app").hidden = false; $("bar").hidden = false;
+}
+
+/* נקודות איסוף ושליחויות – נלקחות מהאתר עצמו (נקודות החלוקה והשליחים הפעילים) */
+let SITE_POINTS = [
+  { n: "רמת השרון", a: "חניון הנצח", t: "16:15–16:45", w: "https://waze.com/ul/hsv8ybfw2s" },
+  { n: "רעננה", a: "חניון מעון ויצו פרחים", t: "17:30–18:00", w: "https://waze.com/ul/hsv8z11xxt" },
+  { n: "גני תקוה", a: "חניון בית הספר אמירים, דרך המשי 9", t: "19:15–19:35", w: "https://waze.com/ul/hsv8y3kvs6" },
+];
+let SITE_COURIERS = [];
+let SITE_OK = false;
+async function loadSite() {
+  const fb = "https://saleslist-vered-default-rtdb.firebaseio.com/site5/";
+  try {
+    const [p, c] = await Promise.all([
+      fetch(fb + "points.json", { credentials: "omit" }).then(r => r.json()),
+      fetch(fb + "couriers.json", { credentials: "omit" }).then(r => r.json()),
+    ]);
+    if (Array.isArray(p) && p.length) { SITE_POINTS = p.filter(x => x && x.n); SITE_OK = true; }
+    if (Array.isArray(c)) SITE_COURIERS = c.filter(x => x && x.area && !x.off);
+  } catch (e) {}
+}
+// לינק פייבוקס מהדשבורד (כרטיס הספק באתר) גובר על הלינק שבטופס
+async function sitePay() {
+  try {
+    const d = await fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/suppliers.json", { credentials: "omit" }).then(r => r.json());
+    const re = new RegExp("[?&]f=" + FID + "(&|$)");
+    const s = Object.values(d || {}).find(x => x && re.test(String(x.url || x.l || "")));
+    if (s && /^https:\/\//.test(s.pl || "")) CFG.payboxUrl = s.pl;
+    /* המלצות לקוחות מהאתר שסומנו בעורך האתר כ"על" היצרן הזה */
+    if (s) {
+      const sid = s.h || s.n;
+      const posts = await fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/posts.json", { credentials: "omit" }).then(r => r.json()).catch(() => null);
+      CFG.siteRevs = Object.values(posts || {}).filter(p => p && p.sec === "reviews" && !p.hid && p.sup === sid && (p.b || p.t));
+    }
+    /* נקודות האיסוף של הספק נקבעות בדשבורד (בכרטיס הספק). אין סימון = כל הנקודות */
+    if (s) CFG.pointsOnly = Array.isArray(s.pts) ? s.pts.filter(Boolean) : (s.pts && typeof s.pts === "object" ? Object.values(s.pts).filter(Boolean) : []);
+  } catch (e) {}
+}
+const norm = s => String(s || "").replace(/שליחות/g, "").replace(/תקווה/g, "תקוה").replace(/\s+/g, " ").trim();
+const COURIER = "שליחות ";
+function pointOptions() {
+  if (CFG.pointsFromSite && (SITE_OK || !(CFG.points && CFG.points.length))) {
+    /* pointsOnly: ספק שמגיע רק לחלק מהנקודות (למשל חנוך – גני תקוה בלבד). שליחים רק מאותם אזורים */
+    const only = Array.isArray(CFG.pointsOnly) && CFG.pointsOnly.length ? CFG.pointsOnly.map(norm) : null;
+    const ok = n => !only || only.some(o => norm(n).includes(o) || o.includes(norm(n)));
+    return SITE_POINTS.filter(p => ok(p.n)).map(p => String(p.n).trim()).concat(SITE_COURIERS.filter(c => ok(c.area)).map(c => COURIER + String(c.area).trim()));
+  }
+  return CFG.points || [];
+}
+function showPointInfo() {
+  const v = radio("point"), box = $("pointInfo");
+  if (!v) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = "";
+  if (v.indexOf(COURIER) === 0) {
+    const c = SITE_COURIERS.find(x => norm(x.area) === norm(v));
+    box.append(el("div", {}, "🛵 שליח מביא את ההזמנה עד הבית, באזור " + norm(v) + (c && c.name ? " (" + c.name + ")" : "") + "."));
+    if (c && c.note) box.append(el("div", {}, c.note));
+    else if (CFG.pointsNote) box.append(el("div", {}, CFG.pointsNote));
+    return;
+  }
+  const sp = SITE_POINTS.find(p => norm(p.n) === norm(v)) || SITE_POINTS.find(p => norm(v).includes(norm(p.n)) || norm(p.n).includes(norm(v)));
+  if (!sp) { box.append(el("div", {}, "📍 " + v)); return; }
+  box.append(el("div", {}, "📍 " + String(sp.a || sp.n).trim()));
+  if (sp.t) box.append(el("div", {}, "🕒 שעות החלוקה: " + sp.t));
+  if (sp.w) box.append(el("a", { href: sp.w, target: "_blank", rel: "noopener" }, "🧭 ניווט ב-Waze"));
+}
+
+function choice(name, value) {
+  const lab = el("label", { class: "choice" });
+  const inp = el("input", { type: "radio", name: name, value: value });
+  lab.append(inp, el("span", {}, value));
+  return lab;
+}
+
+function renderProds() {
+  const box = $("prods"); box.innerHTML = "";
+  const imgs = CFG.images || {};
+  CFG.products.forEach(p => {
+    const fHead = !p.head && F.heads && F.heads[p.id];   /* כותרות שמוגדרות ב-FORMS, בצבע של הטופס */
+    if (p.head || fHead) {   /* כותרת לקבוצת מוצרים (למשל "תבלינים"), עם צבע משלה */
+      const h = el("h3", { class: "phead" }, p.head || fHead);
+      const hc = p.head ? p.headColor : F.color;
+      if (/^#[0-9A-Fa-f]{6}$/.test(String(hc || ""))) h.style.background = hc;
+      box.appendChild(h);
+    }
+    const row = el("div", { class: "prod" });
+    const info = el("div", { class: "pinfo" });
+    const fbId = /^fb:([A-Za-z0-9_-]+)$/.exec(String(p.img || ""));
+    const pSrc = imgs[p.img] || (/^(https:\/\/|img\/)/.test(String(p.img || "")) ? p.img : "");
+    if (pSrc || fbId) {
+      const im = el("img", { class: "pimg", src: pSrc || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", alt: "הגדלת התמונה: " + p.name, tabindex: "0", role: "button" });
+      if (fbId) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + fbId[1] + ".json").then(r => r.json()).then(u => { if (u) im.src = u; }).catch(() => {});
+      im.onclick = () => zoom(im.src, p.name);
+      im.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(im.src, p.name); } };
+      info.appendChild(im);
+    }
+    const t = el("div");
+    if (p.badge || (p.was && p.was > p.price)) {
+      const bd = el("div", { class: "pbadges" });
+      if (p.badge) bd.append(el("span", { class: "pbadge" }, "🏷️ " + p.badge));
+      if (p.was && p.was > p.price) bd.append(el("span", { class: "pbadge off" }, "-" + Math.round((1 - p.price / p.was) * 100) + "%"));
+      t.append(bd);
+    }
+    t.append(el("div", { class: "pname" }, p.name));
+    if (p.note) t.append(el("div", { class: "pnote" }, p.note));
+    if (Number(p.min) > 1) t.append(el("div", { class: "pnote" }, "מינימום " + p.min + " יחידות"));
+    if (p.desc) { const dd = el("details", { class: "pdesc" }); dd.append(el("summary", {}, "פרטים והוראות"), el("div", {}, p.desc)); t.append(dd); }
+    if (p.locked) t.append(el("div", { class: "plock" }, p.lockNote || "ההזמנה למוצר הזה נסגרה"));
+    const pr = el("div", { class: "pprice" }, p.price + " ₪");
+    if (Array.isArray(p.tiers) && p.tiers.length) t.append(el("div", { class: "pnote tiers" }, "💰 " + p.tiers.map(x => "מ-" + x[0] + (p.group ? " " + p.group : "") + ": " + x[1] + " ₪ ליחידה").join(" · ") + (p.group ? " (אפשר לשלב סוגים)" : "")));
+    if (p.was && p.was > p.price) { const w = el("span", { class: "pwas" }, "במקום "); w.append(el("s", {}, p.was + " ₪")); pr.append(w); }
+    t.append(pr);
+    info.appendChild(t);
+    const q = el("div", { class: "qty" });
+    const minus = el("button", { type: "button", "aria-label": "פחות " + p.name }, "−");
+    const out = el("output", { "aria-live": "polite", "aria-label": "כמות " + p.name }, String(qty[p.id]));
+    const plus = el("button", { type: "button", class: "plus", "aria-label": "עוד " + p.name }, "+");
+    const pmin = Math.max(1, Number(p.min) || 1);
+    minus.onclick = () => { if (qty[p.id] > 0) { qty[p.id] = qty[p.id] <= pmin ? 0 : qty[p.id] - 1; out.textContent = qty[p.id]; total(); if (isPick(p)) renderPicks(p); if (hasOpts(p)) renderOpts(p); } };
+    plus.onclick = () => {
+      const cap = p.left != null ? Math.min(CFG.maxQty || 10, p.left + (ORIG[p.id] || 0)) : (CFG.maxQty || 10);
+      if (qty[p.id] < cap) { qty[p.id] = qty[p.id] ? qty[p.id] + 1 : Math.min(pmin, cap); out.textContent = qty[p.id]; total(); if (isPick(p)) renderPicks(p); if (hasOpts(p)) renderOpts(p); }
+      else if (p.left != null) { $("err").textContent = "מ" + p.name + " נשארו רק " + cap; }
+    };
+    if (p.locked) { plus.disabled = true; minus.disabled = true; row.classList.add("locked"); }
+    q.append(plus, out, minus);
+    row.append(info, q);
+    box.appendChild(row);
+    if (isPick(p)) { box.appendChild(el("div", { class: "picks", id: "picks-" + p.id })); renderPicks(p); }
+    if (hasOpts(p)) { box.appendChild(el("div", { class: "opts", id: "opts-" + p.id })); renderOpts(p); }
+    /* הערה למוצר – מופיעה רק כשהמוצר בהזמנה */
+    const pn = el("div", { class: "pnote-box", id: "pn-" + p.id });
+    const pnBtn = el("button", { type: "button", class: "pnote-btn", "aria-expanded": "false" }, "✏️ הוספת הערה למוצר");
+    const pnIn = el("input", { type: "text", maxlength: "150", id: "pni-" + p.id, "aria-label": "הערה ל" + p.name, placeholder: "הערה ל" + p.name.replace(/\s*[\u{1F300}-\u{1FAFF}\u2600-\u27BF]+/gu, "") });
+    pnIn.value = PNOTE[p.id] || "";
+    pnIn.hidden = !pnIn.value;
+    pnBtn.hidden = !!pnIn.value;
+    pnBtn.onclick = () => { pnBtn.hidden = true; pnIn.hidden = false; pnIn.focus(); };
+    pnIn.oninput = () => { PNOTE[p.id] = pnIn.value.replace(/[\r\n]+/g, " "); };
+    pn.append(pnBtn, pnIn);
+    pn.hidden = !qty[p.id];
+    box.appendChild(pn);
+  });
+  total();
+}
+
+/* בחירות למוצר (למשל חמאה מזוקקת / נטורינה, מלבי / בוואריה / עוגת גבינה) – מוגדרות ב-FORMS לפי שם המוצר.
+   לכל יחידה שהוזמנה בוחרים, והבחירות נשלחות בשדה ההערות בשורה "🔘 שם המוצר: 2 × חמאה מזוקקת + מלבי | 1 × נטורינה + עוגת גבינה" */
+function applyOpts(list) {
+  list.forEach(p => {
+    const orig = p.name;
+    (F.opts || []).forEach(r => {
+      if (!r.test.test(orig) || (r.also && !r.also.test(orig))) return;
+      p.opts = (p.opts || []).concat((r.groups || []).filter(g => !(p.opts || []).some(x => x.key === g.key)));
+    });
+    (F.opts || []).forEach(r => {
+      if (!r.test.test(orig) || (r.also && !r.also.test(orig))) return;
+      (r.strip || []).forEach(([a, b]) => { p.name = p.name.replace(a, b); });
+    });
+    if (p.name !== orig) p.name = p.name.replace(/\s{2,}/g, " ").replace(/\(\s*\)/g, "").trim();
+  });
+}
+const optWord = () => F.optWord || "יחידה";
+function optDone(p) { const n = qty[p.id] || 0; return (OSEL[p.id] || []).slice(0, n).length === n && OSEL[p.id].slice(0, n).every(s => p.opts.every(g => s[g.key])); }
+function renderOpts(p) {
+  const box = $("opts-" + p.id);
+  if (!box) return;
+  const n = qty[p.id] || 0;
+  OSEL[p.id] = (OSEL[p.id] || []).slice(0, n);
+  while (OSEL[p.id].length < n) OSEL[p.id].push({});
+  box.innerHTML = "";
+  for (let i = 0; i < n; i++) {
+    const sel = OSEL[p.id][i];
+    const fs = el("fieldset", { class: "pack", id: "opt-" + p.id + "-" + i });
+    fs.append(el("legend", {}, n > 1 ? "בחירה ל" + optWord() + " " + (i + 1) + " מתוך " + n : "בחירה ל" + optWord()));
+    const st = el("p", { class: "pst", "aria-live": "polite" });
+    fs.append(st);
+    const status = () => {
+      const ok = p.opts.every(g => sel[g.key]);
+      fs.className = "pack " + (ok ? "ok" : "need");
+      st.textContent = ok ? "✓ " + p.opts.map(g => sel[g.key]).join(" + ") : "חובה לבחור " + p.opts.filter(g => !sel[g.key]).map(g => g.label.replace(/[?؟]$/, "")).join(" ו");
+    };
+    p.opts.forEach(g => {
+      const gr = el("div", { class: "ogrp", role: "radiogroup", "aria-label": g.label });
+      gr.append(el("p", { class: "olab" }, g.label));
+      const ch = el("div", { class: "choices" });
+      g.choices.forEach(v => {
+        const lab = el("label", { class: "choice" });
+        const inp = el("input", { type: "radio", name: "o-" + p.id + "-" + i + "-" + g.key, value: v });
+        inp.checked = sel[g.key] === v;
+        inp.onchange = () => { if (inp.checked) { sel[g.key] = v; $("err").textContent = ""; status(); } };
+        lab.append(inp, el("span", {}, v));
+        ch.append(lab);
+      });
+      gr.append(ch);
+      if (g.hint) gr.append(el("p", { class: "ohint" }, g.hint));
+      fs.append(gr);
+    });
+    status();
+    box.append(fs);
+  }
+}
+/* שורת הבחירות של כל מוצר להערות – יחידות עם אותה בחירה מקובצות יחד, כדי שיהיה קל לארוז */
+function optLines() {
+  return (CFG.products || []).filter(p => hasOpts(p) && qty[p.id]).map(p => {
+    const cnt = {};
+    (OSEL[p.id] || []).slice(0, qty[p.id]).forEach(s => { const k = p.opts.map(g => s[g.key] || "?").join(" + "); cnt[k] = (cnt[k] || 0) + 1; });
+    const keys = Object.keys(cnt);
+    return "🔘 " + p.name + ": " + (keys.length === 1 && qty[p.id] === 1 ? keys[0] : keys.map(k => cnt[k] + " × " + k).join(" | "));
+  });
+}
+function parseOptLine(p, txt) {
+  const out = [];
+  String(txt).split(" | ").forEach(part => {
+    const m = part.match(/^(\d+) × (.+)$/), times = m ? Number(m[1]) : 1, vals = (m ? m[2] : part).split(" + ");
+    const s = {}; p.opts.forEach((g, j) => { if (g.choices.includes(vals[j])) s[g.key] = vals[j]; });
+    for (let k = 0; k < times; k++) out.push(Object.assign({}, s));
+  });
+  OSEL[p.id] = out;
+}
+
+/* בחירת הפיצות בתוך כל מארז: מתחת לכל מארז שהוזמן – בוחרים בדיוק כמה שצריך */
+function pickFlavors(p) {
+  const from = p.pick.from && p.pick.from.length ? p.pick.from : CFG.flavors.map(f => f.id);
+  return from.map(id => CFG.flavors.find(f => f.id === id)).filter(Boolean);
+}
+function pickWord(p) { return p.pick.word || "פיצות"; }
+function pickNeed(p) { return Number(p.pick.n) * (qty[p.id] || 0); }
+function packDone(p) { return (PSEL[p.id] || []).length === pickNeed(p); }
+/* חלון אחד לכל מבצע: אם הזמינו 2 מבצעים של 2 פיצות – בוחרים 4 פיצות. אפשר כמה מאותו סוג */
+function renderPicks(p) {
+  const box = $("picks-" + p.id);
+  if (!box) return;
+  const need = pickNeed(p), cnt = qty[p.id] || 0;
+  PSEL[p.id] = (PSEL[p.id] || []).slice(0, need);
+  box.innerHTML = "";
+  if (!cnt) return;
+  const imgs = CFG.images || {};
+  const fs = el("fieldset", { class: "pack", id: "pack-" + p.id });
+  const PW = pickWord(p);
+  fs.append(el("legend", {}, need === 1 ? (p.pick.label || "בחרו פיצה מיוחדת אחת") : (p.pick.labelN ? p.pick.labelN.replace("{n}", need) : "בחרו " + need + " פיצות מיוחדות (אפשר גם כמה מאותו סוג)")));
+  const st = el("p", { class: "pst", "aria-live": "polite" });
+  fs.append(st);
+  (p.pick.fixed || []).forEach(name => {
+    const lab = el("div", { class: "popt fixed" });
+    const fp = CFG.products.find(x => x.name === name);
+    const src = fp && (imgs[fp.img] || (/^https:\/\//.test(String(fp.img || "")) ? fp.img : ""));
+    lab.append(el("span", { "aria-hidden": "true" }, "✅")); if (src) lab.append(el("img", { src: src, alt: "" }));
+    lab.append(el("span", {}, name + (cnt > 1 ? " × " + cnt : "") + " – כלולה במבצע"));
+    fs.append(lab);
+  });
+  const status = () => {
+    const k = PSEL[p.id].length;
+    fs.className = "pack " + (k === need ? "ok" : "need");
+    st.textContent = k === need ? "✓ נבחר" + (need > 1 ? "ו " + need + " " + PW : (p.pick.label ? "" : "ה")) : (need === 1 ? (p.pick.label ? "חובה לבחור" : "חובה לבחור פיצה אחת") : "נבחרו " + k + " מתוך " + need + " – חובה לבחור " + need);
+  };
+  pickFlavors(p).forEach(f => {
+    const count = () => PSEL[p.id].filter(x => x === f.id).length;
+    const out = f.soldOut && !((FORIG[f.id] || 0) > 0 && count() > 0);
+    const src = imgs[f.img] || (/^https:\/\//.test(String(f.img || "")) ? f.img : "");
+    if (need === 1) {
+      const lab = el("label", { class: "popt" });
+      const inp = el("input", { type: "radio", name: "pk-" + p.id, value: f.id });
+      inp.checked = count() > 0;
+      if (out) { inp.disabled = true; lab.classList.add("out"); }
+      inp.onchange = () => { PSEL[p.id] = inp.checked ? [f.id] : []; $("err").textContent = ""; status(); };
+      lab.append(inp); if (src) lab.append(el("img", { src: src, alt: "" }));
+      lab.append(el("span", {}, f.name)); if (out) lab.append(el("span", { class: "soon" }, "אזל"));
+      fs.append(lab);
+      return;
+    }
+    const row = el("div", { class: "popt" + (out ? " out" : "") });
+    if (src) row.append(el("img", { src: src, alt: "" }));
+    row.append(el("span", { style: "flex:1" }, f.name));
+    if (out) row.append(el("span", { class: "soon" }, "אזל"));
+    const q = el("div", { class: "qty" });
+    const minus = el("button", { type: "button", "aria-label": "פחות " + f.name }, "−");
+    const o = el("output", { "aria-live": "polite", "aria-label": "כמות " + f.name }, String(count()));
+    const plus = el("button", { type: "button", class: "plus", "aria-label": "עוד " + f.name }, "+");
+    plus.onclick = () => {
+      if (PSEL[p.id].length >= need) { $("err").textContent = "כבר בחרת " + need + " " + PW + ". כדי להחליף, קודם מורידים אחת אחרת."; return; }
+      PSEL[p.id] = PSEL[p.id].concat(f.id); o.textContent = count(); $("err").textContent = ""; status();
+    };
+    minus.onclick = () => {
+      const c = PSEL[p.id], k = c.lastIndexOf(f.id);
+      if (k < 0) return;
+      PSEL[p.id] = c.slice(0, k).concat(c.slice(k + 1)); o.textContent = count(); status();
+    };
+    if (out) { plus.disabled = true; if (!count()) minus.disabled = true; }
+    q.append(plus, o, minus);
+    row.append(q);
+    fs.append(row);
+  });
+  status();
+  if (F.pickHint && pickFlavors(p).some(f => F.pickHint.test.test(f.name))) fs.append(el("p", { class: "ohint", style: "font-size:13.5px;color:var(--muted);margin:6px 0 0" }, F.pickHint.text));
+  box.appendChild(fs);
+}
+/* לשרת נשלחות הבחירות מחולקות למארזים (n פיצות בכל מארז) */
+function picksForServer() {
+  const out = {};
+  CFG.products.filter(isPick).forEach(p => {
+    const n = Number(p.pick.n), all = (PSEL[p.id] || []).slice(0, pickNeed(p));
+    out[p.id] = [];
+    for (let i = 0; i < all.length; i += n) out[p.id].push(all.slice(i, i + n));
+  });
+  return out;
+}
+/* הטעמים לשליחה מחושבים מהבחירות שבתוך המארזים */
+function syncPicks() {
+  if (!inlinePick()) return;
+  Object.keys(fqty).forEach(k => fqty[k] = 0);
+  CFG.products.filter(isPick).forEach(p => (PSEL[p.id] || []).slice(0, pickNeed(p)).forEach(f => { if (f in fqty) fqty[f]++; }));
+}
+
+/* טעמים: אחרי בחירת המארזים מסמנים כמה מכל טעם, עד שהמספר שווה לגודל המארזים */
+const UW = () => (CFG && CFG.unitWord) || "עוגיות";
+function needUnits() { return CFG.products.reduce((s, p) => s + (qty[p.id] || 0) * (Number(p.units) || 0), 0); }
+function gotUnits() { return Object.values(fqty).reduce((a, b) => a + b, 0); }
+function counter() {
+  if (!CFG.flavors || !CFG.flavors.length || inlinePick()) return;
+  const need = needUnits(), got = gotUnits(), c = $("counter");
+  c.className = "counter";
+  const pk = CFG.packWord || "מארז";
+  if (!need) c.textContent = got ? "בחרת " + got + " " + UW() + " – עכשיו צריך לבחור " + pk + " 👆" : "קודם בוחרים " + pk + " 👆";
+  else if (got < need) c.textContent = "בחרת " + got + " מתוך " + need + " " + UW() + " – נשארו עוד " + (need - got);
+  else if (got === need) { c.textContent = "✓ בחרת " + got + " מתוך " + need + " – המארזים מלאים!"; c.classList.add("ok"); }
+  else { c.textContent = "בחרת " + got + ", אבל יש מקום רק ל־" + need + " – צריך להוריד " + (got - need); c.classList.add("over"); }
+}
+function renderFlavors() {
+  const box = $("flav"); box.innerHTML = "";
+  const imgs = CFG.images || {};
+  CFG.flavors.forEach(f => {
+    const card = el("div", { class: "fl" + (fqty[f.id] ? " on" : "") });
+    if (f.img && imgs[f.img]) {
+      const im = el("img", { src: imgs[f.img], alt: "הגדלת התמונה: " + f.name, tabindex: "0", role: "button", loading: "lazy" });
+      im.onclick = () => zoom(im.src, f.name);
+      im.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(im.src, f.name); } };
+      card.appendChild(im);
+    }
+    card.append(el("div", { class: "pname" }, f.name));
+    const prev = FORIG[f.id] || 0;
+    const closed = f.soldOut && !prev;
+    if (closed) { card.classList.add("locked"); card.append(el("div", { class: "plock" }, "אזל")); }
+    else if (f.left != null && f.left <= 5) card.append(el("div", { class: "pnote" }, "נשארו " + (f.left + prev)));
+    const q = el("div", { class: "qty" });
+    const minus = el("button", { type: "button", "aria-label": "פחות " + f.name }, "−");
+    const out = el("output", { "aria-live": "polite", "aria-label": "כמות " + f.name }, String(fqty[f.id]));
+    const plus = el("button", { type: "button", class: "plus", "aria-label": "עוד " + f.name }, "+");
+    minus.onclick = () => { if (fqty[f.id] > 0) { fqty[f.id]--; out.textContent = fqty[f.id]; card.classList.toggle("on", fqty[f.id] > 0); counter(); } };
+    plus.onclick = () => {
+      const cap = f.left != null ? f.left + prev : 99;
+      if (f.soldOut && fqty[f.id] >= prev) { $("err").textContent = "הטעם " + f.name + " אזל"; return; }
+      if (fqty[f.id] < cap) { fqty[f.id]++; out.textContent = fqty[f.id]; card.classList.add("on"); counter(); }
+      else $("err").textContent = "מ" + f.name + " נשארו רק " + cap;
+    };
+    if (closed) { plus.disabled = true; minus.disabled = true; }
+    q.append(plus, out, minus);
+    card.append(q);
+    box.appendChild(card);
+  });
+  counter();
+}
+
+/* לחיצה על תמונה – פתיחה בגדול */
+function zoom(src, label) {
+  const back = document.activeElement;
+  const z = el("div", { class: "zoom", role: "dialog", "aria-modal": "true", "aria-label": label || "תמונה" });
+  const x = el("button", { type: "button", "aria-label": "סגירה" }, "×");
+  z.append(x, el("img", { src: src, alt: label || "" }));
+  const close = () => { z.remove(); document.removeEventListener("keydown", esc); if (back) back.focus(); };
+  const esc = e => { if (e.key === "Escape") close(); };
+  z.onclick = close; document.addEventListener("keydown", esc);
+  document.body.appendChild(z); x.focus();
+}
+$("hero").onclick = () => zoom($("hero").src, CFG && CFG.title);
+
+/* מחיר לפי כמות: tiers = [[כמות, מחיר ליחידה], ...]; group = מוצרים שנספרים יחד (למשל כל הקינוחים) */
+function unitPrice(p) {
+  if (!Array.isArray(p.tiers) || !p.tiers.length) return p.price;
+  const n = CFG.products.filter(x => x === p || (p.group && x.group === p.group)).reduce((s, x) => s + (qty[x.id] || 0), 0);
+  let pr = p.price;
+  p.tiers.forEach(t => { if (n >= Number(t[0]) && Number(t[1]) < pr) pr = Number(t[1]); });
+  return pr;
+}
+function calc() { return CFG.products.reduce((s, p) => s + (qty[p.id] || 0) * unitPrice(p), 0); }
+function minOrder() { return Number((CFG && CFG.minOrder) || F.minOrder || 0); }
+function minNoteVis() {
+  const m = minOrder(), t = calc(), n = $("minNote"); if (!n) return;
+  n.hidden = !(m && t > 0 && t < m);
+  if (!n.hidden) n.textContent = "עוד " + (m - t) + " ₪ למינימום (" + m + " ₪)";
+}
+function total() { $("total").textContent = calc() + " ₪"; $("total2").textContent = calc() + " ₪"; counter(); resetVis(); pnoteVis(); minNoteVis(); draftSave(); }
+function pnoteVis() { (CFG.products || []).forEach(p => { const b = $("pn-" + p.id); if (b) b.hidden = !qty[p.id]; }); }
+/* ההערות הכלליות + שורה לכל מוצר שיש לו הערה */
+function notesWithProducts() {
+  const lines = optLines().concat((CFG.products || []).filter(p => qty[p.id] && String(PNOTE[p.id] || "").trim())
+    .map(p => "📝 " + p.name + ": " + String(PNOTE[p.id]).trim()));
+  return [$("notes").value.trim()].concat(lines).filter(Boolean).join("\n");
+}
+/* בעריכה: מפרקים את שורות "📝 מוצר: הערה" חזרה לכל מוצר */
+function splitNotes(t) {
+  const rest = [];
+  String(t || "").split("\n").forEach(line => {
+    const op = line.startsWith("🔘 ") && (CFG.products || []).find(x => hasOpts(x) && line.startsWith("🔘 " + x.name + ": "));
+    if (op) { parseOptLine(op, line.slice(("🔘 " + op.name + ": ").length)); return; }
+    const m = line.match(/^📝 (.+?): (.*)$/);
+    const p = m && (CFG.products || []).find(x => x.name === m[1]);
+    if (p) PNOTE[p.id] = m[2]; else rest.push(line);
+  });
+  return rest.join("\n");
+}
+/* כפתור "התחלה מחדש" – מופיע רק כשנבחר משהו */
+function resetVis() {
+  const any = Object.values(qty).some(v => v > 0) || Object.values(fqty).some(v => v > 0);
+  $("resetWrap").hidden = !any;
+  if (!any) $("resetAsk").hidden = true;
+}
+const radio = n => { const r = document.querySelector(`input[name=${n}]:checked`); return r ? r.value : ""; };
+
+const HEB_NAME = /^[א-ת'"׳״\-]{2,}(\s+[א-ת'"׳״\-]{2,})+$/;
+function validate() {
+  if (!CFG.products.some(p => qty[p.id] > 0)) return CFG.flavors && CFG.flavors.length && !CFG.unitWord ? "יש לבחור לפחות מארז אחד" : "יש לבחור לפחות פריט אחד";
+  if (minOrder() && calc() < minOrder()) return "מינימום הזמנה מ" + CFG.title + " הוא " + minOrder() + " ₪ – כרגע בהזמנה " + calc() + " ₪";
+  const lowP = CFG.products.find(p => qty[p.id] > 0 && Number(p.min) > 1 && qty[p.id] < Number(p.min));
+  if (lowP) return "מ" + lowP.name + " מזמינים לפחות " + lowP.min;
+  for (const p of CFG.products.filter(hasOpts)) if (qty[p.id] && !optDone(p)) {
+    const i = OSEL[p.id].findIndex(s => !p.opts.every(g => s[g.key]));
+    const fs = $("opt-" + p.id + "-" + Math.max(0, i)); if (fs) fs.scrollIntoView({ behavior: "smooth", block: "center" });
+    const g = p.opts.find(g => !(OSEL[p.id][Math.max(0, i)] || {})[g.key]);
+    return "צריך לבחור ב" + p.name.replace(/^🔥\s*/, "") + (qty[p.id] > 1 ? " (" + optWord() + " " + (i + 1) + ")" : "") + ": " + (g ? g.label : "");
+  }
+  if (inlinePick()) {
+    for (const p of CFG.products.filter(isPick)) if (qty[p.id] && !packDone(p)) {
+      const fs = $("pack-" + p.id); if (fs) fs.scrollIntoView({ behavior: "smooth", block: "center" });
+      return "צריך לבחור " + (p.pick.label && pickNeed(p) === 1 ? "" : pickNeed(p) + " " + pickWord(p) + " ") + "ב" + p.name.replace(/^🔥\s*/, "") + " (נבחרו " + (PSEL[p.id] || []).length + ")";
+    }
+    syncPicks();
+  } else if (CFG.flavors && CFG.flavors.length) {
+    const need = needUnits(), got = gotUnits();
+    if (got !== need) return CFG.unitWord ? "במבצעים שבחרת צריך לבחור " + need + " " + UW() + ", ובחרת " + got + "." : "במארזים שבחרת יש " + need + " עוגיות, ובחרת " + got + " טעמים. צריך שהמספרים יהיו שווים.";
+  }
+  if (!HEB_NAME.test($("name").value.trim().replace(/\s+/g, " "))) return "יש לכתוב שם מלא (פרטי ומשפחה) בעברית";
+  if (!/^0\d{8,9}$/.test($("phone").value.replace(/[^\d]/g, ""))) return "מספר טלפון לא תקין";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("email").value.trim())) return "כתובת מייל לא תקינה";
+  if (!$("cityWrap").hidden && !$("city").value.trim()) return "יש למלא עיר מגורים";
+  if (!$("pointsWrap").hidden && !radio("point")) return "יש לבחור נקודת איסוף";
+  if (!$("locWrap").hidden && !radio("loc")) return "יש לבחור איפה תתקיים הסדנה";
+  if (!$("agree").checked) return "יש לסמן את תיבת האישור";
+  return "";
+}
+
+$("send").onclick = async () => {
+  const e = validate();
+  $("err").textContent = e;
+  if (e) { $("err").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  $("send").disabled = true; $("send").textContent = "שולח…";
+  const data = {
+    token: CUR_TOKEN, name: $("name").value.trim().replace(/\s+/g, " "), phone: $("phone").value.trim(), email: $("email").value.trim(),
+    point: radio("point"), city: $("city").value.trim(), location: radio("loc"), date: $("date").value,
+    notes: notesWithProducts(), qty: qty, flav: (syncPicks(), fqty), picks: inlinePick() ? picksForServer() : undefined, agree: true,
+    siteUrl: location.origin + location.pathname + "?f=" + FID,
+  };
+  try {
+    const res = await post({ action: "submit", data: data });
+    showDone(res);
+  } catch (err) {
+    $("err").textContent = err.message;
+    $("send").disabled = false; $("send").textContent = F.noun === "הרשמה" ? "שליחת הרשמה" : "שליחת הזמנה";
+  }
+};
+
+/* זכירת פרטי הלקוח במכשיר (לכל הטפסים) – בלי נקודת איסוף, שאותה בוחרים כל פעם מחדש */
+const ME_KEY = "rk-me";
+function saveMe() {
+  try { localStorage.setItem(ME_KEY, JSON.stringify({ name: $("name").value.trim(), phone: $("phone").value.trim(), email: $("email").value.trim(), city: $("city").value.trim() })); } catch (e) {}
+}
+function loadMe() {
+  try {
+    const m = JSON.parse(localStorage.getItem(ME_KEY) || "null");
+    if (!m) return;
+    $("name").value = m.name || ""; $("phone").value = m.phone || ""; $("email").value = m.email || "";
+    if (m.city) $("city").value = m.city;
+    $("savedNote").hidden = false;
+  } catch (e) {}
+}
+/* הזמנות שלא הושלמו: ברגע שיש שם מלא וטלפון, הטופס שומר טיוטה (פרטים + מה נבחר) ב-Firebase.
+   ורד רואה את הטיוטות בדשבורד ("הזמנות שלא הושלמו") ויכולה לשלוח ללקוח וואטסאפ. אחרי שליחת ההזמנה הטיוטה נמחקת. */
+const DRAFT_URL = "https://saleslist-vered-default-rtdb.firebaseio.com/formdrafts/";
+const DRAFT_KEY = "rk-draft-" + FID;
+let draftTouched = false, draftTimer = 0, draftPending = false;
+function draftId() {
+  try {
+    let d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (!d || !d.id || Date.now() - (d.t || 0) > 5 * 864e5) {
+      d = { id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), t: Date.now() };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    }
+    return d.id;
+  } catch (e) { return ""; }
+}
+function draftReady() {
+  if (!CFG || !FID || CUR_TOKEN || CFG.isClosed || !$("doneView").hidden) return false;
+  return HEB_NAME.test($("name").value.trim().replace(/\s+/g, " ")) && /^0\d{8,9}$/.test($("phone").value.replace(/[^\d]/g, ""));
+}
+function draftRec() {
+  const items = CFG.products.filter(p => qty[p.id] > 0).map(p => qty[p.id] + " × " + String(p.name || "").replace(/^🔥\s*/, "").replace(/\s+/g, " ").trim());
+  if (!items.length && !draftTouched) return null;
+  return { name: $("name").value.trim().replace(/\s+/g, " "), phone: $("phone").value.replace(/[^\d]/g, ""), email: $("email").value.trim().slice(0, 120),
+           items: items.join("\n").slice(0, 1500), total: calc(), title: String(CFG.title || "").slice(0, 80), form: FID, ts: Date.now() };
+}
+function draftPut(keep) {
+  draftPending = false;
+  if (!draftReady()) return;
+  const rec = draftRec(); if (!rec) return;
+  const id = draftId(); if (!id) return;
+  fetch(DRAFT_URL + encodeURIComponent(FID) + "/" + id + ".json", { method: "PUT", body: JSON.stringify(rec), keepalive: !!keep, credentials: "omit" }).catch(() => {});
+}
+function draftSave() { clearTimeout(draftTimer); draftPending = true; draftTimer = setTimeout(() => draftPut(false), 1500); }
+function draftDrop() {
+  clearTimeout(draftTimer); draftPending = false;
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    localStorage.removeItem(DRAFT_KEY);
+    if (d && d.id) fetch(DRAFT_URL + encodeURIComponent(FID) + "/" + d.id + ".json", { method: "DELETE", keepalive: true, credentials: "omit" }).catch(() => {});
+  } catch (e) {}
+}
+["name", "phone", "email", "city"].forEach(id => $(id).addEventListener("input", () => { draftTouched = true; draftSave(); }));
+/* יוצאים מהדף לפני שהשמירה הספיקה לצאת – שולחים מיד */
+window.addEventListener("pagehide", () => { if (draftPending) { clearTimeout(draftTimer); draftPut(true); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && draftPending) { clearTimeout(draftTimer); draftPut(true); } });
+/* שם מלא בעברית בלבד – בדיקה כבר בזמן ההקלדה */
+$("name").addEventListener("input", () => {
+  const v = $("name").value, h = $("nameHint");
+  const bad = /[^\u05D0-\u05EA'"׳״\-\s]/.test(v);
+  h.textContent = bad ? "אפשר לכתוב רק אותיות בעברית" : "שם פרטי ושם משפחה, בעברית בלבד";
+  h.style.color = bad ? "var(--heart)" : "";
+  $("name").setAttribute("aria-invalid", bad ? "true" : "false");
+});
+
+$("forget").onclick = e => {
+  e.preventDefault();
+  try { localStorage.removeItem(ME_KEY); } catch (err) {}
+  ["name", "phone", "email", "city"].forEach(id => $(id).value = "");
+  $("savedNote").hidden = true; $("name").focus();
+};
+
+function showDone(res) {
+  saveMe(); draftDrop();
+  if (res.editUrl) { const t = (res.editUrl.match(/edit=([\w-]+)/) || [])[1]; if (t) keepToken(t); }
+  $("formView").hidden = true; $("bar").hidden = true; $("doneView").hidden = false;
+  $("doneTitle").textContent = res.isEdit ? (F.noun + " עודכנה") : ("תודה! ה" + F.noun + " התקבלה");
+  $("doneSum").textContent = res.total + " ₪";
+  if (CFG.payboxUrl) { $("payBtn").href = CFG.payboxUrl; }
+  else { $("payWrap").hidden = true; $("noPay").hidden = !CFG.noPayText; $("noPay").textContent = CFG.noPayText || ""; }
+  $("editBtn").href = res.editUrl;
+  window.scrollTo(0, 0); $("doneView").focus();
+}
+
+/* הודעת "שליחה לחבר": שורת פתיחה, מיד אחריה הלינק, ואז המסר של רכישות כדאיות */
+function share() {
+  const url = location.origin + location.pathname + "?f=" + FID;
+  const text = [
+    F.pitch || ("✨ " + CFG.title + (CFG.subtitle ? " – " + CFG.subtitle : "")),
+    "🛒 " + (F.cta || (F.noun === "הרשמה" ? "להרשמה" : "להזמנה")) + ": " + url,
+    "",
+    "תוצרת ישירה מחקלאים ויצרנים מקומיים, במחירים כדאיים 💚",
+    "רכישות כדאיות – חיבור בין יצרנים ואנשים",
+    "כי באנו לעשות טוב ♥️",
+  ].join("\n");
+  if (navigator.share) navigator.share({ title: CFG.title, text: text }).catch(() => {});
+  else window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+}
+document.querySelectorAll("[data-share]").forEach(b => b.onclick = share);
+
+/* כפתור שליחה וסה"כ גם בסוף הטופס; הפס הצף נעלם כשמגיעים לסוף */
+$("send2").onclick = () => $("send").click();
+new MutationObserver(() => { $("send2").textContent = $("send").textContent; $("send2").disabled = $("send").disabled; })
+  .observe($("send"), { attributes: true, childList: true, characterData: true, subtree: true });
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(es => es.forEach(e => { if (!$("doneView").hidden) return; $("bar").style.visibility = e.isIntersecting ? "hidden" : "visible"; }))
+    .observe($("endbar"));
+}
+
+/* הזמנה קיימת: מהלינק במייל (?edit=…) או מהזמנה קודמת שנשמרה במכשיר הזה */
+let CUR_TOKEN = EDIT;
+const TOK_KEY = "rk-ord-" + FID;
+function myToken() { try { return localStorage.getItem(TOK_KEY) || ""; } catch (e) { return ""; } }
+function keepToken(t) { try { localStorage.setItem(TOK_KEY, t); } catch (e) {} }
+function forgetToken() { try { localStorage.removeItem(TOK_KEY); } catch (e) {} }
+function fillOrder(o, token, fromDevice) {
+  CUR_TOKEN = token;
+  $("editNotice").hidden = false;
+  $("editNotice").textContent = fromDevice
+    ? "כבר שלחת " + F.noun + " – הנה היא. אפשר לעדכן ולשלוח שוב (היא תתעדכן, לא תיפתח חדשה)."
+    : "את/ה עורך/ת " + F.noun + " קיימת";
+  $("send").textContent = "עדכון " + F.noun;
+  $("name").value = o.name || ""; $("phone").value = o.phone || ""; $("email").value = o.email || "";
+  if (o.city) $("city").value = o.city;
+  if (o.date) $("date").value = o.date;
+  $("notes").value = splitNotes(o.notes);
+  if (o.point && ![...document.querySelectorAll("input[name=point]")].some(r => r.value === o.point)) $("points").appendChild(choice("point", o.point));
+  document.querySelectorAll("input[name=point]").forEach(r => r.checked = r.value === o.point);
+  showPointInfo();
+  document.querySelectorAll("input[name=loc]").forEach(r => r.checked = r.value === o.location);
+  Object.keys(o.qty || {}).forEach(k => { if (k in qty) { qty[k] = o.qty[k]; ORIG[k] = o.qty[k]; } });
+  Object.keys(o.flav || {}).forEach(k => { if (k in fqty) { fqty[k] = o.flav[k]; FORIG[k] = o.flav[k]; } });
+  Object.keys(o.picks || {}).forEach(k => { if (Array.isArray(o.picks[k])) PSEL[k] = [].concat(...o.picks[k].map(a => Array.isArray(a) ? a : [])); });
+  renderProds();
+  if (CFG.flavors && CFG.flavors.length) renderFlavors();
+  $("agree").checked = true;
+  if (o.closed) { $("send").disabled = true; $("editNotice").textContent = "ההזמנות נסגרו – אי אפשר לערוך עכשיו"; }
+  $("cancelWrap").hidden = !(CFG.canCancel && !o.closed && token);
+  $("cancelBtn").textContent = "ביטול ה" + F.noun;
+}
+
+/* איפוס כל הבחירות בטופס (לא מבטל הזמנה שכבר נשלחה) */
+$("resetBtn").onclick = () => { $("resetAsk").hidden = false; $("resetYes").focus(); };
+$("resetNo").onclick = () => { $("resetAsk").hidden = true; $("resetBtn").focus(); };
+$("resetYes").onclick = () => {
+  Object.keys(qty).forEach(k => qty[k] = 0);
+  Object.keys(fqty).forEach(k => fqty[k] = 0);
+  Object.keys(PSEL).forEach(k => PSEL[k] = []);
+  Object.keys(OSEL).forEach(k => OSEL[k] = []);
+  Object.keys(PNOTE).forEach(k => delete PNOTE[k]);
+  $("err").textContent = "";
+  $("resetAsk").hidden = true;
+  renderProds();
+  if (CFG.flavors && CFG.flavors.length) renderFlavors();
+  $("prodTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+/* ביטול הזמנה קיימת */
+$("cancelBtn").onclick = () => { $("cancelAsk").hidden = false; $("cancelYes").focus(); };
+$("cancelNo").onclick = () => { $("cancelAsk").hidden = true; $("cancelBtn").focus(); };
+$("cancelYes").onclick = async () => {
+  $("cancelYes").disabled = true; $("cancelYes").textContent = "מבטל…"; $("err").textContent = "";
+  try {
+    const res = await post({ action: "cancel", token: CUR_TOKEN });
+    forgetToken(); draftDrop();
+    $("formView").hidden = true; $("bar").hidden = true; $("doneView").hidden = false;
+    $("doneTitle").textContent = "ה" + F.noun + " בוטלה";
+    $("thanks").textContent = "שלחנו לך אישור ביטול למייל.";
+    $("doneSum").parentNode.hidden = true;
+    $("editBtn").hidden = true; $("editBtn").nextElementSibling.hidden = true;
+    const ph = String(CFG.phone || "054-4462223").replace(/\D/g, "").replace(/^0/, "972");
+    const msg = "שלום ורד, ביטלתי את ה" + F.noun + " שלי מ" + CFG.title + " (" + res.total + " ₪) על שם " + res.name + ". אני פונה לגבי החזר התשלום בפייבוקס (או שאלה לגבי הביטול) 🙏";
+    $("refundBtn").href = "https://wa.me/" + ph + "?text=" + encodeURIComponent(msg);
+    $("refundBox").hidden = false;
+    window.scrollTo(0, 0); $("doneView").focus();
+  } catch (e) {
+    $("err").textContent = e.message;
+    $("cancelYes").disabled = false; $("cancelYes").textContent = "כן, לבטל";
+  }
+};
+
+(async () => {
+  if (!F) return fail("הטופס לא נמצא.");
+  if (!F.api) return fail("הטופס ייפתח בקרוב 🙂");
+  try {
+    const token = EDIT || (F.weekly ? myToken() : "");
+    if (token) $("loading").textContent = "טוען את ההזמנה שלך…";
+    const [cfg, ord] = await Promise.all([api({ api: "config" }), token ? api({ api: "order", token: token }).catch(() => null) : null]);
+    CFG = cfg;
+    if (CFG.title) document.title = CFG.title + " – טופס " + F.noun + " | רכישות כדאיות";
+    await Promise.all([(CFG.points || CFG.pointsFromSite) ? loadSite() : null, sitePay()]);
+    render();
+    if (ord) fillOrder(ord, token, !EDIT);
+    else { if (!EDIT) forgetToken(); if (EDIT) { $("editNotice").hidden = false; $("editNotice").textContent = "לא מצאנו את ה" + F.noun + " (אולי השבוע כבר נסגר). אפשר למלא חדשה."; } loadMe(); }
+  } catch (e) {
+    fail("לא הצלחנו לטעון את הטופס. נסו לרענן את הדף בעוד רגע.");
+  }
+})();
+</script>
+</body>
+</html>
