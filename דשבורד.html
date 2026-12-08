@@ -412,7 +412,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       });
       /* 📋 הסיכום מלשונית "סיכום…" של הגיליון – כקובץ אקסל לשליחה בוואטסאפ.
          לחיצה ראשונה מכינה את הקובץ, לחיצה שנייה פותחת את חלון השיתוף (וואטסאפ). אם אין שיתוף קבצים – הקובץ יורד למחשב. */
-      const loadXLSX = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      const loadXLSX = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
       $("of-list").querySelectorAll("[data-sumwa]").forEach(b => {
         let ready = null;
         const label = b.textContent;
@@ -438,6 +438,21 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
             const ws = XLSX.utils.aoa_to_sheet(rows);
             const w = rows.reduce((m, r) => (r.forEach((c, k) => m[k] = Math.max(m[k] || 8, Math.min(60, String(c).length + 2))), m), []);
             ws["!cols"] = w.map(x => ({ wch: x }));
+            /* מסגרות כמו בגיליון: כל קטע (עד שורה ריקה) ממוסגר, שורת הכותרת של כל קטע מודגשת וצבועה */
+            const thin = { style: "thin", color: { rgb: "666666" } }, brd = { top: thin, bottom: thin, left: thin, right: thin };
+            const width = rows.reduce((m, r) => Math.max(m, r.length), 1);
+            let first = true;
+            rows.forEach((r, i) => {
+              const blank = !r.some(c => c !== "");
+              if (blank) { first = true; return; }
+              const head = i === 0 || first; first = false;
+              for (let k = 0; k < width; k++) {
+                const ref = XLSX.utils.encode_cell({ r: i, c: k });
+                if (!ws[ref]) ws[ref] = { t: "s", v: "" };
+                ws[ref].s = { border: brd, alignment: { horizontal: k ? "center" : "right", vertical: "center", wrapText: true, readingOrder: 2 },
+                  font: { bold: head, sz: i === 0 ? 14 : 11 }, fill: head ? { fgColor: { rgb: "E6F2F0" } } : undefined };
+              }
+            });
             const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
             XLSX.utils.book_append_sheet(wb, ws, "סיכום");
             const d = new Date(), dd = d.getDate() + "." + (d.getMonth() + 1);
