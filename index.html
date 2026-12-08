@@ -1900,7 +1900,8 @@ function renderGrid(){
   if(state.view==="favs")L=L.filter(s=>favs.has(s.h));
   const srt=state.sort;   // "mine" = לא-שבועיים קודם, אחר כך מי שנסגר ראשון
   const rare=s=>((s.fq&&+s.fq!==1)||/^\d{4}-/.test(s.ud||""))?1:0, cA=s=>{const t=isOpen(s)?closeAt(s):null;return t==null?Infinity:t};
-  L.sort((a,b)=>(isOpen(b)-isOpen(a))||(srt==="mine"?(rare(b)-rare(a))||(cA(a)-cA(b))||S.indexOf(a)-S.indexOf(b):0)||(srt==="close"&&isOpen(a)?closeAt(a)-closeAt(b):0)||a.n.localeCompare(b.n,"he"));
+  const np=ilParts(Date.now()),ct=s=>{if(np.wd!==2||!isOpen(s))return Infinity;const t=closeAt(s),p=ilParts(t);const hm=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(t));return(p.y===np.y&&p.mo===np.mo&&p.d===np.d)&&hm<="14:00"?t:Infinity};   // ביום שלישי מחצות: מי שנסגר היום עד 14:00 – ראשונים
+  L.sort((a,b)=>(isOpen(b)-isOpen(a))||((ct(a)-ct(b))||0)||(srt==="mine"?(rare(b)-rare(a))||(cA(a)-cA(b))||S.indexOf(a)-S.indexOf(b):0)||(srt==="close"&&isOpen(a)?closeAt(a)-closeAt(b):0)||a.n.localeCompare(b.n,"he"));
   $("grid").innerHTML=L.length?L.map(s=>{const C=CATS[s.c],inL=!!list[s.h];return `
   <article class="card${isOpen(s)?"":" closed"}"${s.f?" data-fri":""}${s.w?" data-ws":""} style="--cc:${STALL[S.indexOf(s)%STALL.length]};--aw:${AWN[STALL[S.indexOf(s)%STALL.length]]||STALL[S.indexOf(s)%STALL.length]}">
     <div class="mini-awning" aria-hidden="true"></div>
