@@ -113,6 +113,56 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 <!-- Dashboard -->
 <div id="adash" style="display:none;">
 
+  <!-- Everything customers sent that waits for Vered's approval (subs5), grouped by kind -->
+  <div class="card" id="pend-card" style="border:2px solid #E9474A">
+    <div class="slabel">📥 ממתין לאישור שלך</div>
+    <p class="lk-p">כל מה שלקוחות שלחו דרך האתר ועוד לא פורסם: המלצות, מתכונים, תמונות, הצעות הטבה ועוד. שום דבר לא מופיע באתר לפני שאת מאשרת.</p>
+    <p id="pend-sum" role="status" aria-live="polite" style="font-size:1.05rem;margin:.2rem 0 .6rem">בודקת…</p>
+    <div id="pend-groups"></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn bt" type="button" id="pend-open">✏️ לאישור / מחיקה (פתיחת העורך)</button>
+      <button class="btn bg" type="button" id="pend-refresh">🔄 רענון</button>
+    </div>
+  </div>
+  <style>
+    #pend-groups details{border:1px solid var(--border);border-radius:12px;background:#fff;margin:.45rem 0;padding:.2rem .7rem}
+    #pend-groups summary{cursor:pointer;font-weight:700;padding:.45rem 0;font-size:1rem}
+    #pend-groups .pn{display:inline-block;min-width:1.7em;text-align:center;background:#E9474A;color:#fff;border-radius:999px;padding:0 .45em;margin-inline-start:.35rem}
+    #pend-groups ul{list-style:none;padding:0;margin:0 0 .5rem;display:grid;gap:.4rem}
+    #pend-groups li{border-top:1px solid var(--border);padding:.45rem 0}
+    #pend-groups .pd{color:#4A6E6B;font-size:.8rem}
+    #pend-groups img{max-width:90px;max-height:90px;border-radius:8px;display:block;margin-top:.3rem}
+  </style>
+  <script type="module">
+  import { getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  const $=id=>document.getElementById(id);
+  // kind -> [heading, label for the "title" field]; unknown kinds still show under their own heading
+  const KINDS={review:["💬 המלצות של לקוחות","על איזה ספק / מוצר"],supplier:["🌱 יצרנים שרוצים להצטרף","העסק"],perk:["🎁 הצעות הטבה לחברי הקהילה","העסק וההטבה"],recipe:["🍳 מתכונים","שם המתכון"],photo:["📸 תמונות לגלריה","כיתוב"]};
+  const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  async function pendLoad(){
+    $("pend-sum").textContent="בודקת…";$("pend-groups").innerHTML="";
+    try{
+      for(let i=0;i<100&&!(window.__authReady&&getApps().length);i++)await new Promise(r=>setTimeout(r,100));
+      await window.__authReady;
+      const s=await get(ref(getDatabase(getApps()[0]),"subs5"));
+      const L=Object.values(s.val()||{}).sort((a,b)=>(b.ts||0)-(a.ts||0));
+      if(!L.length){$("pend-sum").innerHTML="✅ <b>אין כרגע שום דבר שממתין לאישור.</b>";return}
+      const G={};L.forEach(x=>(G[x.type||"other"]=G[x.type||"other"]||[]).push(x));
+      const order=[...Object.keys(KINDS),...Object.keys(G).filter(k=>!KINDS[k])].filter(k=>G[k]);
+      $("pend-sum").innerHTML=`⏳ <b>${L.length===1?"פריט אחד ממתין":L.length+" פריטים ממתינים"} לאישור שלך:</b> `+order.map(k=>`${(KINDS[k]||["📝 "+k])[0]} (${G[k].length})`).join(" · ");
+      $("pend-groups").innerHTML=order.map(k=>{const [h,tl]=KINDS[k]||["📝 שליחה מסוג "+esc(k),"כותרת"];
+        return `<details open><summary>${h}<span class="pn">${G[k].length}</span></summary><ul>`+G[k].map(x=>{
+          const d=x.ts?new Date(x.ts).toLocaleString("he-IL",{day:"numeric",month:"numeric",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+          const im=/^(data:image\/|https:)/.test(x.img||"")?`<img src="${esc(x.img)}" alt="התמונה שנשלחה">`:"";
+          return `<li><b>${esc(x.name)||"ללא שם"}</b> <span class="pd">· נשלח ${d}</span>${x.t?`<div><span class="pd">${tl}:</span> ${esc(x.t)}</div>`:""}${x.b?`<div>${esc(x.b).replace(/\n/g,"<br>")}</div>`:""}${im}</li>`}).join("")+`</ul></details>`}).join("");
+    }catch(e){$("pend-sum").textContent="לא הצלחתי לטעון. נסי ללחוץ רענון."}
+  }
+  $("pend-refresh").addEventListener("click",pendLoad);
+  $("pend-open").addEventListener("click",()=>{const w=$("edit-wrap");if(w&&w.hidden)$("edit-open").click();else if(w)w.scrollIntoView({behavior:"smooth",block:"start"})});
+  pendLoad();
+  </script>
+
   <!-- Share -->
   <div class="share-box">
     <h3>🔗 קישור לשיתוף עם לקוחות</h3>
