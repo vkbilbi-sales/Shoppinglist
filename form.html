@@ -500,7 +500,8 @@ function render() {
   if (F.logo) { $("logo").src = F.logo; $("logo").alt = "הלוגו של " + (F.logoName || ""); $("logo").hidden = false; }
   $("title").textContent = c.title;
   $("subtitle").textContent = c.subtitle || "";
-  if (c.closeAt && !c.isClosed) { $("closeChip").hidden = false; $("closeChip").textContent = "ההזמנות נסגרות ב-" + niceClose(c.closeAt); }
+  const closeT = c.closeAt ? Date.parse(String(c.closeAt).replace(" ", "T")) : NaN;
+  if (c.closeAt && !c.isClosed && (isNaN(closeT) || closeT > Date.now())) { $("closeChip").hidden = false; $("closeChip").textContent = "ההזמנות נסגרות ב-" + niceClose(c.closeAt); }
 
   if (F.hero) { $("hero").src = F.hero; $("hero").hidden = false; }
   else if (c.heroImg && imgs[c.heroImg]) { $("hero").src = imgs[c.heroImg]; $("hero").hidden = false; }

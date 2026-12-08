@@ -209,7 +209,13 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-fk{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.4rem 0 .5rem}
   .of-fk div{background:#F2F8F6;border:1px solid #D3E4E2;border-radius:10px;padding:.35rem .5rem;text-align:center;font-size:.8rem;color:#4A6E6B}
   .of-fk b{display:block;font-size:1.3rem;color:#13514D}
+  .of-state{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.2rem 0 .5rem;padding:.45rem .6rem;border:1.5px solid #D3E4E2;border-radius:10px;background:#fff}
+  .of-state .btn{font-size:.85rem;padding:.45rem .7rem}
+  .of-stt{font-weight:800;flex:1 1 220px}.of-stt small{font-weight:400;color:#4A6E6B;margin-inline-start:.3rem}
+  .of-stt.cl{color:#B3261E}.of-stt.op{color:#1B6B3A}
+  .of-x2{background:#FDE6E5;color:#B3261E}
   .of-all thead th{position:sticky;top:0;z-index:2;background:#DDF0EF;box-shadow:0 2px 0 #9FB9B7}
+  .of-all tfoot td{position:sticky;bottom:0;z-index:2;background:#FFF8E1;font-weight:800;box-shadow:0 -2px 0 #9FB9B7}
   .of-form details{margin-top:.5rem}.of-form summary{cursor:pointer;font-weight:700;color:#126F74}
   .of-search{box-sizing:border-box;width:100%;padding:.5rem;border:1.5px solid var(--border);border-radius:10px;font:inherit;margin:.4rem 0}
   .of-err{color:#C9393B;font-weight:700}
@@ -285,6 +291,22 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       return '<div class="of-scroll"><table class="of-tbl">' + head + body + sum + "</table></div>";
     }
 
+    /* שורת סה"כ בסוף טבלת כל ההזמנות: סכום לכל עמודה של כמויות / כסף (לא טלפון, תאריך, מספר הזמנה) */
+    function totalsRow(f, ord) {
+      const num = c => { const t = String(c == null ? "" : c).replace(/[₪,\s]/g, ""); return /^-?\d{1,6}(\.\d+)?$/.test(t) ? Number(t) : null; };
+      let any = false;
+      const cells = ord.map((k, j) => {
+        const h = String(f.head[k] || "");
+        if (/טלפון|נייד|תאריך|זמן|מס'|מספר|קוד|מיקוד|לקוח חדש|קנייה קודמת/.test(h)) return "";
+        let sum = 0, cnt = 0, bad = false;
+        f.rows.forEach(r => { const c = r[k]; if (c === "" || c == null) return; const n = num(c); if (n == null) bad = true; else { sum += n; cnt++; } });
+        if (bad || !cnt) return "";
+        any = true; return fmt(Math.round(sum * 100) / 100);
+      });
+      if (!any) return "";
+      cells[0] = cells[0] || 'סה"כ';
+      return '<tfoot><tr class="of-sum">' + cells.map(c => "<td>" + esc(c) + "</td>").join("") + "</tr></tfoot>";
+    }
     function ordersTable(f, i) {
       if (!f.rows.length) return "";
       // סדר העמודות בהתחלה: מייל, שם, טלפון, נקודת איסוף – ואחריהם כל השאר כמו בגיליון
@@ -295,7 +317,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       return '<details><summary>כל ההזמנות (' + f.rows.length + ')</summary>' +
         '<input class="of-search" data-s="' + i + '" placeholder="חיפוש לפי שם, טלפון או נקודה" aria-label="חיפוש בהזמנות">' +
         '<div class="of-scroll"><table class="of-tbl of-all" id="of-t' + i + '"><thead><tr>' + ord.map(k => "<th>" + esc(f.head[k]) + "</th>").join("") + "</tr></thead><tbody>" +
-        f.rows.map(r => "<tr>" + ord.map(k => "<td>" + esc(r[k] == null ? "" : r[k]) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div></details>";
+        f.rows.map(r => "<tr>" + ord.map(k => "<td>" + esc(r[k] == null ? "" : r[k]) + "</td>").join("") + "</tr>").join("") + "</tbody>" + totalsRow(f, ord) + "</table></div></details>";
     }
 
     // לינק שיתוף עם שם הטופס (תצוגה מקדימה בוואטסאפ) – לכל טופס שיש לו דף ב-f/
@@ -322,12 +344,14 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         '<div class="of-form" style="--ofc:' + esc(f.color) + '">' +
         '<div class="of-h"><span aria-hidden="true">' + esc(f.emoji) + "</span>" + esc(f.name) + "</div>" +
         '<div class="of-sub">' + esc(f.note) + (f.last ? " · הזמנה אחרונה " + esc(f.last) : "") + "</div>" +
+        (f.api ? '<div class="of-state" data-st="' + i + '"><span class="of-stt">⏳ בודקת אם הטופס פתוח…</span></div>' : '') +
         formKpis(f) +
         '<div class="of-links">' +
         '<a class="btn bt" href="' + esc(f.formUrl) + '" target="_blank" rel="noopener">🔗 הטופס ללקוחות</a>' +
         '<button class="btn of-lb" type="button" data-copy="' + esc(shareUrl(f.formUrl)) + '">📋 העתקת הלינק</button>' +
         '<a class="btn of-lb" href="' + esc(f.sheetUrl) + '" target="_blank" rel="noopener">📊 הזמנות נוכחיות</a>' +
         (f.supUrl ? '<button class="btn bg" type="button" data-supwa="' + i + '">💬 גיליון ליצרן בוואטסאפ</button>' : '') +
+        (f.api ? '<button class="btn bg" type="button" data-sumwa="' + i + '">📋 סיכום הגיליון בוואטסאפ</button>' : '') +
         '<button class="btn of-lb" type="button" data-mail="' + i + '">📧 שליחת הגיליון החי למייל של היצרן</button>' +
         (ARCH[formId(f.formUrl)] ? '<a class="btn of-lb" href="' + esc(ARCH[formId(f.formUrl)]) + '" target="_blank" rel="noopener">🗄️ ארכיון (רק לך)</a>' : "") +
         '<button class="btn bg" type="button" data-wa="' + esc(shareUrl(f.formUrl)) + '" data-n="' + esc(f.name) + '">💬 שליחה ללקוחות בוואטסאפ</button>' +
@@ -360,6 +384,60 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           "הגיליון מתעדכן לבד עם כל הזמנה.", "צריך לפתוח אותו כשאתם מחוברים לג׳ימייל שלכם, וכדאי לשמור אותו במועדפים 📌", "",
           "ורד קיסר - רכישות כדאיות"].join("\n");
         window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
+      });
+      /* 🔓/🔒 פתיחה וסגירה ידנית של הטופס להזמנות (גובר על השעות הקבועות עד שמחזירים לאוטומטי) */
+      const stBox = (el, f, st) => {
+        if (!st) { el.innerHTML = '<span class="of-stt">⚠️ אי אפשר לפתוח/לסגור את הטופס הזה מכאן</span>'; return; }
+        const man = st.manual || "";
+        const txt = st.closed ? "🔒 הטופס סגור להזמנות" : "🟢 הטופס פתוח להזמנות";
+        const why = man ? " (ידני – " + (man === "closed" ? "סגרת" : "פתחת") + " מהדשבורד)" : " (לפי השעות הקבועות)";
+        el.innerHTML = '<span class="of-stt ' + (st.closed ? "cl" : "op") + '">' + txt + '<small>' + why + '</small></span>' +
+          (st.closed ? '<button type="button" class="btn bt" data-sv="open">🔓 לפתוח עכשיו</button>' : '<button type="button" class="btn of-x2" data-sv="closed">🔒 לסגור עכשיו</button>') +
+          (man ? '<button type="button" class="btn of-lb" data-sv="auto">↩️ חזרה לשעות הקבועות</button>' : '');
+        el.querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => {
+          const v = b.getAttribute("data-sv");
+          if (v === "closed" && !confirm("לסגור עכשיו את הטופס של " + f.name + "?\nלקוחות לא יוכלו להזמין עד שתפתחי אותו או תחזירי לשעות הקבועות.")) return;
+          el.querySelectorAll("button").forEach(x => x.disabled = true);
+          try { const n = await stCall(f, v); stBox(el, f, n); toast(n.closed ? "הטופס של " + f.name + " נסגר 🔒" : "הטופס של " + f.name + " פתוח 🟢"); }
+          catch (e) { toast("⚠️ לא הצלחנו לשנות – נסי שוב"); stBox(el, f, st); }
+        });
+      };
+      const stCall = async (f, v) => {
+        const r = await fetch(f.api + "?api=state&k=" + encodeURIComponent(getKey()) + (v ? "&v=" + v : ""), { credentials: "omit" });
+        const j = await r.json(); if (!j.ok) throw new Error(j.error || ""); return j.data;
+      };
+      $("of-list").querySelectorAll("[data-st]").forEach(el => {
+        const f = D0.forms[+el.getAttribute("data-st")];
+        stCall(f, "").then(st => stBox(el, f, st), () => stBox(el, f, null));
+      });
+      /* 📋 הסיכום מלשונית "סיכום…" של הגיליון – כהודעת וואטסאפ מוכנה, בוחרים למי לשלוח */
+      $("of-list").querySelectorAll("[data-sumwa]").forEach(b => b.onclick = async () => {
+        const f = D0.forms[+b.getAttribute("data-sumwa")];
+        const w = window.open("", "_blank");
+        const t0 = b.textContent; b.disabled = true; b.textContent = "⏳ מכינה את הסיכום…";
+        try {
+          const r = await fetch(f.api + "?api=summary&k=" + encodeURIComponent(getKey()), { credentials: "omit" });
+          const j = await r.json();
+          if (!j.ok) throw new Error(j.error || "");
+          const rows = (j.data || []).map(r => r.map(c => String(c == null ? "" : c).trim()));
+          if (!rows.some(r => r.some(Boolean))) throw new Error("הסיכום ריק");
+          const out = []; let head = true;
+          rows.forEach((r, n) => {
+            const c = r.filter(Boolean);
+            if (!c.length) { if (out.length && out[out.length - 1] !== "") out.push(""); head = true; return; }
+            if (n === 0) { out.push("*" + c.join(" ") + "*"); head = false; return; }
+            if (head && c.length > 1 && !/\d/.test(c[c.length - 1])) { out.push("*" + c[0] + "*"); head = false; return; }
+            head = false;
+            out.push(c.length > 1 ? c.slice(0, -1).join(" · ") + ": " + c[c.length - 1] : c[0]);
+          });
+          out.push("", "ורד קיסר - רכישות כדאיות");
+          const url = "https://wa.me/?text=" + encodeURIComponent(out.join("\n").replace(/\n{3,}/g, "\n\n"));
+          if (w) w.location.href = url; else window.open(url, "_blank", "noopener");
+        } catch (e) {
+          if (w) w.close();
+          toast("⚠️ לא הצלחנו להביא את הסיכום של " + f.name + (e.message ? " (" + e.message + ")" : "") + ". בטופס הזה עוד לא הוגדר סיכום לוואטסאפ.");
+        }
+        b.disabled = false; b.textContent = t0;
       });
       /* 📧 שליחת הלינק לגיליון החי של היצרן (בלי פרטי לקוחות) למייל של היצרן – דרך מרכז הטפסים (&x=1 מצרף גם אקסל) */
       $("of-list").querySelectorAll("[data-mail]").forEach(b => b.onclick = async () => {
