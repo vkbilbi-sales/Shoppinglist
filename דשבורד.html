@@ -351,7 +351,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         '<button class="btn of-lb" type="button" data-copy="' + esc(shareUrl(f.formUrl)) + '">📋 העתקת הלינק</button>' +
         '<a class="btn of-lb" href="' + esc(f.sheetUrl) + '" target="_blank" rel="noopener">📊 הזמנות נוכחיות</a>' +
         (f.supUrl ? '<button class="btn bg" type="button" data-supwa="' + i + '">💬 גיליון ליצרן בוואטסאפ</button>' : '') +
-        (f.api ? '<button class="btn bg" type="button" data-sumwa="' + i + '">📋 סיכום הגיליון בוואטסאפ</button>' : '') +
+        (f.api ? '<button class="btn bg" type="button" data-sumwa="' + i + '">📋 סיכום כאקסל לוואטסאפ</button>' : '') +
         '<button class="btn of-lb" type="button" data-mail="' + i + '">📧 שליחת הגיליון החי למייל של היצרן</button>' +
         (ARCH[formId(f.formUrl)] ? '<a class="btn of-lb" href="' + esc(ARCH[formId(f.formUrl)]) + '" target="_blank" rel="noopener">🗄️ ארכיון (רק לך)</a>' : "") +
         '<button class="btn bg" type="button" data-wa="' + esc(shareUrl(f.formUrl)) + '" data-n="' + esc(f.name) + '">💬 שליחה ללקוחות בוואטסאפ</button>' +
@@ -410,34 +410,48 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const f = D0.forms[+el.getAttribute("data-st")];
         stCall(f, "").then(st => stBox(el, f, st), () => stBox(el, f, null));
       });
-      /* 📋 הסיכום מלשונית "סיכום…" של הגיליון – כהודעת וואטסאפ מוכנה, בוחרים למי לשלוח */
-      $("of-list").querySelectorAll("[data-sumwa]").forEach(b => b.onclick = async () => {
-        const f = D0.forms[+b.getAttribute("data-sumwa")];
-        const w = window.open("", "_blank");
-        const t0 = b.textContent; b.disabled = true; b.textContent = "⏳ מכינה את הסיכום…";
-        try {
-          const r = await fetch(f.api + "?api=summary&k=" + encodeURIComponent(getKey()), { credentials: "omit" });
-          const j = await r.json();
-          if (!j.ok) throw new Error(j.error || "");
-          const rows = (j.data || []).map(r => r.map(c => String(c == null ? "" : c).trim()));
-          if (!rows.some(r => r.some(Boolean))) throw new Error("הסיכום ריק");
-          const out = []; let head = true;
-          rows.forEach((r, n) => {
-            const c = r.filter(Boolean);
-            if (!c.length) { if (out.length && out[out.length - 1] !== "") out.push(""); head = true; return; }
-            if (n === 0) { out.push("*" + c.join(" ") + "*"); head = false; return; }
-            if (head && c.length > 1 && !/\d/.test(c[c.length - 1])) { out.push("*" + c[0] + "*"); head = false; return; }
-            head = false;
-            out.push(c.length > 1 ? c.slice(0, -1).join(" · ") + ": " + c[c.length - 1] : c[0]);
-          });
-          out.push("", "ורד קיסר - רכישות כדאיות");
-          const url = "https://wa.me/?text=" + encodeURIComponent(out.join("\n").replace(/\n{3,}/g, "\n\n"));
-          if (w) w.location.href = url; else window.open(url, "_blank", "noopener");
-        } catch (e) {
-          if (w) w.close();
-          toast("⚠️ לא הצלחנו להביא את הסיכום של " + f.name + (e.message ? " (" + e.message + ")" : "") + ". בטופס הזה עוד לא הוגדר סיכום לוואטסאפ.");
-        }
-        b.disabled = false; b.textContent = t0;
+      /* 📋 הסיכום מלשונית "סיכום…" של הגיליון – כקובץ אקסל לשליחה בוואטסאפ.
+         לחיצה ראשונה מכינה את הקובץ, לחיצה שנייה פותחת את חלון השיתוף (וואטסאפ). אם אין שיתוף קבצים – הקובץ יורד למחשב. */
+      const loadXLSX = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      $("of-list").querySelectorAll("[data-sumwa]").forEach(b => {
+        let ready = null;
+        const label = b.textContent;
+        b.onclick = async () => {
+          const f = D0.forms[+b.getAttribute("data-sumwa")];
+          if (ready) {
+            const { file, text } = ready; ready = null; b.textContent = label;
+            try {
+              if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name, text: text }); return; }
+            } catch (e) { if (e && e.name === "AbortError") return; }
+            const u = URL.createObjectURL(file), a = document.createElement("a"); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+            toast("הקובץ " + file.name + " ירד למחשב 📥 – פותחת וואטסאפ, צרפי אותו בהודעה (📎)");
+            window.open("https://web.whatsapp.com/", "_blank", "noopener");
+            return;
+          }
+          b.disabled = true; b.textContent = "⏳ מכינה את קובץ האקסל…";
+          try {
+            const [r] = await Promise.all([fetch(f.api + "?api=summary&k=" + encodeURIComponent(getKey()), { credentials: "omit" }), loadXLSX()]);
+            const j = await r.json();
+            if (!j.ok) throw new Error(j.error || "");
+            const rows = (j.data || []).map(r => r.map(c => { const t = String(c == null ? "" : c).trim(); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : t; }));
+            if (!rows.some(r => r.some(c => c !== ""))) throw new Error("הסיכום ריק");
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            const w = rows.reduce((m, r) => (r.forEach((c, k) => m[k] = Math.max(m[k] || 8, Math.min(60, String(c).length + 2))), m), []);
+            ws["!cols"] = w.map(x => ({ wch: x }));
+            const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+            XLSX.utils.book_append_sheet(wb, ws, "סיכום");
+            const d = new Date(), dd = d.getDate() + "." + (d.getMonth() + 1);
+            const name = ("סיכום " + f.name + " " + dd).replace(/[\\/:*?"<>|]/g, "") + ".xlsx";
+            const buf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+            const file = new File([buf], name, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+            ready = { file: file, text: "סיכום ההזמנות – " + f.name + "\nורד קיסר - רכישות כדאיות" };
+            b.textContent = "📤 הקובץ מוכן – לחצי לשליחה";
+          } catch (e) {
+            b.textContent = label;
+            toast("⚠️ לא הצלחנו להכין את הסיכום של " + f.name + (e && e.message ? " (" + e.message + ")" : ""));
+          }
+          b.disabled = false;
+        };
       });
       /* 📧 שליחת הלינק לגיליון החי של היצרן (בלי פרטי לקוחות) למייל של היצרן – דרך מרכז הטפסים (&x=1 מצרף גם אקסל) */
       $("of-list").querySelectorAll("[data-mail]").forEach(b => b.onclick = async () => {
