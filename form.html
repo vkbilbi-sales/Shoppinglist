@@ -260,6 +260,27 @@ body.theme-italy .card h2{color:#0B6B39}
 
       <section class="card photos" id="photos" hidden aria-label="תמונות"></section>
 
+      <section class="card" id="meCard" aria-labelledby="meTitle">
+        <h2 id="meTitle">הפרטים שלך</h2>
+        <p class="hint" id="savedNote" hidden>מילאנו את הפרטים שלך מהפעם הקודמת (שמורים רק במכשיר הזה). <a href="#" id="forget">לא את/ה? ניקוי</a></p>
+        <label class="f" for="name">שם מלא <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="name" autocomplete="name" required aria-describedby="nameHint">
+        <div class="hint" id="nameHint">שם פרטי ושם משפחה, בעברית בלבד</div>
+
+        <label class="f" for="phone">טלפון <span class="req" aria-hidden="true">*</span></label>
+        <input type="tel" id="phone" autocomplete="tel" inputmode="tel" required>
+
+        <label class="f" for="email">אימייל <span class="req" aria-hidden="true">*</span></label>
+        <input type="email" id="email" autocomplete="email" dir="ltr" required aria-describedby="emailHint">
+        <div class="hint" id="emailHint">לכאן יישלח אישור ולינק לעריכה</div>
+
+        <div id="cityWrap" hidden>
+          <label class="f" for="city">עיר מגורים <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="city" autocomplete="address-level2">
+        </div>
+        <p class="hint draftnote" id="draftNote">💡 הפרטים נשמרים כבר בזמן המילוי, כדי שאוכל לחזור אליך אם ההזמנה לא תושלם. ורד</p>
+      </section>
+
       <section class="card" aria-labelledby="prodTitle">
         <h2 id="prodTitle">מה מזמינים?</h2>
         <div id="prods"></div>
@@ -282,24 +303,7 @@ body.theme-italy .card h2{color:#0B6B39}
       </section>
 
       <section class="card" aria-labelledby="detTitle">
-        <h2 id="detTitle">פרטים</h2>
-        <p class="hint" id="savedNote" hidden>מילאנו את הפרטים שלך מהפעם הקודמת (שמורים רק במכשיר הזה). <a href="#" id="forget">לא את/ה? ניקוי</a></p>
-        <label class="f" for="name">שם מלא <span class="req" aria-hidden="true">*</span></label>
-        <input type="text" id="name" autocomplete="name" required aria-describedby="nameHint">
-        <div class="hint" id="nameHint">שם פרטי ושם משפחה, בעברית בלבד</div>
-
-        <label class="f" for="phone">טלפון <span class="req" aria-hidden="true">*</span></label>
-        <input type="tel" id="phone" autocomplete="tel" inputmode="tel" required>
-
-        <label class="f" for="email">אימייל <span class="req" aria-hidden="true">*</span></label>
-        <input type="email" id="email" autocomplete="email" dir="ltr" required aria-describedby="emailHint">
-        <div class="hint" id="emailHint">לכאן יישלח אישור ולינק לעריכה</div>
-
-        <div id="cityWrap" hidden>
-          <label class="f" for="city">עיר מגורים <span class="req" aria-hidden="true">*</span></label>
-          <input type="text" id="city" autocomplete="address-level2">
-        </div>
-
+        <h2 id="detTitle">איסוף ואישור</h2>
         <fieldset id="pointsWrap" hidden>
           <legend>נקודת איסוף <span class="req" aria-hidden="true">*</span></legend>
           <div class="choices" id="points"></div>
@@ -575,6 +579,9 @@ function render() {
   }
 
   $("privacyNotice").textContent = c.privacyNotice || "";
+  /* הפרטים נשמרים כבר בזמן המילוי (טיוטה) – כתוב גם ליד השדות וגם בהודעת הפרטיות */
+  $("draftNote").textContent = "💡 הפרטים נשמרים כבר בזמן המילוי, כדי שאוכל לחזור אליך אם ה" + F.noun + " לא תושלם. ורד";
+  if (c.privacyNotice) $("privacyNotice").textContent += " שם וטלפון, ומה שנבחר בטופס, נשמרים כבר בזמן המילוי כדי שאפשר יהיה לחזור אליך אם ה" + F.noun + " לא תושלם; אחרי שליחת ה" + F.noun + " הטיוטה נמחקת, וטיוטות שלא הושלמו נמחקות אחרי שבועיים.";
   (c.privacyPolicy || []).forEach(([t, p]) => { $("policy").append(el("h3", {}, t), el("p", {}, p)); });
   $("agreeText").textContent = c.agreeText || "אני מאשר/ת";
   $("thanks").textContent = c.thanksText || "";
@@ -978,7 +985,7 @@ function minNoteVis() {
   n.hidden = !(m && t > 0 && t < m);
   if (!n.hidden) n.textContent = "עוד " + (m - t) + " ₪ למינימום (" + m + " ₪)";
 }
-function total() { $("total").textContent = calc() + " ₪"; $("total2").textContent = calc() + " ₪"; counter(); resetVis(); pnoteVis(); minNoteVis(); }
+function total() { $("total").textContent = calc() + " ₪"; $("total2").textContent = calc() + " ₪"; counter(); resetVis(); pnoteVis(); minNoteVis(); draftSave(); }
 function pnoteVis() { (CFG.products || []).forEach(p => { const b = $("pn-" + p.id); if (b) b.hidden = !qty[p.id]; }); }
 /* ההערות הכלליות + שורה לכל מוצר שיש לו הערה */
 function notesWithProducts() {
@@ -1072,6 +1079,51 @@ function loadMe() {
     $("savedNote").hidden = false;
   } catch (e) {}
 }
+/* הזמנות שלא הושלמו: ברגע שיש שם מלא וטלפון, הטופס שומר טיוטה (פרטים + מה נבחר) ב-Firebase.
+   ורד רואה את הטיוטות בדשבורד ("הזמנות שלא הושלמו") ויכולה לשלוח ללקוח וואטסאפ. אחרי שליחת ההזמנה הטיוטה נמחקת. */
+const DRAFT_URL = "https://saleslist-vered-default-rtdb.firebaseio.com/formdrafts/";
+const DRAFT_KEY = "rk-draft-" + FID;
+let draftTouched = false, draftTimer = 0, draftPending = false;
+function draftId() {
+  try {
+    let d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (!d || !d.id || Date.now() - (d.t || 0) > 5 * 864e5) {
+      d = { id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), t: Date.now() };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    }
+    return d.id;
+  } catch (e) { return ""; }
+}
+function draftReady() {
+  if (!CFG || !FID || CUR_TOKEN || CFG.isClosed || !$("doneView").hidden) return false;
+  return HEB_NAME.test($("name").value.trim().replace(/\s+/g, " ")) && /^0\d{8,9}$/.test($("phone").value.replace(/[^\d]/g, ""));
+}
+function draftRec() {
+  const items = CFG.products.filter(p => qty[p.id] > 0).map(p => qty[p.id] + " × " + String(p.name || "").replace(/^🔥\s*/, "").replace(/\s+/g, " ").trim());
+  if (!items.length && !draftTouched) return null;
+  return { name: $("name").value.trim().replace(/\s+/g, " "), phone: $("phone").value.replace(/[^\d]/g, ""), email: $("email").value.trim().slice(0, 120),
+           items: items.join("\n").slice(0, 1500), total: calc(), title: String(CFG.title || "").slice(0, 80), form: FID, ts: Date.now() };
+}
+function draftPut(keep) {
+  draftPending = false;
+  if (!draftReady()) return;
+  const rec = draftRec(); if (!rec) return;
+  const id = draftId(); if (!id) return;
+  fetch(DRAFT_URL + encodeURIComponent(FID) + "/" + id + ".json", { method: "PUT", body: JSON.stringify(rec), keepalive: !!keep, credentials: "omit" }).catch(() => {});
+}
+function draftSave() { clearTimeout(draftTimer); draftPending = true; draftTimer = setTimeout(() => draftPut(false), 1500); }
+function draftDrop() {
+  clearTimeout(draftTimer); draftPending = false;
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    localStorage.removeItem(DRAFT_KEY);
+    if (d && d.id) fetch(DRAFT_URL + encodeURIComponent(FID) + "/" + d.id + ".json", { method: "DELETE", keepalive: true, credentials: "omit" }).catch(() => {});
+  } catch (e) {}
+}
+["name", "phone", "email", "city"].forEach(id => $(id).addEventListener("input", () => { draftTouched = true; draftSave(); }));
+/* יוצאים מהדף לפני שהשמירה הספיקה לצאת – שולחים מיד */
+window.addEventListener("pagehide", () => { if (draftPending) { clearTimeout(draftTimer); draftPut(true); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && draftPending) { clearTimeout(draftTimer); draftPut(true); } });
 /* שם מלא בעברית בלבד – בדיקה כבר בזמן ההקלדה */
 $("name").addEventListener("input", () => {
   const v = $("name").value, h = $("nameHint");
@@ -1089,7 +1141,7 @@ $("forget").onclick = e => {
 };
 
 function showDone(res) {
-  saveMe();
+  saveMe(); draftDrop();
   if (res.editUrl) { const t = (res.editUrl.match(/edit=([\w-]+)/) || [])[1]; if (t) keepToken(t); }
   $("formView").hidden = true; $("bar").hidden = true; $("doneView").hidden = false;
   $("doneTitle").textContent = res.isEdit ? (F.noun + " עודכנה") : ("תודה! ה" + F.noun + " התקבלה");
@@ -1180,7 +1232,7 @@ $("cancelYes").onclick = async () => {
   $("cancelYes").disabled = true; $("cancelYes").textContent = "מבטל…"; $("err").textContent = "";
   try {
     const res = await post({ action: "cancel", token: CUR_TOKEN });
-    forgetToken();
+    forgetToken(); draftDrop();
     $("formView").hidden = true; $("bar").hidden = true; $("doneView").hidden = false;
     $("doneTitle").textContent = "ה" + F.noun + " בוטלה";
     $("thanks").textContent = "שלחנו לך אישור ביטול למייל.";
