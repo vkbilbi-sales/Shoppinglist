@@ -284,9 +284,11 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 
     function ordersTable(f, i) {
       if (!f.rows.length) return "";
-      // עמודת המייל עוברת לסוף הטבלה, כדי שהשם ונקודת האיסוף ייראו מיד
-      const mail = f.head.map((h, k) => /מייל|mail/i.test(h) ? k : -1).filter(k => k >= 0);
-      const ord = f.head.map((h, k) => k).filter(k => !mail.includes(k)).concat(mail);
+      // סדר העמודות בהתחלה: מייל, שם, טלפון, נקודת איסוף – ואחריהם כל השאר כמו בגיליון
+      const first = [/מייל|mail/i, /שם/, /טלפון|נייד/, /נקוד|איסוף/];
+      const lead = [];
+      first.forEach(re => f.head.forEach((h, k) => { if (re.test(h) && !lead.includes(k)) lead.push(k); }));
+      const ord = lead.concat(f.head.map((h, k) => k).filter(k => !lead.includes(k)));
       return '<details><summary>כל ההזמנות (' + f.rows.length + ')</summary>' +
         '<input class="of-search" data-s="' + i + '" placeholder="חיפוש לפי שם, טלפון או נקודה" aria-label="חיפוש בהזמנות">' +
         '<div class="of-scroll"><table class="of-tbl of-all" id="of-t' + i + '"><thead><tr>' + ord.map(k => "<th>" + esc(f.head[k]) + "</th>").join("") + "</tr></thead><tbody>" +
