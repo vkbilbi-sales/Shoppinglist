@@ -206,6 +206,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-tbl th,.of-tbl td{border:1px solid #D3E4E2;padding:.35rem .45rem;text-align:center}
   .of-tbl th{background:#F2F8F6}.of-tbl tr.of-sum td{font-weight:800;background:#FFF8E1}
   .of-scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
+  .of-all thead th{position:sticky;top:0;z-index:2;background:#DDF0EF;box-shadow:0 2px 0 #9FB9B7}
   .of-form details{margin-top:.5rem}.of-form summary{cursor:pointer;font-weight:700;color:#126F74}
   .of-search{box-sizing:border-box;width:100%;padding:.5rem;border:1.5px solid var(--border);border-radius:10px;font:inherit;margin:.4rem 0}
   .of-err{color:#C9393B;font-weight:700}
@@ -283,10 +284,13 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 
     function ordersTable(f, i) {
       if (!f.rows.length) return "";
+      // עמודת המייל עוברת לסוף הטבלה, כדי שהשם ונקודת האיסוף ייראו מיד
+      const mail = f.head.map((h, k) => /מייל|mail/i.test(h) ? k : -1).filter(k => k >= 0);
+      const ord = f.head.map((h, k) => k).filter(k => !mail.includes(k)).concat(mail);
       return '<details><summary>כל ההזמנות (' + f.rows.length + ')</summary>' +
         '<input class="of-search" data-s="' + i + '" placeholder="חיפוש לפי שם, טלפון או נקודה" aria-label="חיפוש בהזמנות">' +
-        '<div class="of-scroll"><table class="of-tbl" id="of-t' + i + '"><tr>' + f.head.map(h => "<th>" + esc(h) + "</th>").join("") + "</tr>" +
-        f.rows.map(r => "<tr>" + r.map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>").join("") + "</table></div></details>";
+        '<div class="of-scroll"><table class="of-tbl of-all" id="of-t' + i + '"><thead><tr>' + ord.map(k => "<th>" + esc(f.head[k]) + "</th>").join("") + "</tr></thead><tbody>" +
+        f.rows.map(r => "<tr>" + ord.map(k => "<td>" + esc(r[k] == null ? "" : r[k]) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div></details>";
     }
 
     // לינק שיתוף עם שם הטופס (תצוגה מקדימה בוואטסאפ) – לכל טופס שיש לו דף ב-f/
@@ -378,7 +382,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       $("of-list").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => openEditor(+b.getAttribute("data-ed")));
       $("of-list").querySelectorAll("[data-s]").forEach(inp => inp.oninput = () => {
         const q = inp.value.trim();
-        $("of-t" + inp.getAttribute("data-s")).querySelectorAll("tr").forEach((tr, j) => { if (j) tr.hidden = q && !tr.textContent.includes(q); });
+        $("of-t" + inp.getAttribute("data-s")).querySelectorAll("tbody tr").forEach(tr => { tr.hidden = q && !tr.textContent.includes(q); });
       });
     }
 
