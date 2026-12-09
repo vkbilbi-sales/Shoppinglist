@@ -627,7 +627,7 @@ async function sitePay() {
     if (s) {
       const sid = s.h || s.n;
       const posts = await fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/posts.json", { credentials: "omit" }).then(r => r.json()).catch(() => null);
-      CFG.siteRevs = Object.values(posts || {}).filter(p => p && p.sec === "reviews" && !p.hid && p.sup === sid && (p.b || p.t));
+      CFG.siteRevs = Object.values(posts || {}).filter(p => p && p.sec === "reviews" && !p.hid && (Array.isArray(p.sups) && p.sups.length ? p.sups.includes(sid) : p.sup === sid) && (p.b || p.t));
     }
     /* נקודות האיסוף של הספק נקבעות בדשבורד (בכרטיס הספק). אין סימון = כל הנקודות */
     if (s) CFG.pointsOnly = Array.isArray(s.pts) ? s.pts.filter(Boolean) : (s.pts && typeof s.pts === "object" ? Object.values(s.pts).filter(Boolean) : []);
