@@ -122,6 +122,13 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       <button class="btn bt" type="button" id="pend-open">✏️ לאישור / מחיקה (פתיחת העורך)</button>
       <button class="btn bg" type="button" id="pend-refresh">🔄 רענון</button>
     </div>
+    <details id="imp-box" style="margin-top:.8rem;border:1.5px dashed #6f9c97;border-radius:12px;padding:.3rem .8rem;background:#F7FBFA">
+      <summary style="cursor:pointer;font-weight:700;padding:.4rem 0">📤 ייבוא הרבה תמונות המלצה בבת אחת</summary>
+      <p class="lk-p">בוחרים כמה תמונות שרוצים (למשל כל התיקייה "המלצות ופרגונים MyPips"). כל תמונה נכנסת כאן כהמלצה שממתינה לאישור, ובעורך בוחרים לה יצרן לפני שהיא מתפרסמת. אם בשם הקובץ יש שם של יצרן, הוא כבר ייבחר מראש.</p>
+      <label class="btn bt" for="imp-files" style="display:inline-block;cursor:pointer">🖼️ בחירת תמונות</label>
+      <input type="file" id="imp-files" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0" aria-label="בחירת תמונות המלצה לייבוא">
+      <p id="imp-msg" role="status" aria-live="polite" style="font-weight:700;margin:.5rem 0"></p>
+    </details>
   </div>
   <style>
     #pend-groups details{border:1.5px solid #6f9c97;border-radius:12px;background:#fff;margin:.45rem 0;padding:.2rem .7rem}
@@ -158,6 +165,34 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     }catch(e){$("pend-sum").textContent="לא הצלחתי לטעון. נסי ללחוץ רענון."}
   }
   $("pend-refresh").addEventListener("click",pendLoad);
+  // bulk import: each image becomes a pending review in subs5; Vered picks the producer when approving in the editor
+  async function impShrink(file){
+    const bmp=await createImageBitmap(file);const k=Math.min(1,1100/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",0.8));
+  }
+  $("imp-files").addEventListener("change",async e=>{
+    const F=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,"he",{numeric:true}));if(!F.length)return;
+    const msg=$("imp-msg");let ok=0,bad=[];
+    try{
+      await window.__authReady;
+      const { set }=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+      const db=getDatabase(getApps()[0]);
+      for(let i=0;i<F.length;i++){
+        msg.textContent=`מעלה תמונה ${i+1} מתוך ${F.length}…`;
+        try{
+          const bl=await impShrink(F[i]);if(bl.size>600000)throw 0;
+          const img=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(bl)});
+          // file name like "04 מיט פרו.jpg" -> "מיט פרו" (used to pre-select the producer); "פרגון כללי" -> no producer
+          let t=F[i].name.replace(/\.[^.]+$/,"").replace(/^\d+\s*/,"").trim();if(/פרגון כללי/.test(t))t="";
+          const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+          await set(ref(db,"subs5/"+id),{type:"review",name:"",t,b:"",img,ts:Date.now()-i,cid:"import"});ok++;
+        }catch(x){bad.push(F[i].name)}
+      }
+      msg.textContent=`✅ ${ok} תמונות נכנסו לרשימת הממתינים לאישור.`+(bad.length?` לא הצלחתי להעלות: ${bad.join(", ")}`:"")+` עכשיו לוחצים "לאישור / מחיקה", בוחרים יצרן לכל תמונה ושומרים.`;
+    }catch(x){msg.textContent="ההעלאה לא הצליחה. בדקי שאת מחוברת ונסי שוב."}
+    e.target.value="";pendLoad();
+  });
   $("pend-open").addEventListener("click",()=>{const w=$("edit-wrap");if(w&&w.hidden)$("edit-open").click();else if(w)w.scrollIntoView({behavior:"smooth",block:"start"})});
   pendLoad();
   </script>
