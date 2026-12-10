@@ -2454,7 +2454,7 @@ function edPosts(){
       <label class="field">כותרת<input data-po="${i}" data-f="t" value="${esc(p.t||"")}"></label>
       <label class="field wide">טקסט<textarea data-po="${i}" data-f="b" rows="5">${esc(p.b||"")}</textarea></label>
       <label class="field">חתימה (בהמלצות: שם הלקוח)<input data-po="${i}" data-f="who" value="${esc(p.who||"")}"></label>
-      ${p.sec==="reviews"?`<fieldset class="field wide ed-sups"><legend>על אילו יצרנים? אפשר לסמן כמה (ההמלצה תופיע גם בטופס ההזמנה של כל אחד מהם). בלי סימון: רק באתר.</legend>${supChecks(`data-posup="${i}"`,revSups(p))}</fieldset>`:""}
+      ${p.sec==="reviews"?`<fieldset class="field wide ed-sups"><legend>על אילו יצרנים? אפשר לסמן כמה (ההמלצה תופיע גם בטופס ההזמנה של כל אחד מהם). בלי סימון: המלצה כללית / המלצה על ורד והקבוצה – מופיעה רק באתר.</legend>${supChecks(`data-posup="${i}"`,revSups(p))}</fieldset>`:""}
       <label class="field">קישור<input data-po="${i}" data-f="url" value="${esc(p.url||"")}" dir="ltr" placeholder="https://"></label>
       <div class="ed-co-img wide">${p.img?`<img src="${blob(p.img)}" alt="">`:""}<label class="linkbtn" for="up-po-${i}">${p.img?"החלפת תמונה":"הוספת תמונה"}<input id="up-po-${i}" type="file" accept="image/*" data-poimg="${i}" hidden></label>${p.img?` · <button class="linkbtn" type="button" data-poimgdel="${i}">הסרת תמונה</button>`:""}</div>
       <div class="wide ed-del"><button class="btn ghost" type="button" data-podel="${i}">מחיקת הפריט</button></div>
@@ -2673,7 +2673,7 @@ function edSubs(){
   const L=Object.entries(SUBLIST).filter(([id])=>!APPROVED.includes(id)).sort((a,b)=>b[1].ts-a[1].ts);
   const T={review:"💬 המלצה",recipe:"🍳 מתכון",photo:"📸 תמונה",perk:"🎁 הצעת הטבה"};
   $("ed-subs").innerHTML=L.length?L.map(([id,s])=>`<div class="ed-subi">${s.img?`<img src="${blob(s.img)}" alt="">`:""}<div><b>${T[s.type]||""} · ${esc(s.name||"")}</b>${s.t?`<div>${esc(s.t)}</div>`:""}${s.b?`<p>${esc(s.b).replace(/\n/g,"<br>")}</p>`:""}
-    <div class="ed-subact">${s.type==="photo"?`<button class="btn go" type="button" data-subok="${id}" data-to="people">לגלריית האנשים</button><button class="btn go" type="button" data-subok="${id}" data-to="products">לגלריית המוצרים</button>`:(s.type==="review"?`<fieldset class="field ed-subsup" data-subsupbox="${id}"><legend>על אילו יצרנים ההמלצה? (חובה לסמן לפחות אחד, אפשר כמה)</legend><label class="ed-subgen"><input type="checkbox" data-subsup="${id}" value="-"> המלצה כללית, לא על יצרן מסוים</label>${supChecks(`data-subsup="${id}"`,[guessSup(s.t)||guessSup(s.b)].filter(Boolean))}</fieldset>`:"")+`<button class="btn go" type="button" data-subok="${id}">אישור ופרסום</button>`}<button class="btn ghost" type="button" data-subdel="${id}">מחיקה</button></div></div></div>`).join("")
+    <div class="ed-subact">${s.type==="photo"?`<button class="btn go" type="button" data-subok="${id}" data-to="people">לגלריית האנשים</button><button class="btn go" type="button" data-subok="${id}" data-to="products">לגלריית המוצרים</button>`:(s.type==="review"?`<fieldset class="field ed-subsup" data-subsupbox="${id}"><legend>על אילו יצרנים ההמלצה? (חובה לסמן לפחות אחד, אפשר כמה)</legend><label class="ed-subgen"><input type="checkbox" data-subsup="${id}" value="-"> המלצה כללית / המלצה על ורד והקבוצה (לא על יצרן מסוים)</label>${supChecks(`data-subsup="${id}"`,[guessSup(s.t)||guessSup(s.b)].filter(Boolean))}</fieldset>`:"")+`<button class="btn go" type="button" data-subok="${id}">אישור ופרסום</button>`}<button class="btn ghost" type="button" data-subdel="${id}">מחיקה</button></div></div></div>`).join("")
     :'<p class="hint">אין כרגע שליחות חדשות.</p>';
 }
 function loadSubs(){$("ed-subs").innerHTML='<p class="hint">טוען…</p>';adminAuth().then(()=>get(ref(db,SUBS))).then(s=>{SUBLIST=s.val()||{};edSubs()}).catch(()=>{$("ed-subs").innerHTML='<p class="hint">לא הצלחתי לטעון.</p>'})}
@@ -2681,7 +2681,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#ed"))return;
   const ok=e.target.closest("[data-subok]");if(ok){const id=ok.dataset.subok,s=SUBLIST[id];if(!s)return;
     if(/^data:image\//.test(s.img||"")&&!ok.dataset.busy){ok.dataset.busy=1;fbStore(s.img).then(p=>{s.img=p;ok.click()});return}
     let SUPS=[];if(s.type==="review"){SUPS=[...document.querySelectorAll(`[data-subsup="${id}"]:checked`)].map(x=>x.value);
-      if(!SUPS.length){$("ed-msg").textContent="לפני האישור צריך לסמן על איזה יצרן ההמלצה (אפשר כמה), או \"המלצה כללית\".";const box=document.querySelector(`[data-subsupbox="${id}"]`);if(box){box.style.outline="3px solid #E9474A";const f=box.querySelector("input");if(f)f.focus()}delete ok.dataset.busy;return}
+      if(!SUPS.length){$("ed-msg").textContent="לפני האישור צריך לסמן על איזה יצרן ההמלצה (אפשר כמה), או \"המלצה כללית / המלצה על ורד והקבוצה\".";const box=document.querySelector(`[data-subsupbox="${id}"]`);if(box){box.style.outline="3px solid #E9474A";const f=box.querySelector("input");if(f)f.focus()}delete ok.dataset.busy;return}
       SUPS=SUPS.filter(x=>x!=="-")}
     if(s.type==="photo"){const k=ok.dataset.to;draft[k].push({id:s.img,cap:s.t||""});edThumbs(k)}
     else{draft.posts.unshift({sec:s.type==="review"?"reviews":s.type==="perk"?"perks":"recipes",t:s.t||"",b:s.b||"",who:s.name||"",url:"",img:s.img||"",...(s.type==="review"&&SUPS.length?{sup:SUPS[0],sups:SUPS}:{}),_open:s.type==="review"?1:0});edPosts()}
