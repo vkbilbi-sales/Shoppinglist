@@ -1477,12 +1477,15 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .nxbtn{font:inherit;font-size:.75rem;font-weight:700;border:1px solid #C9D6D4;background:#fff;color:#4A6E6B;border-radius:20px;padding:.2rem .6rem;cursor:pointer;white-space:nowrap}
 .nxbtn.on{background:#FFF1DC;border-color:#A35F0C;color:#7A4708}
-.dual{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.45rem}
-@media(max-width:560px){.dual{grid-template-columns:1fr}}
-.dbox{border:1px solid #C9D6D4;border-radius:10px;padding:.45rem .55rem;background:#FAFDFC;display:flex;flex-direction:column;gap:.3rem;align-items:flex-start}
+.dual{flex:1 1 100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem;margin-top:.45rem}
+.sup-list .sup-row{border:2px solid #9FB3B0;border-radius:12px;padding:.55rem;margin-bottom:.6rem;background:#fff}
+.sup-list .sup-row.off{background:#F4F6F6}
+.sup-list .sup-row.ch{background:#FFF6E8}
+@media(max-width:560px){.dual .dbox{padding:.35rem .4rem}.seg button{font-size:.8rem;padding:.3rem .2rem}.seg .em{display:none}.dwhy,.dnote{font-size:.7rem}}
+.dbox{min-width:0;border:1px solid #C9D6D4;border-radius:10px;padding:.45rem .55rem;background:#FAFDFC;display:flex;flex-direction:column;gap:.3rem;align-items:flex-start}
 .dlab{font-size:.8rem;font-weight:700;color:#2E4A47}
-.seg{display:inline-flex;border:1px solid #9FB3B0;border-radius:20px;overflow:hidden}
-.seg button{font:inherit;font-size:.85rem;font-weight:700;border:0;background:#fff;color:#2E4A47;padding:.35rem .8rem;cursor:pointer;min-height:36px}
+.seg{display:flex;width:100%;max-width:16rem;box-sizing:border-box;border:1px solid #9FB3B0;border-radius:20px;overflow:hidden}
+.seg button{flex:1 1 0;min-width:0;white-space:nowrap;font:inherit;font-size:.85rem;font-weight:700;border:0;background:#fff;color:#2E4A47;padding:.35rem .8rem;cursor:pointer;min-height:36px}
 .seg button+button{border-inline-start:1px solid #9FB3B0}
 .seg button[aria-pressed="true"]{background:#1E6B47;color:#fff}
 .seg button[data-v="closed"][aria-pressed="true"],.seg button[data-v="0"][aria-pressed="true"]{background:#8A2F2F;color:#fff}
@@ -1748,14 +1751,14 @@ function formBox(s,i){const K=fKind(s),x=FST[s.h],load=K.k==="site"&&(!x||x.load
   const why=load?"":n.man?"שינוי ידני שלך – נשאר עד שתחזירי לשעות הקבועות":(ca?"לפי השעות הקבועות · נסגר "+qWhen(ca):(s.o?"אין שעת סגירה קבועה":"הספק לא מגיע השבוע"));
   const st=load?'<span class="fst">⏳ בודקת…</span>':`<span class="fst ${n.open?"op":"cl"}">${n.open?"🟢 פתוח להזמנות":"🔒 סגור להזמנות"}</span>`;
   const err=K.k==="site"&&x&&x.err?`<p class="dnote warn">${x.err==="nokey"?"⚠️ כדי לפתוח/לסגור את הטופס עצמו צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\". באתר השינוי כבר עובד.":"⚠️ לא הצלחתי לבדוק את הטופס עצמו. אפשר לנסות שוב."}</p>`:"";
-  const extra=K.k==="mypips"?`<p class="dnote">במייפיפס צריך לפתוח/לסגור גם בחנות עצמה: <a href="${esc(K.mgr)}" target="_blank" rel="noopener">לניהול החנות ↗</a></p>`:K.k==="gform"?'<p class="dnote">טופס גוגל: את קבלת התשובות עצמה פותחים/סוגרים בגוגל פורמס.</p>':"";
+  const extra=K.k==="mypips"?`<p class="dnote">לשנות גם במייפיפס: <a href="${esc(K.mgr)}" target="_blank" rel="noopener">לחנות ↗</a></p>`:K.k==="gform"?'<p class="dnote">טופס גוגל: את קבלת התשובות עצמה פותחים/סוגרים בגוגל פורמס.</p>':"";
   return `<div class="dbox" id="fbx-${s.h}"><span class="dlab">📝 טופס הזמנות</span>${st}
-    <div class="seg" role="group" aria-label="טופס הזמנות של ${esc(s.n)}"><button type="button" data-fo="${i}" data-v="open" aria-pressed="${!load&&n.open}"${load?" disabled":""}>🔓 פתוח</button><button type="button" data-fo="${i}" data-v="closed" aria-pressed="${!load&&!n.open}"${load?" disabled":""}>🔒 סגור</button></div>
+    <div class="seg" role="group" aria-label="טופס הזמנות של ${esc(s.n)}"><button type="button" data-fo="${i}" data-v="open" aria-pressed="${!load&&n.open}"${load?" disabled":""}><span class="em" aria-hidden="true">🔓 </span>פתוח</button><button type="button" data-fo="${i}" data-v="closed" aria-pressed="${!load&&!n.open}"${load?" disabled":""}><span class="em" aria-hidden="true">🔒 </span>סגור</button></div>
     <small class="dwhy">${esc(why)}</small>${n.man&&!load?`<button type="button" class="dlnk" data-fo="${i}" data-v="auto">↩️ חזרה לשעות הקבועות</button>`:""}${err}${extra}</div>`}
 function dualBox(s,i){const on=!!s.o;
   return `<div class="dual">
     <div class="dbox"><span class="dlab">🌱 באתר השבוע</span>
-      <div class="seg" role="group" aria-label="${esc(s.n)} באתר השבוע"><button type="button" data-arr="${i}" data-v="1" aria-pressed="${on}"${s.ps?" disabled":""}>✅ מגיע</button><button type="button" data-arr="${i}" data-v="0" aria-pressed="${!on}"${s.ps?" disabled":""}>🚫 לא מגיע</button></div>
+      <div class="seg" role="group" aria-label="${esc(s.n)} באתר השבוע"><button type="button" data-arr="${i}" data-v="1" aria-pressed="${on}"${s.ps?" disabled":""}><span class="em" aria-hidden="true">✅ </span>מגיע</button><button type="button" data-arr="${i}" data-v="0" aria-pressed="${!on}"${s.ps?" disabled":""}><span class="em" aria-hidden="true">🚫 </span>לא מגיע</button></div>
       <small class="dwhy">${s.ps?"מושהה – משנים ב־✏️":on?"הלקוחות רואים אותו באתר":"מוסתר מהלקוחות השבוע"}</small></div>
     ${formBox(s,i)}</div>`}
 /* שמירה מיידית של שדות של ספק אחד בלבד (שאר השינויים שלא נשמרו לא נוגעים) */
