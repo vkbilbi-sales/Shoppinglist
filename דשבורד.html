@@ -1480,9 +1480,9 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .nxbtn{font:inherit;font-size:.75rem;font-weight:700;border:1px solid #C9D6D4;background:#fff;color:#4A6E6B;border-radius:20px;padding:.2rem .6rem;cursor:pointer;white-space:nowrap}
 .nxbtn.on{background:#FFF1DC;border-color:#A35F0C;color:#7A4708}
 .ofslot{flex:1 1 100%;min-width:0;margin-top:.45rem;border:1px solid #C9D6D4;border-radius:10px;background:#fff}
-.ofslot>summary{cursor:pointer;font-weight:700;font-size:.9rem;padding:.5rem .6rem;color:#2E4A47;list-style-position:inside}
+.ofslot>summary{display:none;cursor:pointer;font-weight:700;font-size:.9rem;padding:.5rem .6rem;color:#2E4A47;list-style-position:inside}
 .ofslot>summary:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}
-.ofslot[open]>summary{border-bottom:1px solid #C9D6D4}
+.ofslot:not([open]){display:none}
 .ofslot-in{padding:.5rem}
 .ofslot .of-form{margin:0;border:0;padding:0}
 .ofslot .of-h,.ofslot .of-state{display:none}
@@ -1766,7 +1766,7 @@ function formBox(s,i){const K=fKind(s),x=FST[s.h],load=K.k==="site"&&(!x||x.load
   const err=K.k==="site"&&x&&x.err?`<p class="dnote warn">${x.err==="nokey"?"⚠️ כדי לפתוח/לסגור את הטופס עצמו צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\". באתר השינוי כבר עובד.":"⚠️ לא הצלחתי לבדוק את הטופס עצמו. אפשר לנסות שוב."}</p>`:"";
   const u=esc(s.url||"");
   const L="🔗 קישור ועריכה לטופס ההזמנה";
-  const extra=(K.k==="site"?`<button type="button" class="dbtn dmain" data-fed="${s.h}" data-furl="${u}">${L}</button>`
+  const extra=(K.k==="site"?`<button type="button" class="dbtn dmain" data-fed="${s.h}" data-furl="${u}" aria-controls="ofs-${s.h}" aria-expanded="${OFOPEN.has(s.h)}">${L} ${OFOPEN.has(s.h)?"▲":"▼"}</button>`
     :K.k==="mypips"?`<a class="dbtn dmain" href="${esc(K.mgr)}" target="_blank" rel="noopener">${L}</a>`
     :s.url?`<a class="dbtn dmain" href="${u}" target="_blank" rel="noopener">${L}</a>`:"")+(K.k==="mypips"?'<p class="dnote">פתוח/סגור צריך לשנות גם במייפיפס.</p>':K.k==="gform"?'<p class="dnote">פתוח/סגור צריך לשנות גם בגוגל פורמס.</p>':"");
   return `<div class="dbox" id="fbx-${s.h}"><span class="dlab">📝 טופס הזמנות</span>${st}
@@ -1816,9 +1816,9 @@ function ofPlace(){const A=DATA&&DATA.suppliers||[];const pk=ofPark();
 document.addEventListener("rk-forms-rendered",()=>{document.querySelectorAll(".ofslot .of-form, #of-park .of-form").forEach(n=>n.remove());ofPlace()});
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("ofslot"))return;const h=d.dataset.h;if(d.open)OFOPEN.add(h);else OFOPEN.delete(h)},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fed]");if(!b)return;const slot=document.getElementById("ofs-"+b.dataset.fed);
-  const ed=slot&&!slot.hidden&&slot.querySelector("[data-ed]");
+  const ed=slot&&!slot.hidden&&slot.querySelector(".of-form");
   if(!ed){if(b.dataset.furl)window.open(b.dataset.furl,"_blank","noopener");dMsg("פתחתי את הטופס. כדי לערוך אותו מכאן צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\".");return}
-  slot.open=true;OFOPEN.add(b.dataset.fed);const box=ed.nextElementSibling;if(!box||box.hidden)ed.click();(box||ed).scrollIntoView({behavior:"smooth",block:"start"})});
+  slot.open=!slot.open;if(slot.open){OFOPEN.add(b.dataset.fed);slot.scrollIntoView({behavior:"smooth",block:"nearest"})}else OFOPEN.delete(b.dataset.fed);b.setAttribute("aria-expanded",slot.open);b.textContent=b.textContent.replace(/[▲▼]\s*$/,slot.open?"▲":"▼")});
 function ofSlot(s){return `<details class="ofslot" id="ofs-${s.h}" data-h="${s.h}" hidden${OFOPEN.has(s.h)?" open":""}><summary>📋 הזמנות, לינקים ועריכת הטופס</summary><div class="ofslot-in"></div></details>`}
 function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("sup-q").value,A=DATA.suppliers||[];
   const L=A.map((s,i)=>({s,i})).filter(x=>supMatch(x.s,q));
