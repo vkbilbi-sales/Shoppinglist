@@ -1506,6 +1506,7 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .dnote{font-size:.75rem;color:#4A6E6B;margin:0}
 .dlinks{display:flex;flex-wrap:wrap;gap:.3rem;width:100%}
 .dbtn{font:inherit;font-size:.78rem;font-weight:700;border:1px solid #16868C;background:#E8F4F2;color:#0F5F63;border-radius:8px;padding:.35rem .5rem;text-decoration:none;cursor:pointer;min-height:34px;display:inline-flex;align-items:center;flex:1 1 auto;justify-content:center}
+.dbtn.dmain{width:100%;box-sizing:border-box;background:#16868C;color:#fff;font-size:.85rem;padding:.5rem .4rem;white-space:normal;text-align:center}
 .dbtn:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}.dnote.warn{color:#8A2F2F}
 .sup-close{font-weight:400;color:#4A6E6B;font-size:.8rem}
 .sup-row{flex-wrap:wrap}
@@ -1764,7 +1765,10 @@ function formBox(s,i){const K=fKind(s),x=FST[s.h],load=K.k==="site"&&(!x||x.load
   const st=load?'<span class="fst">⏳ בודקת…</span>':`<span class="fst ${n.open?"op":"cl"}">${n.open?"🟢 פתוח להזמנות":"🔒 סגור להזמנות"}</span>`;
   const err=K.k==="site"&&x&&x.err?`<p class="dnote warn">${x.err==="nokey"?"⚠️ כדי לפתוח/לסגור את הטופס עצמו צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\". באתר השינוי כבר עובד.":"⚠️ לא הצלחתי לבדוק את הטופס עצמו. אפשר לנסות שוב."}</p>`:"";
   const u=esc(s.url||"");
-  const extra=(s.url?`<div class="dlinks"><a class="dbtn" href="${u}" target="_blank" rel="noopener">🔗 קישור לטופס ההזמנות</a></div>`:"")+(K.k==="mypips"?'<p class="dnote">פתוח/סגור צריך לשנות גם במייפיפס.</p>':K.k==="gform"?'<p class="dnote">פתוח/סגור צריך לשנות גם בגוגל פורמס.</p>':"");
+  const L="🔗 קישור ועריכה לטופס ההזמנה";
+  const extra=(K.k==="site"?`<button type="button" class="dbtn dmain" data-fed="${s.h}" data-furl="${u}">${L}</button>`
+    :K.k==="mypips"?`<a class="dbtn dmain" href="${esc(K.mgr)}" target="_blank" rel="noopener">${L}</a>`
+    :s.url?`<a class="dbtn dmain" href="${u}" target="_blank" rel="noopener">${L}</a>`:"")+(K.k==="mypips"?'<p class="dnote">פתוח/סגור צריך לשנות גם במייפיפס.</p>':K.k==="gform"?'<p class="dnote">פתוח/סגור צריך לשנות גם בגוגל פורמס.</p>':"");
   return `<div class="dbox" id="fbx-${s.h}"><span class="dlab">📝 טופס הזמנות</span>${st}
     <div class="seg" role="group" aria-label="טופס הזמנות של ${esc(s.n)}"><button type="button" data-fo="${i}" data-v="open" aria-pressed="${!load&&n.open}"${load?" disabled":""}><span class="em" aria-hidden="true">🔓 </span>פתוח</button><button type="button" data-fo="${i}" data-v="closed" aria-pressed="${!load&&!n.open}"${load?" disabled":""}><span class="em" aria-hidden="true">🔒 </span>סגור</button></div>
     <small class="dwhy">${esc(why)}</small>${n.man&&!load?`<button type="button" class="dlnk" data-fo="${i}" data-v="auto">↩️ חזרה לשעות הקבועות</button>`:""}${err}${extra}</div>`}
@@ -1813,7 +1817,7 @@ document.addEventListener("rk-forms-rendered",()=>{document.querySelectorAll(".o
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("ofslot"))return;const h=d.dataset.h;if(d.open)OFOPEN.add(h);else OFOPEN.delete(h)},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fed]");if(!b)return;const slot=document.getElementById("ofs-"+b.dataset.fed);
   const ed=slot&&!slot.hidden&&slot.querySelector("[data-ed]");
-  if(!ed){dMsg("כדי לערוך את הטופס צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\", ואז הטופס יופיע כאן.");return}
+  if(!ed){if(b.dataset.furl)window.open(b.dataset.furl,"_blank","noopener");dMsg("פתחתי את הטופס. כדי לערוך אותו מכאן צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\".");return}
   slot.open=true;OFOPEN.add(b.dataset.fed);const box=ed.nextElementSibling;if(!box||box.hidden)ed.click();(box||ed).scrollIntoView({behavior:"smooth",block:"start"})});
 function ofSlot(s){return `<details class="ofslot" id="ofs-${s.h}" data-h="${s.h}" hidden${OFOPEN.has(s.h)?" open":""}><summary>📋 הזמנות, לינקים ועריכת הטופס</summary><div class="ofslot-in"></div></details>`}
 function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("sup-q").value,A=DATA.suppliers||[];
