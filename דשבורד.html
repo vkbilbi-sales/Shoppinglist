@@ -1485,7 +1485,7 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .ofslot:not([open]){display:none}
 .ofslot-in{padding:.5rem}
 .ofslot .of-form{margin:0;border:0;padding:0}
-.ofslot .of-h,.ofslot .of-state{display:none}
+.ofslot .of-h,.ofslot .of-state,.ofslot [data-ed]{display:none}
 .dual{flex:1 1 100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem;margin-top:.45rem}
 .sup-list .sup-row{border:2px solid #9FB3B0;border-radius:12px;padding:.55rem;margin-bottom:.6rem;background:#fff}
 .sup-list .sup-row.off{background:#F4F6F6}
@@ -1818,7 +1818,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.clas
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fed]");if(!b)return;const slot=document.getElementById("ofs-"+b.dataset.fed);
   const ed=slot&&!slot.hidden&&slot.querySelector(".of-form");
   if(!ed){if(b.dataset.furl)window.open(b.dataset.furl,"_blank","noopener");dMsg("פתחתי את הטופס. כדי לערוך אותו מכאן צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\".");return}
-  slot.open=!slot.open;if(slot.open){OFOPEN.add(b.dataset.fed);slot.scrollIntoView({behavior:"smooth",block:"nearest"})}else OFOPEN.delete(b.dataset.fed);b.setAttribute("aria-expanded",slot.open);b.textContent=b.textContent.replace(/[▲▼]\s*$/,slot.open?"▲":"▼")});
+  slot.open=!slot.open;if(slot.open){OFOPEN.add(b.dataset.fed);const eb=slot.querySelector("[data-ed]"),box=eb&&eb.nextElementSibling;if(eb&&box&&box.hidden)eb.click();slot.scrollIntoView({behavior:"smooth",block:"nearest"})}else OFOPEN.delete(b.dataset.fed);b.setAttribute("aria-expanded",slot.open);b.textContent=b.textContent.replace(/[▲▼]\s*$/,slot.open?"▲":"▼")});
 function ofSlot(s){return `<details class="ofslot" id="ofs-${s.h}" data-h="${s.h}" hidden${OFOPEN.has(s.h)?" open":""}><summary>📋 הזמנות, לינקים ועריכת הטופס</summary><div class="ofslot-in"></div></details>`}
 function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("sup-q").value,A=DATA.suppliers||[];
   const L=A.map((s,i)=>({s,i})).filter(x=>supMatch(x.s,q));
