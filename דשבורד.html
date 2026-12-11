@@ -208,7 +208,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   <!-- Order forms (Google Apps Script) — orders by pickup point, links for customers and sheets -->
   <div class="card" id="of-card">
     <div class="slabel">📋 טפסי הזמנה – סיכום כללי</div>
-    <p class="lk-p">כל טופס של ספק מופיע עכשיו <b>בכרטיס "🌱 ספקים השבוע", מתחת לשם הספק</b>: ההזמנות, הלינקים ועריכת הטופס. כאן נשארים הסיכום הכללי וטפסים שלא שייכים לאף ספק.</p>
+    <p class="lk-p">כל טופס של ספק מופיע עכשיו <b>בכרטיס "🌱 כל הספקים", מתחת לשם הספק</b>: ההזמנות, הלינקים ועריכת הטופס. כאן נשארים הסיכום הכללי וטפסים שלא שייכים לאף ספק.</p>
     <div id="of-login" hidden>
       <p class="lk-p">כדי לראות את ההזמנות צריך את המפתח הפרטי של מרכז הטפסים (פעם אחת בכל מכשיר). המפתח נשמר רק במכשיר הזה.</p>
       <div style="display:flex;gap:.5rem"><input id="of-key" type="password" placeholder="מפתח" style="flex:1;padding:.6rem;border:1.5px solid var(--border);border-radius:10px;font:inherit" aria-label="מפתח פרטי"><button class="btn bt" type="button" id="of-save">שמירה</button></div>
@@ -428,7 +428,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const txt = st.closed ? "🔒 הטופס סגור להזמנות" : "🟢 הטופס פתוח להזמנות";
         const why = man ? " (ידני – " + (man === "closed" ? "סגרת" : "פתחת") + ")" : " (לפי השעות הקבועות)";
         el.innerHTML = '<span class="of-stt ' + (st.closed ? "cl" : "op") + '">' + txt + '<small>' + why + '</small></span>' +
-          '<small style="display:block;color:#4A6E6B">פותחים/סוגרים בכרטיס "🌱 ספקים השבוע", ליד "מגיע השבוע".</small>';
+          '<small style="display:block;color:#4A6E6B">פותחים/סוגרים בכרטיס "🌱 כל הספקים", ליד "מגיע השבוע".</small>';
         el.querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => {
           const v = b.getAttribute("data-sv");
           if (v === "closed" && !confirm("לסגור עכשיו את הטופס של " + f.name + "?\nלקוחות לא יוכלו להזמין עד שתפתחי אותו או תחזירי לשעות הקבועות.")) return;
@@ -944,7 +944,8 @@ load();
 
   <!-- Suppliers this week: status, search, quick add -->
   <div class="card" id="sups-card">
-    <div class="slabel">🌱 ספקים השבוע — מי מגיע</div>
+    <div class="slabel">🌱 כל הספקים — מי מגיע השבוע</div>
+    <p class="lk-p" id="sup-cnt" style="font-weight:700"></p>
     <p class="lk-p"><b>לכל ספק שני כפתורים, והם נשמרים מיד (בלי "שמירה"):</b><br>🌱 <b>באתר השבוע</b> – מגיע / לא מגיע. ספק שלא מגיע מוסתר מהלקוחות.<br>📝 <b>טופס הזמנות</b> – פתוח / סגור. ספק יכול להופיע באתר עם טופס סגור (למשל עד שמתקנים מוצרים). "↩️ חזרה לשעות הקבועות" מבטל שינוי ידני.<br>ספק שמגיע בשבוע הבא: לוחצים "⏳ שבוע הבא" והוא יוצג באפור. הרשימה מסודרת אוטומטית לפי שעת הסגירה, מהמוקדמת למאוחרת. אם גוררים ב־⠿, נשמר הסדר שלך. ספק שהפסקת לעבוד איתו מוחקים ב־🗑. בסוף לוחצים "שמירה".</p>
     <div class="sup-tools"><span id="sup-mode" class="lk-p"></span><button type="button" class="nxbtn" id="sup-auto">↺ סידור לפי שעת סגירה</button></div>
     <label class="sq-lab" for="sup-q">חיפוש ספק</label>
@@ -1821,7 +1822,9 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   slot.open=!slot.open;if(slot.open){OFOPEN.add(b.dataset.fed);const eb=slot.querySelector("[data-ed]"),box=eb&&eb.nextElementSibling;if(eb&&box&&box.hidden)eb.click();slot.scrollIntoView({behavior:"smooth",block:"nearest"})}else OFOPEN.delete(b.dataset.fed);b.setAttribute("aria-expanded",slot.open);b.textContent=b.textContent.replace(/[▲▼]\s*$/,slot.open?"▲":"▼")});
 function ofSlot(s){return `<details class="ofslot" id="ofs-${s.h}" data-h="${s.h}" hidden${OFOPEN.has(s.h)?" open":""}><summary>📋 הזמנות, לינקים ועריכת הטופס</summary><div class="ofslot-in"></div></details>`}
 function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("sup-q").value,A=DATA.suppliers||[];
-  const L=A.map((s,i)=>({s,i})).filter(x=>supMatch(x.s,q));
+  const g0=s=>s.ps?4:s.o?(fNow(s).open?0:1):s.nx?2:3;   // מגיע+פתוח למעלה, מגיע+סגור אחריו, לא מגיע למטה (רק בתצוגה)
+  const L=A.map((s,i)=>({s,i})).filter(x=>supMatch(x.s,q)).sort((a,b)=>(g0(a.s)-g0(b.s))||(a.i-b.i));
+  const nOn=A.filter(s=>s.o&&!s.ps).length;if($("sup-cnt"))$("sup-cnt").textContent=`${A.length} ספקים · ${nOn} מגיעים השבוע · ${A.length-nOn} לא מגיעים`;
   $("sup-list").innerHTML=L.length?L.map(({s,i})=>`<div class="aitem sup-row${SUPCH.has(s.h)||SUPADD.has(s.h)?" ch":""}${!s.o?" off":""}${s.ps?" ps":""}" data-i="${i}" data-h="${s.h}">
       <span class="drag-handle grip" aria-hidden="true" title="גרירה לשינוי סדר">⠿</span>
       <span class="aitem-name">${esc(s.n||"ספק חדש")}<small class="sup-close">${s.cd!==null&&s.cd!==undefined&&s.cd!==""?" · נסגר "+DAYS[+s.cd]+(s.ct?" "+esc(s.ct):""):""}</small></span>
