@@ -1503,7 +1503,10 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .fst{font-size:.85rem;font-weight:700}.fst.op{color:#1E6B47}.fst.cl{color:#8A2F2F}
 .dwhy{font-size:.75rem;color:#4A6E6B}
 .dlnk{font:inherit;font-size:.78rem;font-weight:700;background:none;border:0;color:#7A4708;text-decoration:underline;cursor:pointer;padding:0}
-.dnote{font-size:.75rem;color:#4A6E6B;margin:0}.dnote.warn{color:#8A2F2F}
+.dnote{font-size:.75rem;color:#4A6E6B;margin:0}
+.dlinks{display:flex;flex-wrap:wrap;gap:.3rem;width:100%}
+.dbtn{font:inherit;font-size:.78rem;font-weight:700;border:1px solid #16868C;background:#E8F4F2;color:#0F5F63;border-radius:8px;padding:.35rem .5rem;text-decoration:none;cursor:pointer;min-height:34px;display:inline-flex;align-items:center;flex:1 1 auto;justify-content:center}
+.dbtn:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}.dnote.warn{color:#8A2F2F}
 .sup-close{font-weight:400;color:#4A6E6B;font-size:.8rem}
 .sup-row{flex-wrap:wrap}
 .sup-row.off .aitem-name{color:#5F7775}
@@ -1760,7 +1763,11 @@ function formBox(s,i){const K=fKind(s),x=FST[s.h],load=K.k==="site"&&(!x||x.load
   const why=load?"":n.man?"שינוי ידני שלך – נשאר עד שתחזירי לשעות הקבועות":(ca?"לפי השעות הקבועות · נסגר "+qWhen(ca):(s.o?"אין שעת סגירה קבועה":"הספק לא מגיע השבוע"));
   const st=load?'<span class="fst">⏳ בודקת…</span>':`<span class="fst ${n.open?"op":"cl"}">${n.open?"🟢 פתוח להזמנות":"🔒 סגור להזמנות"}</span>`;
   const err=K.k==="site"&&x&&x.err?`<p class="dnote warn">${x.err==="nokey"?"⚠️ כדי לפתוח/לסגור את הטופס עצמו צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\". באתר השינוי כבר עובד.":"⚠️ לא הצלחתי לבדוק את הטופס עצמו. אפשר לנסות שוב."}</p>`:"";
-  const extra=K.k==="mypips"?`<p class="dnote">לשנות גם במייפיפס: <a href="${esc(K.mgr)}" target="_blank" rel="noopener">לחנות ↗</a></p>`:K.k==="gform"?'<p class="dnote">טופס גוגל: את קבלת התשובות עצמה פותחים/סוגרים בגוגל פורמס.</p>':"";
+  const u=esc(s.url||"");
+  const extra=K.k==="mypips"?`<div class="dlinks"><a class="dbtn" href="${esc(K.mgr)}" target="_blank" rel="noopener">⚙️ ניהול החנות</a><a class="dbtn" href="${u}" target="_blank" rel="noopener">🔗 החנות ללקוחות</a></div><p class="dnote">פתוח/סגור צריך לשנות גם בניהול החנות במייפיפס.</p>`
+    :K.k==="site"?`<div class="dlinks"><button type="button" class="dbtn" data-fed="${s.h}">✏️ עריכת הטופס</button><a class="dbtn" href="${u}" target="_blank" rel="noopener">🔗 הטופס ללקוחות</a></div>`
+    :K.k==="gform"?`<div class="dlinks"><a class="dbtn" href="${u}" target="_blank" rel="noopener">🔗 טופס גוגל</a></div><p class="dnote">את קבלת התשובות פותחים/סוגרים בגוגל פורמס.</p>`
+    :(s.url?`<div class="dlinks"><a class="dbtn" href="${u}" target="_blank" rel="noopener">🔗 קישור להזמנה</a></div>`:"");
   return `<div class="dbox" id="fbx-${s.h}"><span class="dlab">📝 טופס הזמנות</span>${st}
     <div class="seg" role="group" aria-label="טופס הזמנות של ${esc(s.n)}"><button type="button" data-fo="${i}" data-v="open" aria-pressed="${!load&&n.open}"${load?" disabled":""}><span class="em" aria-hidden="true">🔓 </span>פתוח</button><button type="button" data-fo="${i}" data-v="closed" aria-pressed="${!load&&!n.open}"${load?" disabled":""}><span class="em" aria-hidden="true">🔒 </span>סגור</button></div>
     <small class="dwhy">${esc(why)}</small>${n.man&&!load?`<button type="button" class="dlnk" data-fo="${i}" data-v="auto">↩️ חזרה לשעות הקבועות</button>`:""}${err}${extra}</div>`}
@@ -1807,6 +1814,10 @@ function ofPlace(){const A=DATA&&DATA.suppliers||[];const pk=ofPark();
     if(slot){slot.querySelector(".ofslot-in").appendChild(n);slot.hidden=false}else if(s){pk.appendChild(n)}else if(n.parentNode===pk){const L=document.getElementById("of-list");if(L)L.appendChild(n)}})}
 document.addEventListener("rk-forms-rendered",()=>{document.querySelectorAll(".ofslot .of-form, #of-park .of-form").forEach(n=>n.remove());ofPlace()});
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("ofslot"))return;const h=d.dataset.h;if(d.open)OFOPEN.add(h);else OFOPEN.delete(h)},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fed]");if(!b)return;const slot=document.getElementById("ofs-"+b.dataset.fed);
+  const ed=slot&&!slot.hidden&&slot.querySelector("[data-ed]");
+  if(!ed){dMsg("כדי לערוך את הטופס צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\", ואז הטופס יופיע כאן.");return}
+  slot.open=true;OFOPEN.add(b.dataset.fed);const box=ed.nextElementSibling;if(!box||box.hidden)ed.click();(box||ed).scrollIntoView({behavior:"smooth",block:"start"})});
 function ofSlot(s){return `<details class="ofslot" id="ofs-${s.h}" data-h="${s.h}" hidden${OFOPEN.has(s.h)?" open":""}><summary>📋 הזמנות, לינקים ועריכת הטופס</summary><div class="ofslot-in"></div></details>`}
 function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("sup-q").value,A=DATA.suppliers||[];
   const L=A.map((s,i)=>({s,i})).filter(x=>supMatch(x.s,q));
