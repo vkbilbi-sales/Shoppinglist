@@ -425,10 +425,9 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         if (!st) { el.innerHTML = '<span class="of-stt">⚠️ אי אפשר לפתוח/לסגור את הטופס הזה מכאן</span>'; return; }
         const man = st.manual || "";
         const txt = st.closed ? "🔒 הטופס סגור להזמנות" : "🟢 הטופס פתוח להזמנות";
-        const why = man ? " (ידני – " + (man === "closed" ? "סגרת" : "פתחת") + " מהדשבורד)" : " (לפי השעות הקבועות)";
+        const why = man ? " (ידני – " + (man === "closed" ? "סגרת" : "פתחת") + ")" : " (לפי השעות הקבועות)";
         el.innerHTML = '<span class="of-stt ' + (st.closed ? "cl" : "op") + '">' + txt + '<small>' + why + '</small></span>' +
-          (st.closed ? '<button type="button" class="btn bt" data-sv="open">🔓 לפתוח עכשיו</button>' : '<button type="button" class="btn of-x2" data-sv="closed">🔒 לסגור עכשיו</button>') +
-          (man ? '<button type="button" class="btn of-lb" data-sv="auto">↩️ חזרה לשעות הקבועות</button>' : '');
+          '<small style="display:block;color:#4A6E6B">פותחים/סוגרים בכרטיס "🌱 ספקים השבוע", ליד "מגיע השבוע".</small>';
         el.querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => {
           const v = b.getAttribute("data-sv");
           if (v === "closed" && !confirm("לסגור עכשיו את הטופס של " + f.name + "?\nלקוחות לא יוכלו להזמין עד שתפתחי אותו או תחזירי לשעות הקבועות.")) return;
@@ -944,7 +943,7 @@ load();
   <!-- Suppliers this week: status, search, quick add -->
   <div class="card" id="sups-card">
     <div class="slabel">🌱 ספקים השבוע — מי מגיע</div>
-    <p class="lk-p">מדליקים את המתג לכל ספק שמגיע השבוע. ספק שלא מגיע מוסתר מהלקוחות, ואם הוא מגיע בשבוע הבא לוחצים "⏳ שבוע הבא" והוא יוצג באפור. הרשימה מסודרת אוטומטית לפי שעת הסגירה, מהמוקדמת למאוחרת. אם גוררים ב־⠿, נשמר הסדר שלך. ספק שהפסקת לעבוד איתו מוחקים ב־🗑. בסוף לוחצים "שמירה".</p>
+    <p class="lk-p"><b>לכל ספק שני כפתורים, והם נשמרים מיד (בלי "שמירה"):</b><br>🌱 <b>באתר השבוע</b> – מגיע / לא מגיע. ספק שלא מגיע מוסתר מהלקוחות.<br>📝 <b>טופס הזמנות</b> – פתוח / סגור. ספק יכול להופיע באתר עם טופס סגור (למשל עד שמתקנים מוצרים). "↩️ חזרה לשעות הקבועות" מבטל שינוי ידני.<br>ספק שמגיע בשבוע הבא: לוחצים "⏳ שבוע הבא" והוא יוצג באפור. הרשימה מסודרת אוטומטית לפי שעת הסגירה, מהמוקדמת למאוחרת. אם גוררים ב־⠿, נשמר הסדר שלך. ספק שהפסקת לעבוד איתו מוחקים ב־🗑. בסוף לוחצים "שמירה".</p>
     <div class="sup-tools"><span id="sup-mode" class="lk-p"></span><button type="button" class="nxbtn" id="sup-auto">↺ סידור לפי שעת סגירה</button></div>
     <label class="sq-lab" for="sup-q">חיפוש ספק</label>
     <input id="sup-q" class="sq" type="search" placeholder="כותבים שם ספק…" autocomplete="off">
@@ -1478,6 +1477,21 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .nxbtn{font:inherit;font-size:.75rem;font-weight:700;border:1px solid #C9D6D4;background:#fff;color:#4A6E6B;border-radius:20px;padding:.2rem .6rem;cursor:pointer;white-space:nowrap}
 .nxbtn.on{background:#FFF1DC;border-color:#A35F0C;color:#7A4708}
+.dual{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.45rem}
+@media(max-width:560px){.dual{grid-template-columns:1fr}}
+.dbox{border:1px solid #C9D6D4;border-radius:10px;padding:.45rem .55rem;background:#FAFDFC;display:flex;flex-direction:column;gap:.3rem;align-items:flex-start}
+.dlab{font-size:.8rem;font-weight:700;color:#2E4A47}
+.seg{display:inline-flex;border:1px solid #9FB3B0;border-radius:20px;overflow:hidden}
+.seg button{font:inherit;font-size:.85rem;font-weight:700;border:0;background:#fff;color:#2E4A47;padding:.35rem .8rem;cursor:pointer;min-height:36px}
+.seg button+button{border-inline-start:1px solid #9FB3B0}
+.seg button[aria-pressed="true"]{background:#1E6B47;color:#fff}
+.seg button[data-v="closed"][aria-pressed="true"],.seg button[data-v="0"][aria-pressed="true"]{background:#8A2F2F;color:#fff}
+.seg button:focus-visible,.dlnk:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}
+.seg button:disabled{opacity:.6;cursor:default}
+.fst{font-size:.85rem;font-weight:700}.fst.op{color:#1E6B47}.fst.cl{color:#8A2F2F}
+.dwhy{font-size:.75rem;color:#4A6E6B}
+.dlnk{font:inherit;font-size:.78rem;font-weight:700;background:none;border:0;color:#7A4708;text-decoration:underline;cursor:pointer;padding:0}
+.dnote{font-size:.75rem;color:#4A6E6B;margin:0}.dnote.warn{color:#8A2F2F}
 .sup-close{font-weight:400;color:#4A6E6B;font-size:.8rem}
 .sup-row{flex-wrap:wrap}
 .sup-row.off .aitem-name{color:#5F7775}
@@ -1524,7 +1538,7 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 <script type="module">
 // Order of suppliers and posts on the customer page: reads/writes the same "site5" data as new.html#admin
 import { getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 const app=getApps()[0];
 const db=getDatabase(app);
 await window.__authReady;
@@ -1658,7 +1672,7 @@ function ksField(val,attrs){val=val||"";const pre=KS_PRE.some(([v])=>v===val),e=
 document.addEventListener("change",ev=>{const sel=ev.target.closest&&ev.target.closest(".ks-sel");if(!sel)return;const t=sel.parentNode.querySelector(".ks-txt");
   if(sel.value==="__c"){t.hidden=false;if(KS_PRE.some(([v])=>v===t.value))t.value="";t.dispatchEvent(new Event("input",{bubbles:true}));t.focus()}
   else{t.hidden=true;t.value=sel.value;t.dispatchEvent(new Event("input",{bubbles:true}))}});
-const SUPFIELDS=["ov","ps","fq","na","o","nx","n","url","c","cd","ct","d","p","pl","img","cov","ks","ksd","tags","spl","pts"];
+const SUPFIELDS=["fo","ov","ps","fq","na","o","nx","n","url","c","cd","ct","d","p","pl","img","cov","ks","ksd","tags","spl","pts"];
 const DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const PICS=new Map();
 function picSrc(v){v=String(v||"");if(/^(https:\/\/|img\/)/.test(v))return v;const m=v.match(/^fb:([A-Za-z0-9_-]+)$/);if(!m)return "";
@@ -1692,15 +1706,91 @@ function dTxt(dt){return "יום "+DAYS[dt.getUTCDay()]+" "+dt.getUTCDate()+"."+
 function curWk(){const D=dDist();return wkIdx(D.y,D.mo,D.d)}
 function ovOn(s){return !!(s.ov&&s.ov.w===curWk())}
 function applyFreqD(){const cur=curWk();(DATA.suppliers||[]).forEach(s=>{if(s.ps){s.o=0;s.nx=0;return}const r=freqNext(s);if(r){if(s.ov&&s.ov.w===cur){s.o=s.ov.o?1:0;s.nx=0;return}s.o=r.now?1:0;s.nx=!r.now&&r.w===1?1:0}})}
+
+// ---- שני מתגים לכל ספק, באותו מקום: (1) מגיע השבוע / לא מגיע באתר  (2) טופס פתוח / סגור להזמנות. נשמרים מיד, בלי "שמירה" ----
+const QTZ="Asia/Jerusalem";
+function qOff(ms){const v=new Intl.DateTimeFormat("en-US",{timeZone:QTZ,timeZoneName:"shortOffset"}).formatToParts(new Date(ms)).find(x=>x.type==="timeZoneName").value;const m=v.match(/GMT([+-]\d+)(?::(\d+))?/);return m?(+m[1])*60+(m[1][0]==="-"?-1:1)*(+(m[2]||0)):120}
+function qDate(y,mo,d,h,mi){const g=Date.UTC(y,mo,d,h,mi);return g-qOff(g)*60000}
+function qParts(ms){const o={};new Intl.DateTimeFormat("en-US",{timeZone:QTZ,year:"numeric",month:"numeric",day:"numeric",weekday:"short",hour:"numeric",hour12:false}).formatToParts(new Date(ms)).forEach(x=>o[x.type]=x.value);return{y:+o.year,mo:+o.month-1,d:+o.day,wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday)}}
+function qDist(){const now=Date.now(),p=qParts(now);let add=(3-p.wd+7)%7;if(qDate(p.y,p.mo,p.d+add,21,0)<=now)add+=7;let D={y:p.y,mo:p.mo,d:p.d+add,wd:3};
+  const sp=String(DATA.distDate||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);if(sp){const y=+sp[1],mo=+sp[2]-1,d=+sp[3],end=qDate(y,mo,d,21,0);if(end>now&&end<=now+14*864e5&&end<=qDate(D.y,D.mo,D.d,21,0)+7*864e5)D={y,mo,d,wd:new Date(Date.UTC(y,mo,d)).getUTCDay()}}return D}
+/* שעת הסגירה הקבועה – אותו חישוב כמו באתר */
+function qCloseAt(s){const D=qDist();
+  if(s.o&&/^\d{4}-\d{2}-\d{2}$/.test(s.ud||"")){const[y,m,d]=s.ud.split("-").map(Number),[h2,m2]=(s.ct||"23:59").split(":").map(Number);return qDate(y,m-1,d,h2,m2||0)}
+  if(!s.o||s.cd===null||s.cd===undefined||s.cd==="")return null;
+  const[hh,mm]=(s.ct||"00:00").split(":").map(Number),off=(+s.cd)-(D.wd??3);
+  if(s.f){const p=qParts(Date.now());let add=((+s.cd)-p.wd+7)%7,x=qDate(p.y,p.mo,p.d+add,hh,mm||0);if(x<=Date.now())x=qDate(p.y,p.mo,p.d+add+7,hh,mm||0);return x}
+  if(off>0){const t0=qDate(D.y,D.mo,D.d-7+off,hh,mm||0);if(t0>Date.now())return t0}
+  return qDate(D.y,D.mo,D.d+off,hh,mm||0)}
+function qAutoOpen(s){if(s.ao&&s.o)return true;const x=qCloseAt(s);return !!x&&x>Date.now()}
+function qWhen(ms){const p=qParts(ms);return "יום "+DAYS[p.wd]+" "+new Intl.DateTimeFormat("he-IL",{timeZone:QTZ,hour:"2-digit",minute:"2-digit"}).format(new Date(ms))}
+/* איזה סוג טופס: טופס באתר שלנו / חנות מייפיפס / טופס גוגל */
+function fKind(s){const u=String(s.url||"");let m=u.match(/form\.html\?(?:[^#]*&)?f=([\w-]+)/);if(m)return{k:"site",id:m[1]};
+  m=u.match(/mypips\.app\/([\w-]+)/i);if(m)return{k:"mypips",mgr:"https://mypips.app/"+m[1]+"/manager"};
+  m=u.match(/^https?:\/\/([\w-]+)\.mypips\.app/i);if(m)return{k:"mypips",mgr:"https://mypips.app/"+m[1]+"/manager"};
+  if(/forms\.gle|docs\.google\.com\/forms/.test(u))return{k:"gform"};return{k:"other"}}
+let FAPI=null,FKEY=null;const FST={};   // FST[h] = {st:{closed,manual}} | {loading:1} | {err:1}
+async function fapiLoad(){if(FAPI)return FAPI;try{const tx=await fetch("form.html?t="+Date.now(),{cache:"no-store"}).then(r=>r.text());const o={};
+  for(const m of tx.matchAll(/\n\s*([\w-]+):\s*\{\s*api:\s*"([^"]+)"/g))o[m[1]]=m[2];FAPI=o}catch(e){FAPI={}}return FAPI}
+async function fkeyGet(){if(FKEY)return FKEY;try{FKEY=localStorage.getItem("rk-forms-key")||""}catch(e){FKEY=""}
+  if(!FKEY){try{FKEY=(await get(ref(db,"adm5/hubKey"))).val()||""}catch(e){}}return FKEY}
+async function fState(s,v){const K=fKind(s);if(K.k!=="site")return null;const api=(await fapiLoad())[K.id],key=await fkeyGet();if(!api)throw new Error("noapi");if(!key)throw new Error("nokey");
+  const j=await fetch(api+"?api=state&k="+encodeURIComponent(key)+(v?"&v="+v:""),{credentials:"omit"}).then(r=>r.json());if(!j.ok)throw new Error(j.error||"");return j.data}
+function fLoad(s){if(fKind(s).k!=="site"||FST[s.h])return;FST[s.h]={loading:1};
+  fState(s,"").then(st=>{FST[s.h]={st}},e=>{FST[s.h]={err:e&&e.message||"x"}}).then(()=>{const b=document.getElementById("fbx-"+s.h);if(b){const i=(DATA.suppliers||[]).indexOf(s);if(i>=0)b.outerHTML=formBox(s,i)}})}
+/* מצב הטופס כפי שהלקוחות רואים אותו */
+function fNow(s){const K=fKind(s),x=FST[s.h];
+  if(K.k==="site"&&x&&x.st)return{open:!x.st.closed,man:!!(x.st.manual||s.fo)};
+  if(s.fo==="open")return{open:true,man:true};if(s.fo==="closed")return{open:false,man:true};return{open:qAutoOpen(s),man:false}}
+function formBox(s,i){const K=fKind(s),x=FST[s.h],load=K.k==="site"&&(!x||x.loading);
+  if(K.k==="site"&&!x)fLoad(s);
+  const n=fNow(s),ca=qCloseAt(s);
+  const why=load?"":n.man?"שינוי ידני שלך – נשאר עד שתחזירי לשעות הקבועות":(ca?"לפי השעות הקבועות · נסגר "+qWhen(ca):(s.o?"אין שעת סגירה קבועה":"הספק לא מגיע השבוע"));
+  const st=load?'<span class="fst">⏳ בודקת…</span>':`<span class="fst ${n.open?"op":"cl"}">${n.open?"🟢 פתוח להזמנות":"🔒 סגור להזמנות"}</span>`;
+  const err=K.k==="site"&&x&&x.err?`<p class="dnote warn">${x.err==="nokey"?"⚠️ כדי לפתוח/לסגור את הטופס עצמו צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\". באתר השינוי כבר עובד.":"⚠️ לא הצלחתי לבדוק את הטופס עצמו. אפשר לנסות שוב."}</p>`:"";
+  const extra=K.k==="mypips"?`<p class="dnote">במייפיפס צריך לפתוח/לסגור גם בחנות עצמה: <a href="${esc(K.mgr)}" target="_blank" rel="noopener">לניהול החנות ↗</a></p>`:K.k==="gform"?'<p class="dnote">טופס גוגל: את קבלת התשובות עצמה פותחים/סוגרים בגוגל פורמס.</p>':"";
+  return `<div class="dbox" id="fbx-${s.h}"><span class="dlab">📝 טופס הזמנות</span>${st}
+    <div class="seg" role="group" aria-label="טופס הזמנות של ${esc(s.n)}"><button type="button" data-fo="${i}" data-v="open" aria-pressed="${!load&&n.open}"${load?" disabled":""}>🔓 פתוח</button><button type="button" data-fo="${i}" data-v="closed" aria-pressed="${!load&&!n.open}"${load?" disabled":""}>🔒 סגור</button></div>
+    <small class="dwhy">${esc(why)}</small>${n.man&&!load?`<button type="button" class="dlnk" data-fo="${i}" data-v="auto">↩️ חזרה לשעות הקבועות</button>`:""}${err}${extra}</div>`}
+function dualBox(s,i){const on=!!s.o;
+  return `<div class="dual">
+    <div class="dbox"><span class="dlab">🌱 באתר השבוע</span>
+      <div class="seg" role="group" aria-label="${esc(s.n)} באתר השבוע"><button type="button" data-arr="${i}" data-v="1" aria-pressed="${on}"${s.ps?" disabled":""}>✅ מגיע</button><button type="button" data-arr="${i}" data-v="0" aria-pressed="${!on}"${s.ps?" disabled":""}>🚫 לא מגיע</button></div>
+      <small class="dwhy">${s.ps?"מושהה – משנים ב־✏️":on?"הלקוחות רואים אותו באתר":"מוסתר מהלקוחות השבוע"}</small></div>
+    ${formBox(s,i)}</div>`}
+/* שמירה מיידית של שדות של ספק אחד בלבד (שאר השינויים שלא נשמרו לא נוגעים) */
+async function quickSave(s,keys){const live=(await get(ref(db,"site5/suppliers"))).val();const arr=Array.isArray(live)?live:Object.values(live||{});
+  const idx=Array.isArray(live)?arr.findIndex(x=>x&&x.h===s.h):-1;if(idx<0)throw new Error("new");
+  const u={};keys.forEach(k=>{u["site5/suppliers/"+idx+"/"+k]=s[k]===undefined?null:JSON.parse(JSON.stringify(s[k]))});const v=Date.now();u["site5/ver"]=v;
+  await update(ref(db),u);DATA.ver=v}
+function dMsg(m){$("sup-msg").textContent=m}
+function dFocus(s,sel){const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){const a=row.querySelector(sel);if(a)a.focus()}}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-arr]");if(!b)return;const s=DATA.suppliers[+b.dataset.arr];if(!s||s.ps)return;
+  const on=b.dataset.v==="1";if(!!s.o===on&&!(s.ov&&freqNext(s)))return;
+  const prev={o:s.o,nx:s.nx,ov:s.ov};const r=freqNext(s);
+  if(r){s.ov=(r.now===on)?null:{w:curWk(),o:on?1:0}}else{s.o=on?1:0;if(on)s.nx=0}
+  supsRender();dFocus(s,`[data-arr][data-v="${on?1:0}"]`);dMsg("שומרת…");
+  try{applyFreqD();await quickSave(s,["o","nx","ov"]);dMsg(`נשמר ✓ ${s.n}: ${on?"מגיע השבוע – מופיע באתר":"לא מגיע השבוע – מוסתר מהלקוחות"}.`);render()}
+  catch(err){Object.assign(s,prev);supsRender();dMsg(err&&err.message==="new"?"ספק חדש – קודם לוחצים \"שמירה\" למטה, ואז אפשר להשתמש בכפתורים.":"השמירה לא הצליחה. בדקי את החיבור ונסי שוב.")}});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-fo]");if(!b)return;const s=DATA.suppliers[+b.dataset.fo];if(!s)return;const v=b.dataset.v;
+  if(v==="closed"&&!confirm("לסגור עכשיו את ההזמנות של "+s.n+"?\nזה נשאר סגור עד שתפתחי או תחזירי לשעות הקבועות."))return;
+  const prevFo=s.fo;s.fo=v==="auto"?null:v;const K=fKind(s);
+  document.querySelectorAll(`#fbx-${s.h} button`).forEach(x=>x.disabled=true);dMsg("שומרת…");
+  let formOk=true;
+  try{await quickSave(s,["fo"])}catch(err){s.fo=prevFo;supsRender();dMsg(err&&err.message==="new"?"ספק חדש – קודם לוחצים \"שמירה\" למטה.":"השמירה לא הצליחה. בדקי את החיבור ונסי שוב.");return}
+  if(K.k==="site"){try{FST[s.h]={st:await fState(s,v)}}catch(err){formOk=false;FST[s.h]={err:err&&err.message||"x"}}}
+  supsRender();dFocus(s,`[data-fo][data-v="${v==="auto"?(fNow(s).open?"open":"closed"):v}"]`);
+  const txt=v==="auto"?"חזר לשעות הקבועות":v==="open"?"פתוח להזמנות":"סגור להזמנות";
+  dMsg(`נשמר ✓ ${s.n}: ${txt}.`+(K.k==="mypips"?" לא לשכוח לשנות גם בחנות במייפיפס.":"")+(!formOk?" ⚠️ באתר זה עודכן, אבל הטופס עצמו לא – ראי את ההערה בכרטיס.":""))});
 function supsRender(){applyFreqD();if(!SUPEDIT)autoSort();const q=$("sup-q").value,A=DATA.suppliers||[];
   const L=A.map((s,i)=>({s,i})).filter(x=>supMatch(x.s,q));
   $("sup-list").innerHTML=L.length?L.map(({s,i})=>`<div class="aitem sup-row${SUPCH.has(s.h)||SUPADD.has(s.h)?" ch":""}${!s.o?" off":""}${s.ps?" ps":""}" data-i="${i}" data-h="${s.h}">
       <span class="drag-handle grip" aria-hidden="true" title="גרירה לשינוי סדר">⠿</span>
-      <label class="sw5"><input type="checkbox" data-on="${i}"${s.o?" checked":""}${s.ps?' disabled aria-describedby="fqn-'+i+'"':freqNext(s)?' aria-describedby="fqn-'+i+'"':""}><span class="sw5-t" aria-hidden="true"></span><span class="sr">מגיע השבוע: ${esc(s.n)}</span></label>
       <span class="aitem-name">${esc(s.n||"ספק חדש")}<small class="sup-close">${s.cd!==null&&s.cd!==undefined&&s.cd!==""?" · נסגר "+DAYS[+s.cd]+(s.ct?" "+esc(s.ct):""):""}</small></span>
-      ${s.ps?`<span class="atag pstag" id="fqn-${i}">⏸ מושהה</span>`:freqNext(s)?(()=>{const r=freqNext(s);return ovOn(s)?`<span class="atag fqtag${s.o?" on":""}" id="fqn-${i}">✋ השבוע: ${s.o?"מגיע":"לא מגיע"} (שינוי חד־פעמי) · <button type="button" class="ovreset" data-ovreset="${i}">ביטול</button></span>`:`<span class="atag fqtag${r.now?" on":""}" id="fqn-${i}">🔁 ${fqTxt(s.fq)} · ${r.now?"מגיע השבוע":r.date?"הבא: "+dTxt(r.date):"⚠ צריך לקבוע תאריך הבא"}</span>`})():s.o?'<span class="atag on">מגיע</span>':`<button type="button" class="nxbtn${s.nx?" on":""}" data-nx="${i}" aria-pressed="${s.nx?"true":"false"}">⏳ שבוע הבא</button>`}
+      ${s.ps?`<span class="atag pstag" id="fqn-${i}">⏸ מושהה</span>`:freqNext(s)?(()=>{const r=freqNext(s);return ovOn(s)?`<span class="atag fqtag${s.o?" on":""}" id="fqn-${i}">✋ השבוע: ${s.o?"מגיע":"לא מגיע"} (שינוי חד־פעמי) · <button type="button" class="ovreset" data-ovreset="${i}">ביטול</button></span>`:`<span class="atag fqtag${r.now?" on":""}" id="fqn-${i}">🔁 ${fqTxt(s.fq)} · ${r.now?"מגיע השבוע":r.date?"הבא: "+dTxt(r.date):"⚠ צריך לקבוע תאריך הבא"}</span>`})():s.o?'':`<button type="button" class="nxbtn${s.nx?" on":""}" data-nx="${i}" aria-pressed="${s.nx?"true":"false"}">⏳ שבוע הבא</button>`}
       <button type="button" class="delbtn" data-edit="${i}" aria-expanded="${SUPEDIT===s.h}" aria-label="עריכת ${esc(s.n)}">✏️</button>
       <button type="button" class="delbtn${SUPDELASK===s.h?" ask":""}" data-del="${i}" aria-label="מחיקת ${esc(s.n)}">${SUPDELASK===s.h?"למחוק? לחצי שוב":"🗑"}</button>
+      ${dualBox(s,i)}
       ${SUPEDIT===s.h?`<div class="sup-edit lk-pick">
         <label>שם הספק<input type="text" data-ef="n" data-ei="${i}" value="${esc(s.n||"")}"></label>
         <label>קישור לחנות או לטופס<input type="url" dir="ltr" data-ef="url" data-ei="${i}" value="${esc(s.url||"")}"></label>
