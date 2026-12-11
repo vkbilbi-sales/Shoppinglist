@@ -1764,10 +1764,7 @@ function formBox(s,i){const K=fKind(s),x=FST[s.h],load=K.k==="site"&&(!x||x.load
   const st=load?'<span class="fst">⏳ בודקת…</span>':`<span class="fst ${n.open?"op":"cl"}">${n.open?"🟢 פתוח להזמנות":"🔒 סגור להזמנות"}</span>`;
   const err=K.k==="site"&&x&&x.err?`<p class="dnote warn">${x.err==="nokey"?"⚠️ כדי לפתוח/לסגור את הטופס עצמו צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\". באתר השינוי כבר עובד.":"⚠️ לא הצלחתי לבדוק את הטופס עצמו. אפשר לנסות שוב."}</p>`:"";
   const u=esc(s.url||"");
-  const extra=K.k==="mypips"?`<div class="dlinks"><a class="dbtn" href="${esc(K.mgr)}" target="_blank" rel="noopener">⚙️ ניהול החנות</a><a class="dbtn" href="${u}" target="_blank" rel="noopener">🔗 החנות ללקוחות</a></div><p class="dnote">פתוח/סגור צריך לשנות גם בניהול החנות במייפיפס.</p>`
-    :K.k==="site"?`<div class="dlinks"><button type="button" class="dbtn" data-fed="${s.h}">✏️ עריכת הטופס</button><a class="dbtn" href="${u}" target="_blank" rel="noopener">🔗 הטופס ללקוחות</a></div>`
-    :K.k==="gform"?`<div class="dlinks"><a class="dbtn" href="${u}" target="_blank" rel="noopener">🔗 טופס גוגל</a></div><p class="dnote">את קבלת התשובות פותחים/סוגרים בגוגל פורמס.</p>`
-    :(s.url?`<div class="dlinks"><a class="dbtn" href="${u}" target="_blank" rel="noopener">🔗 קישור להזמנה</a></div>`:"");
+  const extra=(s.url?`<div class="dlinks"><a class="dbtn" href="${u}" target="_blank" rel="noopener">🔗 קישור לטופס ההזמנות</a></div>`:"")+(K.k==="mypips"?'<p class="dnote">פתוח/סגור צריך לשנות גם במייפיפס.</p>':K.k==="gform"?'<p class="dnote">פתוח/סגור צריך לשנות גם בגוגל פורמס.</p>':"");
   return `<div class="dbox" id="fbx-${s.h}"><span class="dlab">📝 טופס הזמנות</span>${st}
     <div class="seg" role="group" aria-label="טופס הזמנות של ${esc(s.n)}"><button type="button" data-fo="${i}" data-v="open" aria-pressed="${!load&&n.open}"${load?" disabled":""}><span class="em" aria-hidden="true">🔓 </span>פתוח</button><button type="button" data-fo="${i}" data-v="closed" aria-pressed="${!load&&!n.open}"${load?" disabled":""}><span class="em" aria-hidden="true">🔒 </span>סגור</button></div>
     <small class="dwhy">${esc(why)}</small>${n.man&&!load?`<button type="button" class="dlnk" data-fo="${i}" data-v="auto">↩️ חזרה לשעות הקבועות</button>`:""}${err}${extra}</div>`}
