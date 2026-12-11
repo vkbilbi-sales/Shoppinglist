@@ -207,7 +207,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 
   <!-- Order forms (Google Apps Script) — orders by pickup point, links for customers and sheets -->
   <div class="card" id="of-card">
-    <div class="slabel">📋 טפסי הזמנה – הזמנות לפי נקודות</div>
+    <div class="slabel">📋 טפסי הזמנה – סיכום כללי</div>
+    <p class="lk-p">כל טופס של ספק מופיע עכשיו <b>בכרטיס "🌱 ספקים השבוע", מתחת לשם הספק</b>: ההזמנות, הלינקים ועריכת הטופס. כאן נשארים הסיכום הכללי וטפסים שלא שייכים לאף ספק.</p>
     <div id="of-login" hidden>
       <p class="lk-p">כדי לראות את ההזמנות צריך את המפתח הפרטי של מרכז הטפסים (פעם אחת בכל מכשיר). המפתח נשמר רק במכשיר הזה.</p>
       <div style="display:flex;gap:.5rem"><input id="of-key" type="password" placeholder="מפתח" style="flex:1;padding:.6rem;border:1.5px solid var(--border);border-radius:10px;font:inherit" aria-label="מפתח פרטי"><button class="btn bt" type="button" id="of-save">שמירה</button></div>
@@ -376,7 +377,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         : "<div>הזמנות פתוחות<b>" + fmt(d.sumCount) + "</b></div><div>סה\"כ ₪<b>" + fmt(d.sumTotal) + "</b></div><div>היום<b>" + fmt(d.sumToday) + "</b></div>";
       if (since) $("of-unreset").onclick = async () => { const r = Object.assign({}, RESET); delete r.at; delete r.sig; await saveReset(r.forms ? r : null); render(DATA); };
       $("of-list").innerHTML = d.forms.map((f0, i) => { const f = viewOf(f0), fr = RESET && RESET.forms && RESET.forms[fkey(f0)]; return (
-        '<div class="of-form" style="--ofc:' + esc(f.color) + '">' +
+        '<div class="of-form" data-fid="' + esc(formId(f.formUrl)) + '" data-furl="' + esc(f.formUrl) + '" style="--ofc:' + esc(f.color) + '">' +
         '<div class="of-h"><span aria-hidden="true">' + esc(f.emoji) + "</span>" + esc(f.name) + "</div>" +
         '<div class="of-sub">' + esc(f.note) + (f.last ? " · הזמנה אחרונה " + esc(f.last) : "") + "</div>" +
         (f.api ? '<div class="of-state" data-st="' + i + '"><span class="of-stt">⏳ בודקת אם הטופס פתוח…</span></div>' : '') +
@@ -531,6 +532,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const q = inp.value.trim();
         $("of-t" + inp.getAttribute("data-s")).querySelectorAll("tbody tr").forEach(tr => { tr.hidden = q && !tr.textContent.includes(q); });
       });
+      document.dispatchEvent(new CustomEvent("rk-forms-rendered"));   // כרטיס הספקים מעביר כל טופס אל מתחת לספק שלו
     }
 
     let DATA = null;
@@ -1477,6 +1479,13 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .nxbtn{font:inherit;font-size:.75rem;font-weight:700;border:1px solid #C9D6D4;background:#fff;color:#4A6E6B;border-radius:20px;padding:.2rem .6rem;cursor:pointer;white-space:nowrap}
 .nxbtn.on{background:#FFF1DC;border-color:#A35F0C;color:#7A4708}
+.ofslot{flex:1 1 100%;min-width:0;margin-top:.45rem;border:1px solid #C9D6D4;border-radius:10px;background:#fff}
+.ofslot>summary{cursor:pointer;font-weight:700;font-size:.9rem;padding:.5rem .6rem;color:#2E4A47;list-style-position:inside}
+.ofslot>summary:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}
+.ofslot[open]>summary{border-bottom:1px solid #C9D6D4}
+.ofslot-in{padding:.5rem}
+.ofslot .of-form{margin:0;border:0;padding:0}
+.ofslot .of-h,.ofslot .of-state{display:none}
 .dual{flex:1 1 100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem;margin-top:.45rem}
 .sup-list .sup-row{border:2px solid #9FB3B0;border-radius:12px;padding:.55rem;margin-bottom:.6rem;background:#fff}
 .sup-list .sup-row.off{background:#F4F6F6}
@@ -1785,7 +1794,21 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   supsRender();dFocus(s,`[data-fo][data-v="${v==="auto"?(fNow(s).open?"open":"closed"):v}"]`);
   const txt=v==="auto"?"חזר לשעות הקבועות":v==="open"?"פתוח להזמנות":"סגור להזמנות";
   dMsg(`נשמר ✓ ${s.n}: ${txt}.`+(K.k==="mypips"?" לא לשכוח לשנות גם בחנות במייפיפס.":"")+(!formOk?" ⚠️ באתר זה עודכן, אבל הטופס עצמו לא – ראי את ההערה בכרטיס.":""))});
-function supsRender(){applyFreqD();if(!SUPEDIT)autoSort();const q=$("sup-q").value,A=DATA.suppliers||[];
+
+// ---- הטפסים שבנינו מופיעים בתוך השורה של הספק (מועברים מכרטיס "טפסי הזמנה", עם כל הכפתורים שלהם) ----
+const OFOPEN=new Set();
+const uNorm=u=>String(u||"").trim().replace(/^https?:\/\//i,"").replace(/\/+$/,"").toLowerCase();
+function ofPark(){let pk=document.getElementById("of-park");if(!pk){pk=document.createElement("div");pk.id="of-park";pk.hidden=true;document.body.appendChild(pk)}
+  document.querySelectorAll(".ofslot .of-form").forEach(n=>pk.appendChild(n));return pk}
+function ofPlace(){const A=DATA&&DATA.suppliers||[];const pk=ofPark();
+  [...document.querySelectorAll("#of-list .of-form, #of-park .of-form")].forEach(n=>{const fid=n.dataset.fid,fu=uNorm(n.dataset.furl);
+    const s=A.find(x=>{const K=fKind(x);return (fid&&K.k==="site"&&K.id===fid)||(fu&&uNorm(x.url)===fu)});
+    const slot=s&&document.getElementById("ofs-"+s.h);
+    if(slot){slot.querySelector(".ofslot-in").appendChild(n);slot.hidden=false}else if(s){pk.appendChild(n)}else if(n.parentNode===pk){const L=document.getElementById("of-list");if(L)L.appendChild(n)}})}
+document.addEventListener("rk-forms-rendered",()=>{document.querySelectorAll(".ofslot .of-form, #of-park .of-form").forEach(n=>n.remove());ofPlace()});
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("ofslot"))return;const h=d.dataset.h;if(d.open)OFOPEN.add(h);else OFOPEN.delete(h)},true);
+function ofSlot(s){return `<details class="ofslot" id="ofs-${s.h}" data-h="${s.h}" hidden${OFOPEN.has(s.h)?" open":""}><summary>📋 הזמנות, לינקים ועריכת הטופס</summary><div class="ofslot-in"></div></details>`}
+function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("sup-q").value,A=DATA.suppliers||[];
   const L=A.map((s,i)=>({s,i})).filter(x=>supMatch(x.s,q));
   $("sup-list").innerHTML=L.length?L.map(({s,i})=>`<div class="aitem sup-row${SUPCH.has(s.h)||SUPADD.has(s.h)?" ch":""}${!s.o?" off":""}${s.ps?" ps":""}" data-i="${i}" data-h="${s.h}">
       <span class="drag-handle grip" aria-hidden="true" title="גרירה לשינוי סדר">⠿</span>
@@ -1794,6 +1817,7 @@ function supsRender(){applyFreqD();if(!SUPEDIT)autoSort();const q=$("sup-q").val
       <button type="button" class="delbtn" data-edit="${i}" aria-expanded="${SUPEDIT===s.h}" aria-label="עריכת ${esc(s.n)}">✏️</button>
       <button type="button" class="delbtn${SUPDELASK===s.h?" ask":""}" data-del="${i}" aria-label="מחיקת ${esc(s.n)}">${SUPDELASK===s.h?"למחוק? לחצי שוב":"🗑"}</button>
       ${dualBox(s,i)}
+      ${ofSlot(s)}
       ${SUPEDIT===s.h?`<div class="sup-edit lk-pick">
         <label>שם הספק<input type="text" data-ef="n" data-ei="${i}" value="${esc(s.n||"")}"></label>
         <label>קישור לחנות או לטופס<input type="url" dir="ltr" data-ef="url" data-ei="${i}" value="${esc(s.url||"")}"></label>
@@ -1827,7 +1851,7 @@ function supsRender(){applyFreqD();if(!SUPEDIT)autoSort();const q=$("sup-q").val
     :`<p class="lk-p">לא נמצא ספק בשם הזה. אפשר להוסיף אותו ב"+ הוספת ספק חדש".</p>`;
   const on=A.filter(s=>s.o).length,nx=A.filter(s=>!s.o&&s.nx).length,fqn=A.filter(s=>!s.o&&!s.nx&&freqNext(s)).length,ps=A.filter(s=>s.ps).length;
   $("sup-count").textContent=`${on} מגיעים השבוע מתוך ${A.length}`+(nx?` · ${nx} בשבוע הבא`:"")+(fqn?` · ${fqn} בהמשך לפי תדירות`:"")+(ps?` · ${ps} מושהים`:"");
-  $("sup-list").classList.toggle("searching",!!q.trim());supDirty()}
+  $("sup-list").classList.toggle("searching",!!q.trim());ofPlace();supDirty()}
 $("sup-q").addEventListener("input",supsRender);
 $("sup-auto").addEventListener("click",()=>{DATA.manualOrder=false;SUPORD=true;supsRender();render()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-edit]");if(!b)return;const s=DATA.suppliers[+b.dataset.edit];if(!s)return;
