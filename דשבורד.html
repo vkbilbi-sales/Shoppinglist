@@ -980,9 +980,10 @@ function emoOf(f){const s=supOf(f);return (s&&EMO[s.c])||"🛒🧺💚"}
 // הטופס כמו שהלקוח השאיר אותו – מקודד בתוך הלינק
 function pack(x,id){const d={n:x.name||"",p:x.phone||"",e:x.email||"",di:id};if(x.q)d.q=x.q;else if(x.items)d.it=x.items;if(x.fl)d.fl=x.fl;if(x.pt)d.pt=x.pt;
   return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-// לינק קצר ללקוח: מזהה הטיוטה + הכמויות בלבד (השם והטלפון כבר שמורים אצלו במכשיר)
 const qs=o=>Object.entries(o||{}).filter(([k,v])=>+v>0).map(([k,v])=>encodeURIComponent(k)+"~"+(+v)).join("_");
-function resumeUrl(x,f,id){let u=SITE+encodeURIComponent(f)+"&r="+encodeURIComponent(id);const q=qs(x.q),fl=qs(x.fl);if(q)u+="&q="+q;if(fl)u+="&fl="+fl;return u}
+// הלינק הקצר של הטופס (בוואטסאפ מופיע עם תמונה). מה שהלקוח בחר נשמר אצלו בטלפון, אז הטופס נפתח לו מאיפה שעצר
+const SHORT=["asia","eggs","erlich","hanoch","hummus","monka","napoli","noorz","protein","rosenberg"];
+function resumeUrl(x,f,id){return SHORT.includes(f)?"https://vkbilbi-sales.github.io/Shoppinglist/f/"+f+".html":SITE+encodeURIComponent(f)}
 function peekUrl(x,f,id){return SITE+encodeURIComponent(f)+"&peek=1&d="+pack(x,id)}
 function waMsg(x,f,id){const first=String(x.name||"").trim().split(/\s+/)[0]||"";
   return "היי "+first+",\nשמתי לב שלא סיימת את תהליך ההזמנה שלך בטופס ורציתי לעדכן אותך שניתן עדיין להשלים את ההזמנה ולהספיק להזמנות של השבוע.\nלפני סגירת הטופס. "+emoOf(f)+"\n\n*"+String(x.title||(supOf(f)||{}).n||"").trim()+"*\nלהמשך ההזמנה מאיפה שעצרת:\n"+resumeUrl(x,f,id)+"\n\nורד קיסר - רכישות כדאיות 💚"}

@@ -1094,6 +1094,8 @@ function loadMe() {
    ורד רואה את הטיוטות בדשבורד ("הזמנות שלא הושלמו") ויכולה לשלוח ללקוח וואטסאפ. אחרי שליחת ההזמנה הטיוטה נמחקת. */
 const DRAFT_URL = "https://saleslist-vered-default-rtdb.firebaseio.com/formdrafts/";
 const DRAFT_KEY = "rk-draft-" + FID;
+const SEL_KEY = "rk-dsel-" + FID;   // מה שהלקוח בחר ולא שלח – נשמר גם במכשיר, כדי שבפעם הבאה הטופס ייפתח מאיפה שעצר
+function localSel() { try { const d = JSON.parse(localStorage.getItem(SEL_KEY) || "null"); return d && Date.now() - (d.t || 0) < 7 * 864e5 ? d : null; } catch (e) { return null; } }
 let draftTouched = false, draftTimer = 0, draftPending = false;
 function draftId() {
   try {
@@ -1122,13 +1124,14 @@ function draftPut(keep) {
   const rec = draftRec(); if (!rec) return;
   const id = draftId(); if (!id) return;
   fetch(DRAFT_URL + encodeURIComponent(FID) + "/" + id + ".json", { method: "PUT", body: JSON.stringify(rec), keepalive: !!keep, credentials: "omit" }).catch(() => {});
+  try { localStorage.setItem(SEL_KEY, JSON.stringify({ n: rec.name, p: rec.phone, e: rec.email, q: rec.q, fl: rec.fl, pt: rec.pt, t: Date.now() })); } catch (e) {}
 }
 function draftSave() { clearTimeout(draftTimer); draftPending = true; draftTimer = setTimeout(() => draftPut(false), 1500); }
 function draftDrop() {
   clearTimeout(draftTimer); draftPending = false;
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
-    localStorage.removeItem(DRAFT_KEY);
+    localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(SEL_KEY);
     if (d && d.id) fetch(DRAFT_URL + encodeURIComponent(FID) + "/" + d.id + ".json", { method: "DELETE", keepalive: true, credentials: "omit" }).catch(() => {});
   } catch (e) {}
 }
@@ -1296,6 +1299,7 @@ $("cancelYes").onclick = async () => {
     render();
     if (ord) fillOrder(ord, token, !EDIT);
     else if (PRE) { if (PRE.short) loadMe(); fillDraft(PRE); if (PEEK) peekMode(); }
+    else if (!EDIT && localSel()) { forgetToken(); loadMe(); fillDraft(localSel()); const n = $("editNotice"); n.hidden = false; n.textContent = "🙂 המשכנו מאיפה שעצרת. אפשר לשנות ולשלוח."; }
     else { if (!EDIT) forgetToken(); if (EDIT) { $("editNotice").hidden = false; $("editNotice").textContent = "לא מצאנו את ה" + F.noun + " (אולי השבוע כבר נסגר). אפשר למלא חדשה."; } loadMe(); }
   } catch (e) {
     fail("לא הצלחנו לטעון את הטופס. נסו לרענן את הדף בעוד רגע.");
