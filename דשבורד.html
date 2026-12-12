@@ -983,7 +983,7 @@ function pack(x,id){const d={n:x.name||"",p:x.phone||"",e:x.email||"",di:id};if(
 function resumeUrl(x,f,id){return SITE+encodeURIComponent(f)+"&d="+pack(x,id)}
 function peekUrl(x,f,id){return SITE+encodeURIComponent(f)+"&peek=1&d="+pack(x,id)}
 function waMsg(x,f,id){const first=String(x.name||"").trim().split(/\s+/)[0]||"";
-  return "היי "+first+",\nשמתי לב שלא סיימת את תהליך ההזמנה שלך בטופס ורציתי לעדכן אותך שניתן עדיין להשלים את ההזמנה ולהספיק להזמנות של השבוע.\nלפני סגירת הטופס. "+emoOf(f)+"\n\n"+(x.title||(supOf(f)||{}).n||"")+"\nלהמשך ההזמנה מאיפה שעצרת:\n"+resumeUrl(x,f,id)}
+  return "היי "+first+",\nשמתי לב שלא סיימת את תהליך ההזמנה שלך בטופס ורציתי לעדכן אותך שניתן עדיין להשלים את ההזמנה ולהספיק להזמנות של השבוע.\nלפני סגירת הטופס. "+emoOf(f)+"\n\n*"+String(x.title||(supOf(f)||{}).n||"").trim()+"*\nלהמשך ההזמנה מאיפה שעצרת:\n"+resumeUrl(x,f,id)+"\n\nורד קיסר - רכישות כדאיות 💚"}
 function waHref(x,f,id){const d=String(x.phone||"").replace(/\D/g,"");const intl=d.startsWith("972")?d:"972"+d.replace(/^0/,"");
   return "https://wa.me/"+intl+"?text="+encodeURIComponent(waMsg(x,f,id))}
 let ALL={};
