@@ -638,7 +638,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const pic = prodPic(p), fb = /^fb:[A-Za-z0-9_-]+$/.test(String(p.img || "")) ? p.img : "";
         return '<div class="of-prod" data-pid="' + esc(p.id || "") + '">' +
           '<div class="of-li of-picrow"><span class="of-grip" title="גררי כדי לשנות את הסדר" aria-hidden="true">☰</span><img class="of-pic" alt="" src="' + esc(pic) + '"' + (fb ? ' data-fb="' + esc(fb) + '"' : '') + (pic || fb ? '' : ' hidden') + '>' +
-          '<label class="of-picbtn">📷 ' + (pic || fb ? 'החלפת תמונה' : 'הוספת תמונה') + '<input type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" data-p="file" hidden></label>' +
+          '<label class="of-picbtn">📷 ' + (pic || fb ? 'החלפת תמונה' : 'הוספת תמונה') + '<input type="file" accept="image/*,application/octet-stream" data-p="file" hidden></label>' +
           '<input type="hidden" data-p="img" value=""><span class="of-picmsg"></span></div>' +
           '<div class="of-li"><input type="text" data-p="name" value="' + esc(p.name) + '" placeholder="שם המוצר" aria-label="שם המוצר">' +
           '<input type="text" data-p="note" value="' + esc(p.baseNote != null ? p.baseNote : (p.note || "")) + '" placeholder="למשל 2 ק&quot;ג" aria-label="כמות או הערה" style="max-width:110px"></div>' +
@@ -852,7 +852,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       <summary style="cursor:pointer;font-weight:700;padding:.4rem 0">📤 ייבוא הרבה תמונות המלצה בבת אחת</summary>
       <p class="lk-p">בוחרים כמה תמונות שרוצים (למשל כל התיקייה "המלצות ופרגונים MyPips"). כל תמונה נכנסת כאן כהמלצה שממתינה לאישור, ובעורך בוחרים לה יצרן לפני שהיא מתפרסמת. אם בשם הקובץ יש שם של יצרן, הוא כבר ייבחר מראש.</p>
       <label class="btn bt" for="imp-files" style="display:inline-block;cursor:pointer">🖼️ בחירת תמונות</label>
-      <input type="file" id="imp-files" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" multiple style="position:absolute;width:1px;height:1px;opacity:0" aria-label="בחירת תמונות המלצה לייבוא">
+      <input type="file" id="imp-files" accept="image/*,application/octet-stream" multiple style="position:absolute;width:1px;height:1px;opacity:0" aria-label="בחירת תמונות המלצה לייבוא">
       <p id="imp-msg" role="status" aria-live="polite" style="font-weight:700;margin:.5rem 0"></p>
     </details>
   </div>
@@ -1041,7 +1041,7 @@ load();
         <label>בשעה<input id="na-ct" type="time" value="20:00"></label>
         <label>תיאור קצר<input id="na-d" type="text"></label>
         <div class="na-pics">
-          <div><span>תמונה (בראש הכרטיס)</span><span id="na-cov-pv" class="pv-none">אין</span><label class="nxbtn">העלאת תמונה<input type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" id="na-cov" hidden></label></div>
+          <div><span>תמונה (בראש הכרטיס)</span><span id="na-cov-pv" class="pv-none">אין</span><label class="nxbtn">העלאת תמונה<input type="file" accept="image/*,application/octet-stream" id="na-cov" hidden></label></div>
           <p class="lk-p" id="na-up-msg" aria-live="polite"></p></div>
         <label>אופן תשלום<select id="na-p"><option value="">כרטיס אשראי בחנות</option><option value="פייבוקס" selected>פייבוקס</option><option value="ביט">ביט</option><option value="העברה בנקאית">העברה בנקאית</option><option value="מזומן">מזומן</option></select></label>
         <label>לינק לתשלום (פייבוקס)<input id="na-pl" type="url" dir="ltr" placeholder="https://links.payboxapp.com/…"></label>
@@ -1792,7 +1792,7 @@ function picSrc(v){v=String(v||"");if(/^(https:\/\/|img\/)/.test(v))return v;con
   if(PICS.has(m[1]))return PICS.get(m[1])||"";PICS.set(m[1],"");get(ref(db,"img5/"+m[1])).then(sn=>{PICS.set(m[1],sn.val()||"");if(SUPEDIT)supsRender()}).catch(()=>{});return ""}
 async function dShrink(file){try{const bmp=await createImageBitmap(file);const k=Math.min(1,1100/Math.max(bmp.width,bmp.height));
   const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-  return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",0.8))}catch(e){return file}}
+  return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",0.8))}catch(e){if(!/^image\//.test(file.type||""))throw e;return file}}
 async function dUpload(file){const b=await dShrink(file);if(b.size>450000)throw new Error("big");
   const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
   const id="i"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await set(ref(db,"img5/"+id),url);PICS.set(id,url);return "fb:"+id}
@@ -1954,7 +1954,7 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
         <label>תגיות (מפרידים בפסיק)<input type="text" data-ef="tags" data-ei="${i}" value="${esc(s.tags||"")}" placeholder="טבעוני, ללא גלוטן"></label>
         <div class="sup-pics">
           
-          <div><span>תמונה (בראש הכרטיס)</span>${picSrc(s.cov)?`<img class="pv-cov" src="${esc(picSrc(s.cov))}" alt="">`:`<span class="pv-none">אין</span>`}<label class="nxbtn">${s.cov?"החלפה":"העלאת תמונת כיסוי"}<input type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" data-up="cov" data-ui="${i}" hidden></label></div>
+          <div><span>תמונה (בראש הכרטיס)</span>${picSrc(s.cov)?`<img class="pv-cov" src="${esc(picSrc(s.cov))}" alt="">`:`<span class="pv-none">אין</span>`}<label class="nxbtn">${s.cov?"החלפה":"העלאת תמונת כיסוי"}<input type="file" accept="image/*,application/octet-stream" data-up="cov" data-ui="${i}" hidden></label></div>
         </div>
         <p class="lk-p" id="up-msg-${i}" aria-live="polite"></p>
         </div>`:""}

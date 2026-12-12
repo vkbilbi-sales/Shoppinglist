@@ -1642,7 +1642,7 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
     <label class="field">שם מלא בעברית *<input id="sub-name" type="text" autocomplete="name" lang="he" dir="rtl" placeholder="שם פרטי ושם משפחה" required aria-required="true"></label>
     <label class="field" id="sub-t-l">כותרת<input id="sub-t" type="text" placeholder="למשל: הקובה של משה, או שם המתכון"></label>
     <label class="field" id="sub-b-l">הטקסט<textarea id="sub-b" rows="6"></textarea></label>
-    <label class="field">תמונה (לא חובה)<input id="sub-img" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"></label>
+    <label class="field">תמונה (לא חובה)<input id="sub-img" type="file" accept="image/*,application/octet-stream"></label>
     <p class="hint priv-note">מה ששולחים כאן (השם, הטקסט והתמונה) עלול להתפרסם באתר אחרי אישור של ורד. פרטים ב<a href="#privacy" data-privacy>מדיניות הפרטיות</a>.</p>
     <p class="hint" id="sub-msg" aria-live="polite"></p>
     <button class="btn go" type="submit" id="sub-send">שליחה</button>
@@ -1696,12 +1696,12 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
     <section class="ed-sec">
       <h3>גלריית האנשים שלנו</h3>
       <p class="hint">תמונות של יצרנים, חקלאים, חלוקות ולקוחות. אפשר לבחור כמה תמונות בבת אחת.</p>
-      <label class="btn alt upl" for="up-people">+ העלאת תמונות<input id="up-people" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" multiple hidden></label>
+      <label class="btn alt upl" for="up-people">+ העלאת תמונות<input id="up-people" type="file" accept="image/*,application/octet-stream" multiple hidden></label>
       <div class="ed-thumbs" id="ed-people"></div>
     </section>
     <section class="ed-sec">
       <h3>גלריית המוצרים שלנו</h3>
-      <label class="btn alt upl" for="up-products">+ העלאת תמונות<input id="up-products" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" multiple hidden></label>
+      <label class="btn alt upl" for="up-products">+ העלאת תמונות<input id="up-products" type="file" accept="image/*,application/octet-stream" multiple hidden></label>
       <div class="ed-thumbs" id="ed-products"></div>
     </section>
     <section class="ed-sec">
@@ -2382,8 +2382,8 @@ function edSups(openIdx){
       <label class="field">לינק פייבוקס לספיירים (מוצג ללקוחות מיום החלוקה ועד סוף יומיים אחריו)<input data-i="${i}" data-f="spl" value="${esc(s.spl||"")}" dir="ltr" placeholder="https://"></label>
       <label class="field">הזמנה חד-פעמית: פתוח עד תאריך<input type="date" data-i="${i}" data-f="ud" value="${esc(s.ud||"")}"></label>
       <label class="field">יחולק ב (למשל: יום רביעי 18.11)<input data-i="${i}" data-f="dd" value="${esc(s.dd||"")}"></label>
-      <div class="field sup-pic">לוגו${blob(s.img)?`<img src="${esc(blob(s.img))}" alt="">`:""}<label class="btn alt upl" for="up-si-${i}">${s.img?"החלפת לוגו":"העלאת לוגו"}<input id="up-si-${i}" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" data-supimg="${i}" data-which="img" hidden></label>${s.img?`<button class="linkbtn" type="button" data-supimgdel="${i}" data-which="img">הסרה</button>`:""}<input data-i="${i}" data-f="img" value="${esc(String(s.img||"").startsWith("fb:")?"":(s.img||""))}" dir="ltr" placeholder="או קישור לתמונה https://" aria-label="קישור לתמונת לוגו"></div>
-      <div class="field sup-pic">תמונה (בראש הכרטיס)${blob(s.cov)?`<img class="wide-pic" src="${esc(blob(s.cov))}" alt="">`:""}<label class="btn alt upl" for="up-sc-${i}">${s.cov?"החלפת תמונת כיסוי":"העלאת תמונת כיסוי"}<input id="up-sc-${i}" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" data-supimg="${i}" data-which="cov" hidden></label>${s.cov?`<button class="linkbtn" type="button" data-supimgdel="${i}" data-which="cov">הסרה</button>`:""}<input data-i="${i}" data-f="cov" value="${esc(String(s.cov||"").startsWith("fb:")?"":(s.cov||""))}" dir="ltr" placeholder="או קישור לתמונה https://" aria-label="קישור לתמונת כיסוי"></div>
+      <div class="field sup-pic">לוגו${blob(s.img)?`<img src="${esc(blob(s.img))}" alt="">`:""}<label class="btn alt upl" for="up-si-${i}">${s.img?"החלפת לוגו":"העלאת לוגו"}<input id="up-si-${i}" type="file" accept="image/*,application/octet-stream" data-supimg="${i}" data-which="img" hidden></label>${s.img?`<button class="linkbtn" type="button" data-supimgdel="${i}" data-which="img">הסרה</button>`:""}<input data-i="${i}" data-f="img" value="${esc(String(s.img||"").startsWith("fb:")?"":(s.img||""))}" dir="ltr" placeholder="או קישור לתמונה https://" aria-label="קישור לתמונת לוגו"></div>
+      <div class="field sup-pic">תמונה (בראש הכרטיס)${blob(s.cov)?`<img class="wide-pic" src="${esc(blob(s.cov))}" alt="">`:""}<label class="btn alt upl" for="up-sc-${i}">${s.cov?"החלפת תמונת כיסוי":"העלאת תמונת כיסוי"}<input id="up-sc-${i}" type="file" accept="image/*,application/octet-stream" data-supimg="${i}" data-which="cov" hidden></label>${s.cov?`<button class="linkbtn" type="button" data-supimgdel="${i}" data-which="cov">הסרה</button>`:""}<input data-i="${i}" data-f="cov" value="${esc(String(s.cov||"").startsWith("fb:")?"":(s.cov||""))}" dir="ltr" placeholder="או קישור לתמונה https://" aria-label="קישור לתמונת כיסוי"></div>
       <label class="field">כשרות${ksField(s.ks,`data-i="${i}" data-f="ks"`)}</label>
       <label class="field wide">פירוט כשרות (נפתח בלחיצה על תווית הכשרות)<textarea data-i="${i}" data-f="ksd" rows="4" placeholder="למשל: בקר וטלה: שחיטה כשרה, לא מנוקר ולא מוכשר. עוף והודו: כשרים ומוכשרים.">${esc(s.ksd||"")}</textarea></label>
       <label class="field">תגיות נוספות (מפרידים בפסיק, למשל: טבעוני, ללא גלוטן)<input data-i="${i}" data-f="tags" value="${esc(s.tags||"")}" placeholder="טבעוני, ללא גלוטן"></label>
@@ -2398,7 +2398,7 @@ function edThumbs(kind){
 }
 function edCollabs(){
   $("ed-collabs").innerHTML=(draft.collabs||[]).map((c,i)=>`<div class="ed-co">
-    <div class="ed-co-img">${c.img?`<img src="${blob(c.img)}" alt="">`:'<span>אין תמונה</span>'}<label class="linkbtn" for="up-co-${i}">${c.img?"החלפת תמונה":"הוספת תמונה"}<input id="up-co-${i}" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" data-coimg="${i}" hidden></label></div>
+    <div class="ed-co-img">${c.img?`<img src="${blob(c.img)}" alt="">`:'<span>אין תמונה</span>'}<label class="linkbtn" for="up-co-${i}">${c.img?"החלפת תמונה":"הוספת תמונה"}<input id="up-co-${i}" type="file" accept="image/*,application/octet-stream" data-coimg="${i}" hidden></label></div>
     <label class="field">שם<input data-co="${i}" data-f="n" value="${esc(c.n||"")}"></label>
     <label class="field">תיאור<input data-co="${i}" data-f="d" value="${esc(c.d||"")}"></label>
     <label class="field">קישור<input data-co="${i}" data-f="url" value="${esc(c.url||"")}" dir="ltr" placeholder="https://"></label>
@@ -2407,7 +2407,7 @@ function edCollabs(){
 async function shrink(file){
   try{const bmp=await createImageBitmap(file);const k=Math.min(1,1100/Math.max(bmp.width,bmp.height));
     const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",0.8));}catch(e){return file}
+    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",0.8));}catch(e){if(!/^image\//.test(file.type||""))throw e;return file}
 }
 async function uploadFiles(files,onDone){
   const files2=[...files];let ok=0;
@@ -2459,7 +2459,7 @@ function edPosts(){
       <label class="field">חתימה (בהמלצות: שם הלקוח)<input data-po="${i}" data-f="who" value="${esc(p.who||"")}"></label>
       ${p.sec==="reviews"?`<fieldset class="field wide ed-sups"><legend>על אילו יצרנים? אפשר לסמן כמה (ההמלצה תופיע גם בטופס ההזמנה של כל אחד מהם). בלי סימון: המלצה כללית / המלצה על ורד והקבוצה – מופיעה רק באתר.</legend>${supChecks(`data-posup="${i}"`,revSups(p))}</fieldset>`:""}
       <label class="field">קישור<input data-po="${i}" data-f="url" value="${esc(p.url||"")}" dir="ltr" placeholder="https://"></label>
-      <div class="ed-co-img wide">${p.img?`<img src="${blob(p.img)}" alt="">`:""}<label class="linkbtn" for="up-po-${i}">${p.img?"החלפת תמונה":"הוספת תמונה"}<input id="up-po-${i}" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" data-poimg="${i}" hidden></label>${p.img?` · <button class="linkbtn" type="button" data-poimgdel="${i}">הסרת תמונה</button>`:""}</div>
+      <div class="ed-co-img wide">${p.img?`<img src="${blob(p.img)}" alt="">`:""}<label class="linkbtn" for="up-po-${i}">${p.img?"החלפת תמונה":"הוספת תמונה"}<input id="up-po-${i}" type="file" accept="image/*,application/octet-stream" data-poimg="${i}" hidden></label>${p.img?` · <button class="linkbtn" type="button" data-poimgdel="${i}">הסרת תמונה</button>`:""}</div>
       <div class="wide ed-del"><button class="btn ghost" type="button" data-podel="${i}">מחיקת הפריט</button></div>
     </div></details>`).join("")||'<p class="hint">עוד אין פריטים.</p>';
 }
