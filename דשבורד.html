@@ -1026,8 +1026,7 @@ load();
   <div class="card" id="sups-card">
     <div class="slabel">🌱 כל הספקים — מי מגיע השבוע</div>
     <p class="lk-p" id="sup-cnt" style="font-weight:700"></p>
-    <p class="lk-p"><b>לכל ספק שני כפתורים, והם נשמרים מיד (בלי "שמירה"):</b><br>🌱 <b>באתר השבוע</b> – מגיע / לא מגיע. ספק שלא מגיע מוסתר מהלקוחות.<br>📝 <b>טופס הזמנות</b> – פתוח / סגור. ספק יכול להופיע באתר עם טופס סגור (למשל עד שמתקנים מוצרים). "↩️ חזרה לשעות הקבועות" מבטל שינוי ידני.<br>ספק שמגיע בשבוע הבא: לוחצים "⏳ שבוע הבא" והוא יוצג באפור. הרשימה מסודרת אוטומטית לפי שעת הסגירה, מהמוקדמת למאוחרת. אם גוררים ב־⠿, נשמר הסדר שלך. ספק שהפסקת לעבוד איתו מוחקים ב־🗑. בסוף לוחצים "שמירה".</p>
-    <div class="sup-tools"><span id="sup-mode" class="lk-p"></span><button type="button" class="nxbtn" id="sup-auto">↺ סידור לפי שעת סגירה</button></div>
+    <p class="lk-p"><b>הרשימה מסודרת בדיוק כמו שהלקוחות רואים בדף הבית, מלמעלה למטה.</b> הכפתורים נשמרים מיד (בלי "שמירה"):<br>🌱 <b>באתר השבוע</b> – מגיע / לא מגיע. ספק שלא מגיע מוסתר מהלקוחות ויורד לסוף.<br>📝 <b>טופס הזמנות</b> – פתוח / סגור. ספק יכול להופיע באתר עם טופס סגור (למשל עד שמתקנים מוצרים). "↩️ חזרה לשעות הקבועות" מבטל שינוי ידני.<br>↕️ <b>סדר באתר</b> – ספק שרוצים שיראו קודם: גוררים אותו (לוחצים ומחזיקים על ☰) אל מעל הפס הכתום, או לוחצים ⬆. מה שמתחת לפס מסתדר לבד לפי מי שנסגר ראשון.<br>ספק שמגיע בשבוע הבא: "⏳ שבוע הבא". ספק שהפסקת לעבוד איתו: 🗑. שינויים בעריכה (✏️) ובמחיקה נשמרים בלחיצה על "שמירה".</p>
     <label class="sq-lab" for="sup-q">חיפוש ספק</label>
     <input id="sup-q" class="sq" type="search" placeholder="כותבים שם ספק…" autocomplete="off">
     <div class="st-sum" id="sup-count"></div>
@@ -1075,15 +1074,13 @@ load();
 
   <!-- Order of suppliers and messages on the customer page (new.html) -->
   <div class="card" id="ord-card">
-    <div class="slabel">↕️ סדר הספקים וההודעות, והסתרת הודעות</div>
-    <p style="margin:.2rem 0 .7rem;color:var(--muted);font-size:.85rem;"><b>ספקים:</b> באתר הם מסודרים אוטומטית לפי מועד סגירת הטופס, מי שנסגר ראשון מופיע ראשון. ספק שרוצים שיראו קודם, גוררים אותו בלשונית 🛒 ספקים אל מעל הפס הכתום. גוררים כל שורה למקום שרוצים (לוחצים ומחזיקים על ☰). בהודעות אפשר גם "🙈 להסתיר" הודעה מהלקוחות בלי למחוק אותה, או "✏️ עריכה" כדי לשנות את הטקסט. בסוף לוחצים "💾 שמירה".</p>
+    <div class="slabel">↕️ סדר ההודעות, המתכונים וההמלצות, והסתרת הודעות</div>
+    <p style="margin:.2rem 0 .7rem;color:var(--muted);font-size:.85rem;">את סדר הספקים מסדרים עכשיו בכרטיס "🌱 כל הספקים", באותו מקום שמסמנים מי מגיע. כאן גוררים כל שורה למקום שרוצים (לוחצים ומחזיקים על ☰). בהודעות אפשר גם "🙈 להסתיר" הודעה מהלקוחות בלי למחוק אותה, או "✏️ עריכה" כדי לשנות את הטקסט. בסוף לוחצים "💾 שמירה".</p>
     <div class="ord-tabs">
-      <button class="btn bt bsm" type="button" data-ordk="suppliers">🛒 ספקים</button>
-      <button class="btn bg bsm" type="button" data-ordk="news">📣 הודעות</button>
+      <button class="btn bt bsm" type="button" data-ordk="news">📣 הודעות</button>
       <button class="btn bg bsm" type="button" data-ordk="recipes">🍳 מתכונים</button>
       <button class="btn bg bsm" type="button" data-ordk="reviews">💬 ממליצים</button>
     </div>
-    <div id="ord-sup" hidden></div>
     <ol id="ord-list" class="ord-list"><li style="color:var(--muted)">טוען…</li></ol>
     <button class="btn bt bfull" type="button" id="ord-save" disabled>💾 שמירה</button>
     <div id="ord-msg" style="margin-top:.5rem;font-size:.85rem;color:var(--muted)"></div>
@@ -1625,6 +1622,19 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .sup-close{font-weight:400;color:#4A6E6B;font-size:.8rem}
 .sup-row{flex-wrap:wrap}
 .sup-row.off .aitem-name{color:#5F7775}
+.sup-h{font-weight:700;margin:.9rem 0 .4rem;font-size:.98rem;color:#1A3A38}
+.sup-list .sup-row.k-pin{background:#FFF6E3;border-color:#E0A84A}
+.sup-list .sup-row.k-cl{border-style:dashed}
+.sup-list .os-div{background:#F5A623;border:1px solid #C07B0A;color:#3A2600;font-weight:700;font-size:.88rem;text-align:center;padding:.5rem;border-radius:12px;margin-bottom:.6rem}
+.sup-row .grip{font-size:1.6rem;padding:0 .2rem;color:#127479;cursor:grab;touch-action:none;user-select:none}
+.sup-row .snum{font-weight:700;min-width:1.5rem;text-align:center;color:#1A3A38}
+.pintag{display:block;font-size:.75rem;color:#7A4708;font-weight:700}
+.sarrs{display:flex;gap:.3rem}
+.sup-row button.arr{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;min-height:44px;padding:.15rem .3rem;font:inherit;font-size:1.1rem;line-height:1;font-weight:700;background:#127479;color:#fff;border:1px solid #0D5559;border-radius:10px;cursor:pointer}
+.sup-row button.arr span{font-size:.7rem;margin-top:2px}
+.sup-row button.arr:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}
+@media(max-width:560px){.sup-row button.arr{min-width:44px}.sup-row button.arr span{display:none}.sup-row .delbtn{padding:.15rem .35rem}.sup-row .grip{font-size:1.4rem;padding:0}}
+.sup-list .sort-ghost{opacity:.4;background:#E0F7F4}.sup-list .sort-drag{box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .sup-savebar.dirty{position:sticky;bottom:0;z-index:5;background:#fff;padding:.5rem 0;box-shadow:0 -6px 12px rgba(0,0,0,.08)}
 .sup-savebar.dirty #sup-save{background:#A35F0C}
 .sup-pics{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.3rem}.sup-pics>div{display:grid;gap:.3rem;justify-items:start;font-size:.85rem;font-weight:700}
@@ -1674,7 +1684,7 @@ const db=getDatabase(app);
 await window.__authReady;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let DATA=null,K="suppliers",dirty=false,moved=new Set();
+let DATA=null,K="news",dirty=false,moved=new Set();
 async function load(){
   try{
     const [snap,html]=await Promise.all([get(ref(db,"site5")),fetch("index.html",{cache:"no-store"}).then(r=>r.text()).catch(()=>"")]);
@@ -1692,8 +1702,6 @@ function items(){
 }
 function render(){
   document.querySelectorAll("[data-ordk]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.ordk===K);b.className="btn bsm "+(b.dataset.ordk===K?"bt":"bg")});
-  const SUPV=K==="suppliers";$("ord-sup").hidden=!SUPV;$("ord-list").hidden=SUPV;$("ord-save").hidden=SUPV;
-  if(SUPV){supOrdRender();return}
   const L=items();
   $("ord-list").innerHTML=L.length?L.map((x,j)=>`<li class="${moved.has(K+":"+x.n)?"moved":""}${x.hid?" ohid":""}"><span class="grip" aria-hidden="true">☰</span><b>${j+1}.</b><span class="n">${esc(x.n)}<br><span class="st">${esc(x.st)}</span></span>${x.sup?`<button type="button" class="ord-act" data-opin="${x.i}" aria-pressed="${x.pin}">${x.pin?"📌 ראשון באתר ✓":"📌 להציג ראשון"}<span class="sr">: ${esc(x.n)}</span></button>`:""}${x.post?`<button type="button" class="ord-act" data-ohid="${x.i}" aria-pressed="${x.hid}">${x.hid?"👁 להציג":"🙈 להסתיר"}<span class="sr">: ${esc(x.n)}</span></button><button type="button" class="ord-act" data-oedit="${x.i}">✏️ עריכה<span class="sr">: ${esc(x.n)}</span></button>`:""}<button type="button" data-up="${j}" aria-label="למעלה">↑</button><button type="button" data-dn="${j}" aria-label="למטה">↓</button></li>`).join(""):'<li style="color:var(--muted)">אין פריטים באזור הזה.</li>';
   $("ord-save").disabled=!dirty;
@@ -1704,32 +1712,25 @@ function ilNow(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{tim
 function untilClose(x){if(x.cd===null||x.cd===undefined||x.cd==="")return 1e9;const n=ilNow(),t=String(x.ct||"23:59").split(":");
   let d=(((+x.cd)-n.wd+7)%7)*1440+((+t[0]||0)*60+(+t[1]||0))-n.min;if(d<0)d+=7*1440;return d}
 function closeTxt(x){return (x.cd===null||x.cd===undefined||x.cd==="")?"אין שעת סגירה":"נסגר ביום "+DAYS[+x.cd]+" ב-"+(x.ct||"")}
-function supOrdRender(){
-  const A=DATA.suppliers.map((x,i)=>({x,i})).filter(o=>o.x&&o.x.o&&!o.x.ps);
-  const pins=A.filter(o=>o.x.pin),closed=A.filter(o=>!o.x.pin&&o.x.fo==="closed"),auto=A.filter(o=>!o.x.pin&&o.x.fo!=="closed").sort((a,b)=>untilClose(a.x)-untilClose(b.x));
-  const off=DATA.suppliers.filter(x=>x&&(!x.o||x.ps)).length;let k=0;
-  const row=(o,kind)=>`<li class="${kind}" data-si="${o.i}">${kind==="cl"?"":`<span class="grip" aria-hidden="true">☰</span>`}<span class="num">${++k}</span><span class="n"><b>${esc(o.x.n)}</b><small>${esc(closeTxt(o.x))}${o.x.fo==="closed"?" · הטופס סגור":""}</small></span>`+
-    (kind==="cl"?"":`<button type="button" class="arr" data-sup2="${o.i}" aria-label="להעלות: ${esc(o.x.n)}">⬆<span>למעלה</span></button>${kind==="auto"?"":`<button type="button" class="arr" data-sdn2="${o.i}" aria-label="להוריד: ${esc(o.x.n)}">⬇<span>למטה</span></button>`}`)+`</li>`;
-  const div=`<li class="os-div" aria-hidden="true">⏰ מכאן והלאה: מסודר לבד לפי שעת סגירת הטופס</li>`;
-  $("ord-sup").innerHTML=`<p class="os-note">זה הסדר שהלקוחות רואים בדף הבית, מלמעלה למטה.<br><b>ספק שרוצים שיראו קודם: גוררים אותו (לוחצים ומחזיקים על ☰) אל מעל הפס הכתום, או לוחצים ⬆ למעלה.</b><br>מה שמתחת לפס מסתדר לבד לפי מי שנסגר ראשון. כל שינוי נשמר מיד.</p>
-    <ol class="os-list" id="os-main">${pins.map(o=>row(o,"pin")).join("")}${div}${auto.map(o=>row(o,"auto")).join("")}</ol>`+
-    (closed.length?`<div class="os-h">🔒 בסוף: מגיעים, אבל הטופס סגור</div><ol class="os-list">${closed.map(o=>row(o,"cl")).join("")}</ol>`:"")+
-    (off?`<p class="os-note" style="margin-top:.7rem">${off} ספקים לא מגיעים השבוע ולא מוצגים כאן. מסמנים מי מגיע בכרטיס "🌱 כל הספקים".</p>`:"");
-  if(window.Sortable)Sortable.create($("os-main"),{handle:".grip",filter:".os-div",preventOnFilter:false,forceFallback:true,fallbackTolerance:3,animation:150,ghostClass:"sort-ghost",dragClass:"sort-drag",
-    onEnd:e=>{if(e.oldIndex===e.newIndex)return;setPins(curPins(),"הסדר עודכן.")}});
-}
-function curPins(){const ids=[];for(const li of $("os-main").children){if(li.classList.contains("os-div"))break;ids.push(+li.dataset.si)}return ids}
+function curPins(){const ids=[];const m=$("sup-main");if(!m)return ids;for(const li of m.children){if(li.classList.contains("os-div"))break;ids.push(+li.dataset.i)}return ids}
 function setPins(ids,msg){const S2=DATA.suppliers,objs=ids.map(i=>S2[i]).filter(Boolean);
   S2.forEach(x=>{if(!x)return;const was=!!x.pin,now=objs.includes(x);if(now)x.pin=1;else delete x.pin;if(was!==now)PINCH.set(x.h,now)});
   DATA.suppliers=[...objs,...S2.filter(x=>!objs.includes(x))];SUPPOS=true;pinSave(msg)}
-function pinSave(msg){dirty=true;render();$("ord-save").disabled=false;$("ord-save").click();$("ord-msg").textContent=msg+" שומרת…"}
+async function pinSave(msg){supsRender();dMsg(msg+" שומרת…");
+  const want=DATA.suppliers.filter(x=>x&&x.pin).map(x=>x.h);
+  try{const live=(await get(ref(db,"site5/suppliers"))).val();const arr=Array.isArray(live)?live:Object.values(live||{});
+    arr.forEach(x=>{if(!x)return;if(want.includes(x.h))x.pin=1;else delete x.pin});
+    const pinned=want.map(h=>arr.find(x=>x&&x.h===h)).filter(Boolean),rest=arr.filter(x=>!pinned.includes(x));
+    const v=Date.now();await update(ref(db),{"site5/suppliers":JSON.parse(JSON.stringify([...pinned,...rest])),"site5/manualOrder":true,"site5/ver":v});
+    DATA.manualOrder=true;DATA.ver=v;PINCH.clear();SUPPOS=false;dMsg("נשמר ✓ "+msg+" הלקוחות כבר רואים את הסדר החדש.")}
+  catch(e){dMsg("השמירה של הסדר לא הצליחה. בדקי את החיבור ונסי שוב.")}}
 document.addEventListener("click",e=>{
   const u=e.target.closest("[data-sup2]"),d=e.target.closest("[data-sdn2]");if(!u&&!d)return;
   const i=+(u||d).dataset[u?"sup2":"sdn2"],x=DATA.suppliers[i],P=curPins(),j=P.indexOf(i);if(!x)return;
   if(u){if(j===0)return;if(j>0)[P[j-1],P[j]]=[P[j],P[j-1]];else P.push(i)}
   else{if(j<0)return;if(j===P.length-1)P.pop();else [P[j],P[j+1]]=[P[j+1],P[j]]}
   setPins(P,(u?"⬆ ":"⬇ ")+x.n+".");
-  const f=document.querySelector(`[data-${u?"sup2":"sdn2"}="${DATA.suppliers.indexOf(x)}"]`);if(f)f.focus();
+  const f=document.querySelector(`[data-${u?"sup2":"sdn2"}="${DATA.suppliers.indexOf(x)}"]`)||document.querySelector(`.sup-row[data-h="${x.h}"] .arr`);if(f)f.focus();
 });
 let SUPPOS=false;
 function move(j,d){
@@ -1860,7 +1861,7 @@ const sSkel=t=>sNorm(t).replace(/[ויא\s]/g,"");
 function supMatch(s,q){const b=sNorm(q).trim();if(!b)return true;const hay=[s.n,s.k,s.tags].join(" "),a=sNorm(hay);if(a.includes(b))return true;
   const k=sSkel(q);if(k.length<3)return false;const sub=(x,y)=>{let i=0;for(const ch of y){if(ch===x[i])i++;if(i===x.length)return true}return false};
   return a.split(/\s+/).some(w=>{const ws=sSkel(w);return ws.includes(k)||(ws[0]===k[0]&&ws.length<=k.length+2&&sub(k,ws))})}
-function supDirty(){const d=SUPCH.size||SUPADD.size||SUPORD||SUPDEL.size;$("sup-save").disabled=!d;$("sup-savebar").classList.toggle("dirty",!!d);if(d)$("sup-msg").textContent="יש שינויים שלא נשמרו.";$("sup-mode").textContent=DATA.manualOrder?"סדר ידני (שלך)":"מסודר לפי שעת סגירה";$("sup-auto").hidden=!DATA.manualOrder}
+function supDirty(){const d=SUPCH.size||SUPADD.size||SUPORD||SUPDEL.size;$("sup-save").disabled=!d;$("sup-savebar").classList.toggle("dirty",!!d);if(d)$("sup-msg").textContent="יש שינויים שלא נשמרו."}
 
 // ---- arrival frequency (same logic as the site) ----
 function ilNowParts(){const f=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hour12:false,weekday:"short"}).formatToParts(new Date()),g=t=>(f.find(x=>x.type===t)||{}).value;
@@ -1974,13 +1975,20 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   slot.open=!slot.open;if(slot.open){OFOPEN.add(b.dataset.fed);const eb=slot.querySelector("[data-ed]"),box=eb&&eb.nextElementSibling;if(eb&&box&&box.hidden)eb.click();slot.scrollIntoView({behavior:"smooth",block:"nearest"})}else OFOPEN.delete(b.dataset.fed);b.setAttribute("aria-expanded",slot.open);b.textContent=b.textContent.replace(/[▲▼]\s*$/,slot.open?"▲":"▼")});
 function ofSlot(s){return `<details class="ofslot" id="ofs-${s.h}" data-h="${s.h}" hidden${OFOPEN.has(s.h)?" open":""}><summary>📋 הזמנות, לינקים ועריכת הטופס</summary><div class="ofslot-in"></div></details>`}
 function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("sup-q").value,A=DATA.suppliers||[];
-  const g0=s=>s.ps?4:s.o?(fNow(s).open?0:1):s.nx?2:3;   // מגיע+פתוח למעלה, מגיע+סגור אחריו, לא מגיע למטה (רק בתצוגה)
-  const L=A.map((s,i)=>({s,i})).filter(x=>supMatch(x.s,q)).sort((a,b)=>(g0(a.s)-g0(b.s))||(a.i-b.i));
+  // אותו סדר כמו בדף הבית: פתוחים קודם (📌 ראשונים לפי הסדר שלך, ואחריהם לפי שעת סגירה), אחר כך מגיעים עם טופס סגור, ובסוף מי שלא מגיע
+  const arrv=s=>s.o&&!s.ps,opn=s=>arrv(s)&&fNow(s).open,g1=s=>s.ps?4:s.nx?1:(+s.fq>0?2:3);
+  const M=A.map((s,i)=>({s,i})).filter(x=>supMatch(x.s,q));
+  const pins=M.filter(x=>opn(x.s)&&x.s.pin),auto=M.filter(x=>opn(x.s)&&!x.s.pin).sort((a,b)=>untilClose(a.s)-untilClose(b.s)),
+    cls=M.filter(x=>arrv(x.s)&&!opn(x.s)).sort((a,b)=>((b.s.pin?1:0)-(a.s.pin?1:0))||(a.s.pin&&b.s.pin?a.i-b.i:0)||(untilClose(a.s)-untilClose(b.s))),
+    offL=M.filter(x=>!arrv(x.s)).sort((a,b)=>(g1(a.s)-g1(b.s))||(a.i-b.i));
+  const L=[...pins.map(x=>({...x,kd:"pin"})),...auto.map(x=>({...x,kd:"auto"})),...cls.map(x=>({...x,kd:"cl"})),...offL.map(x=>({...x,kd:"off"}))];
+  const SRCH=!!q.trim();let num=0;
   const nOn=A.filter(s=>s.o&&!s.ps).length;if($("sup-cnt"))$("sup-cnt").textContent=`${A.length} ספקים · ${nOn} מגיעים השבוע · ${A.length-nOn} לא מגיעים`;
-  $("sup-list").innerHTML=L.length?L.map(({s,i})=>`<div class="aitem sup-row${SUPCH.has(s.h)||SUPADD.has(s.h)?" ch":""}${!s.o?" off":""}${s.ps?" ps":""}" data-i="${i}" data-h="${s.h}">
-      <span class="drag-handle grip" aria-hidden="true" title="גרירה לשינוי סדר">⠿</span>
-      <span class="aitem-name">${esc(s.n||"ספק חדש")}<small class="sup-close">${s.cd!==null&&s.cd!==undefined&&s.cd!==""?" · נסגר "+DAYS[+s.cd]+(s.ct?" "+esc(s.ct):""):""}</small></span>
+  const one=({s,i,kd})=>{const dr=!SRCH&&(kd==="pin"||kd==="auto");return `<div class="aitem sup-row k-${kd}${SUPCH.has(s.h)||SUPADD.has(s.h)?" ch":""}${!s.o?" off":""}${s.ps?" ps":""}" data-i="${i}" data-h="${s.h}">
+      ${dr?`<span class="drag-handle grip" aria-hidden="true" title="גרירה לשינוי הסדר באתר">☰</span>`:""}${kd!=="off"?`<span class="snum" title="המקום באתר">${++num}</span>`:""}
+      <span class="aitem-name">${kd==="pin"||(kd==="cl"&&s.pin)?`<span class="pintag">📌 ראשון באתר</span>`:""}${esc(s.n||"ספק חדש")}<small class="sup-close">${s.cd!==null&&s.cd!==undefined&&s.cd!==""?" · נסגר "+DAYS[+s.cd]+(s.ct?" "+esc(s.ct):""):""}</small></span>
       ${s.ps?`<span class="atag pstag" id="fqn-${i}">⏸ מושהה</span>`:freqNext(s)?(()=>{const r=freqNext(s);return ovOn(s)?`<span class="atag fqtag${s.o?" on":""}" id="fqn-${i}">✋ השבוע: ${s.o?"מגיע":"לא מגיע"} (שינוי חד־פעמי) · <button type="button" class="ovreset" data-ovreset="${i}">ביטול</button></span>`:`<span class="atag fqtag${r.now?" on":""}" id="fqn-${i}">🔁 ${fqTxt(s.fq)} · ${r.now?"מגיע השבוע":r.date?"הבא: "+dTxt(r.date):"⚠ צריך לקבוע תאריך הבא"}</span>`})():s.o?'':`<button type="button" class="nxbtn${s.nx?" on":""}" data-nx="${i}" aria-pressed="${s.nx?"true":"false"}">⏳ שבוע הבא</button>`}
+      ${dr?`<span class="sarrs"><button type="button" class="arr" data-sup2="${i}" aria-label="להעלות באתר: ${esc(s.n)}">⬆<span>למעלה</span></button>${kd==="pin"?`<button type="button" class="arr" data-sdn2="${i}" aria-label="להוריד באתר: ${esc(s.n)}">⬇<span>למטה</span></button>`:""}</span>`:""}
       <button type="button" class="delbtn" data-edit="${i}" aria-expanded="${SUPEDIT===s.h}" aria-label="עריכת ${esc(s.n)}">✏️</button>
       <button type="button" class="delbtn${SUPDELASK===s.h?" ask":""}" data-del="${i}" aria-label="מחיקת ${esc(s.n)}">${SUPDELASK===s.h?"למחוק? לחצי שוב":"🗑"}</button>
       ${dualBox(s,i)}
@@ -2014,13 +2022,19 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
         </div>
         <p class="lk-p" id="up-msg-${i}" aria-live="polite"></p>
         </div>`:""}
-    </div>`).join("")
+    </div>`};
+  const sec=(t,arr)=>arr.length?`<div class="sup-h">${t}</div><div class="sup-grp">${arr.map(one).join("")}</div>`:"";
+  const LP=L.filter(x=>x.kd==="pin"),LA=L.filter(x=>x.kd==="auto"),LC=L.filter(x=>x.kd==="cl"),LO=L.filter(x=>x.kd==="off");
+  $("sup-list").innerHTML=L.length?
+    `<div class="sup-h">✅ מגיעים השבוע, הטופס פתוח</div><div class="sup-grp" id="sup-main">${LP.map(one).join("")}${SRCH?"":`<div class="os-div" aria-hidden="true">${LP.length?"":"⬆ גוררים לכאן ספק שרוצים שיראו ראשון<br>"}⏰ מכאן והלאה: מסודר לבד לפי שעת סגירת הטופס</div>`}${LA.map(one).join("")}</div>`+
+    sec("🔒 מגיעים, אבל הטופס סגור (באתר מופיעים אחרי הפתוחים)",LC)+sec("🚫 לא מגיעים השבוע (לא מוצגים באתר)",LO)
     :`<p class="lk-p">לא נמצא ספק בשם הזה. אפשר להוסיף אותו ב"+ הוספת ספק חדש".</p>`;
   const on=A.filter(s=>s.o).length,nx=A.filter(s=>!s.o&&s.nx).length,fqn=A.filter(s=>!s.o&&!s.nx&&freqNext(s)).length,ps=A.filter(s=>s.ps).length;
   $("sup-count").textContent=`${on} מגיעים השבוע מתוך ${A.length}`+(nx?` · ${nx} בשבוע הבא`:"")+(fqn?` · ${fqn} בהמשך לפי תדירות`:"")+(ps?` · ${ps} מושהים`:"");
-  $("sup-list").classList.toggle("searching",!!q.trim());ofPlace();supDirty()}
+  $("sup-list").classList.toggle("searching",SRCH);ofPlace();supDirty();
+  if(window.Sortable&&!SRCH&&$("sup-main"))Sortable.create($("sup-main"),{handle:".grip",filter:".os-div",preventOnFilter:false,forceFallback:true,fallbackTolerance:3,animation:150,ghostClass:"sort-ghost",dragClass:"sort-drag",
+    onEnd:e=>{if(e.oldIndex===e.newIndex)return;const P=curPins();setPins(P,"הסדר עודכן.")}})}
 $("sup-q").addEventListener("input",supsRender);
-$("sup-auto").addEventListener("click",()=>{DATA.manualOrder=false;SUPORD=true;supsRender();render()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-edit]");if(!b)return;const s=DATA.suppliers[+b.dataset.edit];if(!s)return;
   SUPEDIT=SUPEDIT===s.h?null:s.h;supsRender();const f=document.querySelector(`[data-ei="${b.dataset.edit}"][data-ef="n"]`);if(f)f.focus();else{const a=document.querySelector(`[data-edit="${b.dataset.edit}"]`);if(a)a.focus()}});
 document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||!t.dataset.up)return;const s=DATA.suppliers[+t.dataset.ui];const f=t.files&&t.files[0];if(!s||!f)return;
@@ -2042,8 +2056,6 @@ document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closes
   if(freqNext(s)){s.ov={w:curWk(),o:t.checked?1:0}}else{s.o=t.checked?1:0;if(s.o)s.nx=0}SUPCH.add(s.h);supsRender();const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){row.scrollIntoView({block:"nearest"});const a=row.querySelector("[data-on]");if(a)a.focus()}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nx]");if(!b)return;const s=DATA.suppliers[+b.dataset.nx];if(!s)return;
   s.nx=s.nx?0:1;SUPCH.add(s.h);supsRender();const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){const a=row.querySelector("[data-nx]");if(a)a.focus()}});
-if(window.Sortable)Sortable.create($("sup-list"),{handle:".grip",forceFallback:true,fallbackTolerance:3,animation:150,ghostClass:"sort-ghost",dragClass:"sort-drag",
-  filter:".searching .grip",preventOnFilter:false,onEnd:e=>{if(e.oldIndex===e.newIndex||$("sup-q").value.trim())return supsRender();const A=DATA.suppliers;const [it]=A.splice(e.oldIndex,1);A.splice(e.newIndex,0,it);DATA.manualOrder=true;SUPORD=true;supsRender();render()}});
 function naUrl(u){u=(u||"").trim();return u&&!/^https?:\/\//i.test(u)?"https://"+u:u}
 const NA_PIC={img:"",cov:""};
 function naPv(k){const el=$("na-"+k+"-pv");if(!el)return;const src=picSrc(NA_PIC[k]);el.outerHTML=src?`<img id="na-${k}-pv" class="${k==="img"?"pv-logo":"pv-cov"}" src="${esc(src)}" alt="">`:`<span id="na-${k}-pv" class="pv-none">אין</span>`}
