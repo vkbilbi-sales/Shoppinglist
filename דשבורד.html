@@ -982,7 +982,7 @@ function pack(x,id){const d={n:x.name||"",p:x.phone||"",e:x.email||"",di:id};if(
   return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 const qs=o=>Object.entries(o||{}).filter(([k,v])=>+v>0).map(([k,v])=>encodeURIComponent(k)+"~"+(+v)).join("_");
 // הלינק הקצר של הטופס (בוואטסאפ מופיע עם תמונה). מה שהלקוח בחר נשמר אצלו בטלפון, אז הטופס נפתח לו מאיפה שעצר
-const SHORT=["asia","eggs","erlich","hanoch","hummus","monka","napoli","noorz","protein","rosenberg"];
+const SHORT=["kamara","asia","eggs","erlich","hanoch","hummus","monka","napoli","noorz","protein","rosenberg"];
 function resumeUrl(x,f,id){return SHORT.includes(f)?"https://vkbilbi-sales.github.io/Shoppinglist/f/"+f+".html":SITE+encodeURIComponent(f)}
 function peekUrl(x,f,id){return SITE+encodeURIComponent(f)+"&peek=1&d="+pack(x,id)}
 function waMsg(x,f,id){const first=String(x.name||"").trim().split(/\s+/)[0]||"";
