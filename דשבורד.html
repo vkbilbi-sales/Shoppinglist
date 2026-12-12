@@ -1076,7 +1076,7 @@ load();
   <!-- Order of suppliers and messages on the customer page (new.html) -->
   <div class="card" id="ord-card">
     <div class="slabel">↕️ סדר הספקים וההודעות, והסתרת הודעות</div>
-    <p style="margin:.2rem 0 .7rem;color:var(--muted);font-size:.85rem;"><b>ספקים:</b> באתר הם מסודרים אוטומטית לפי מועד סגירת הטופס, מי שנסגר ראשון מופיע ראשון. ספק שרוצים שיראו קודם, לוחצים לידו "📌 לראש" (בלשונית 🛒 ספקים). גוררים כל שורה למקום שרוצים (לוחצים ומחזיקים על ☰). בהודעות אפשר גם "🙈 להסתיר" הודעה מהלקוחות בלי למחוק אותה, או "✏️ עריכה" כדי לשנות את הטקסט. בסוף לוחצים "💾 שמירה".</p>
+    <p style="margin:.2rem 0 .7rem;color:var(--muted);font-size:.85rem;"><b>ספקים:</b> באתר הם מסודרים אוטומטית לפי מועד סגירת הטופס, מי שנסגר ראשון מופיע ראשון. ספק שרוצים שיראו קודם, גוררים אותו בלשונית 🛒 ספקים אל מעל הפס הכתום. גוררים כל שורה למקום שרוצים (לוחצים ומחזיקים על ☰). בהודעות אפשר גם "🙈 להסתיר" הודעה מהלקוחות בלי למחוק אותה, או "✏️ עריכה" כדי לשנות את הטקסט. בסוף לוחצים "💾 שמירה".</p>
     <div class="ord-tabs">
       <button class="btn bt bsm" type="button" data-ordk="suppliers">🛒 ספקים</button>
       <button class="btn bg bsm" type="button" data-ordk="news">📣 הודעות</button>
@@ -1531,7 +1531,10 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .os-list .n small{display:block;color:#4A5F5D;font-size:.8rem}
 .os-list .num{font-weight:700;min-width:1.6rem;text-align:center}
 .os-list button{min-height:44px;border-radius:10px;border:1px solid #127479;background:#EEF9F7;font-weight:700;cursor:pointer;padding:0 .7rem;font-size:.88rem;font-family:inherit}
-.os-list button.arr{min-width:44px;padding:0}
+.os-list button.arr{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;padding:.15rem .3rem;font-size:1.15rem;line-height:1;background:#127479;color:#fff;border-color:#0D5559}
+.os-list button.arr span{font-size:.72rem;margin-top:2px}
+.os-list .grip{font-size:1.6rem;padding:0 .3rem;color:#127479;cursor:grab;touch-action:none;user-select:none}
+.os-list li.os-div{background:#F5A623;border-color:#C07B0A;color:#3A2600;font-weight:700;font-size:.88rem;justify-content:center;text-align:center;padding:.45rem}
 .os-list button.pinb{background:#127479;color:#fff}
 .os-list button:disabled{opacity:.35;cursor:default}
 .ord-tabs .btn[aria-pressed="true"]{outline:2px solid #F5A623;outline-offset:1px}
@@ -1705,24 +1708,28 @@ function supOrdRender(){
   const A=DATA.suppliers.map((x,i)=>({x,i})).filter(o=>o.x&&o.x.o&&!o.x.ps);
   const pins=A.filter(o=>o.x.pin),closed=A.filter(o=>!o.x.pin&&o.x.fo==="closed"),auto=A.filter(o=>!o.x.pin&&o.x.fo!=="closed").sort((a,b)=>untilClose(a.x)-untilClose(b.x));
   const off=DATA.suppliers.filter(x=>x&&(!x.o||x.ps)).length;let k=0;
-  const row=(o,kind,j,len)=>`<li class="${kind==="pin"?"pin":kind==="cl"?"cl":""}"><span class="num">${++k}</span><span class="n"><b>${esc(o.x.n)}</b><small>${esc(closeTxt(o.x))}${o.x.fo==="closed"?" · הטופס סגור":""}</small></span>`+
-    (kind==="pin"?`<button type="button" class="arr" data-pup="${j}" ${j===0?"disabled":""} aria-label="להזיז למעלה: ${esc(o.x.n)}">↑</button><button type="button" class="arr" data-pdn="${j}" ${j===len-1?"disabled":""} aria-label="להזיז למטה: ${esc(o.x.n)}">↓</button><button type="button" data-unpin="${o.i}">✕ לבטל<span class="sr"> הצמדה: ${esc(o.x.n)}</span></button>`
-      :`<button type="button" class="pinb" data-dopin="${o.i}">📌 לראש<span class="sr"> להעלות: ${esc(o.x.n)}</span></button>`)+`</li>`;
-  $("ord-sup").innerHTML=`<p class="os-note">כך הספקים של השבוע יופיעו בדף הבית, מלמעלה למטה. כל לחיצה נשמרת מיד באתר.</p>
-    <div class="os-h">📌 מוצגים ראשונים</div>`+(pins.length?`<ol class="os-list">${pins.map((o,j)=>row(o,"pin",j,pins.length)).join("")}</ol>`:`<p class="os-note">אין כרגע. לוחצים "📌 לראש" ליד ספק למטה.</p>`)+
-    `<div class="os-h">⏰ אחר כך: אוטומטי, לפי מי שנסגר ראשון</div><ol class="os-list">${auto.map(o=>row(o,"auto")).join("")||'<li>אין ספקים פתוחים.</li>'}</ol>`+
+  const row=(o,kind)=>`<li class="${kind}" data-si="${o.i}">${kind==="cl"?"":`<span class="grip" aria-hidden="true">☰</span>`}<span class="num">${++k}</span><span class="n"><b>${esc(o.x.n)}</b><small>${esc(closeTxt(o.x))}${o.x.fo==="closed"?" · הטופס סגור":""}</small></span>`+
+    (kind==="cl"?"":`<button type="button" class="arr" data-sup2="${o.i}" aria-label="להעלות: ${esc(o.x.n)}">⬆<span>למעלה</span></button>${kind==="auto"?"":`<button type="button" class="arr" data-sdn2="${o.i}" aria-label="להוריד: ${esc(o.x.n)}">⬇<span>למטה</span></button>`}`)+`</li>`;
+  const div=`<li class="os-div" aria-hidden="true">⏰ מכאן והלאה: מסודר לבד לפי שעת סגירת הטופס</li>`;
+  $("ord-sup").innerHTML=`<p class="os-note">זה הסדר שהלקוחות רואים בדף הבית, מלמעלה למטה.<br><b>ספק שרוצים שיראו קודם: גוררים אותו (לוחצים ומחזיקים על ☰) אל מעל הפס הכתום, או לוחצים ⬆ למעלה.</b><br>מה שמתחת לפס מסתדר לבד לפי מי שנסגר ראשון. כל שינוי נשמר מיד.</p>
+    <ol class="os-list" id="os-main">${pins.map(o=>row(o,"pin")).join("")}${div}${auto.map(o=>row(o,"auto")).join("")}</ol>`+
     (closed.length?`<div class="os-h">🔒 בסוף: מגיעים, אבל הטופס סגור</div><ol class="os-list">${closed.map(o=>row(o,"cl")).join("")}</ol>`:"")+
     (off?`<p class="os-note" style="margin-top:.7rem">${off} ספקים לא מגיעים השבוע ולא מוצגים כאן. מסמנים מי מגיע בכרטיס "🌱 כל הספקים".</p>`:"");
+  if(window.Sortable)Sortable.create($("os-main"),{handle:".grip",filter:".os-div",preventOnFilter:false,forceFallback:true,fallbackTolerance:3,animation:150,ghostClass:"sort-ghost",dragClass:"sort-drag",
+    onEnd:e=>{if(e.oldIndex===e.newIndex)return;setPins(curPins(),"הסדר עודכן.")}});
 }
-function pinSave(msg){dirty=true;render();$("ord-msg").textContent=msg+" שומרת…";$("ord-save").disabled=false;$("ord-save").click()}
+function curPins(){const ids=[];for(const li of $("os-main").children){if(li.classList.contains("os-div"))break;ids.push(+li.dataset.si)}return ids}
+function setPins(ids,msg){const S2=DATA.suppliers,objs=ids.map(i=>S2[i]).filter(Boolean);
+  S2.forEach(x=>{if(!x)return;const was=!!x.pin,now=objs.includes(x);if(now)x.pin=1;else delete x.pin;if(was!==now)PINCH.set(x.h,now)});
+  DATA.suppliers=[...objs,...S2.filter(x=>!objs.includes(x))];SUPPOS=true;pinSave(msg)}
+function pinSave(msg){dirty=true;render();$("ord-save").disabled=false;$("ord-save").click();$("ord-msg").textContent=msg+" שומרת…"}
 document.addEventListener("click",e=>{
-  const a=e.target.closest("[data-dopin]"),b=e.target.closest("[data-unpin]"),u=e.target.closest("[data-pup]"),d=e.target.closest("[data-pdn]");
-  if(a||b){const x=DATA.suppliers[+(a||b).dataset[a?"dopin":"unpin"]];if(!x)return;
-    if(a){x.pin=1;const [it]=DATA.suppliers.splice(DATA.suppliers.indexOf(x),1);const last=DATA.suppliers.map(y=>!!(y&&y.pin)).lastIndexOf(true);DATA.suppliers.splice(last+1,0,it)}else delete x.pin;
-    PINCH.set(x.h,!!x.pin);SUPPOS=true;pinSave(a?x.n+" יופיע ראשון.":x.n+" חזר לסדר האוטומטי.");return}
-  if(u||d){const P=DATA.suppliers.map((y,i)=>i).filter(i=>DATA.suppliers[i]&&DATA.suppliers[i].pin&&DATA.suppliers[i].o&&!DATA.suppliers[i].ps);
-    const j=+(u||d).dataset[u?"pup":"pdn"],m=j+(u?-1:1);if(m<0||m>=P.length)return;const S2=DATA.suppliers;[S2[P[j]],S2[P[m]]]=[S2[P[m]],S2[P[j]]];
-    SUPPOS=true;pinSave("הסדר עודכן.");const q=document.querySelector(`[data-${u?"pup":"pdn"}="${m}"]`);if(q&&!q.disabled)q.focus();return}
+  const u=e.target.closest("[data-sup2]"),d=e.target.closest("[data-sdn2]");if(!u&&!d)return;
+  const i=+(u||d).dataset[u?"sup2":"sdn2"],x=DATA.suppliers[i],P=curPins(),j=P.indexOf(i);if(!x)return;
+  if(u){if(j===0)return;if(j>0)[P[j-1],P[j]]=[P[j],P[j-1]];else P.push(i)}
+  else{if(j<0)return;if(j===P.length-1)P.pop();else [P[j],P[j+1]]=[P[j+1],P[j]]}
+  setPins(P,(u?"⬆ ":"⬇ ")+x.n+".");
+  const f=document.querySelector(`[data-${u?"sup2":"sdn2"}="${DATA.suppliers.indexOf(x)}"]`);if(f)f.focus();
 });
 let SUPPOS=false;
 function move(j,d){
