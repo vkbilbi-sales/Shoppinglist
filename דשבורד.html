@@ -1076,13 +1076,14 @@ load();
   <!-- Order of suppliers and messages on the customer page (new.html) -->
   <div class="card" id="ord-card">
     <div class="slabel">↕️ סדר הספקים וההודעות, והסתרת הודעות</div>
-    <p style="margin:.2rem 0 .7rem;color:var(--muted);font-size:.85rem;"><b>ספקים:</b> באתר הם מסודרים אוטומטית לפי מועד סגירת הטופס, מי שנסגר ראשון מופיע ראשון. ספק שרוצים שיראו קודם, מסמנים "📌 להציג ראשון": הוא יופיע לפני כולם כל עוד הטופס שלו פתוח (אם מסמנים כמה, הסדר ביניהם הוא הסדר ברשימה כאן). גוררים כל שורה למקום שרוצים (לוחצים ומחזיקים על ☰). בהודעות אפשר גם "🙈 להסתיר" הודעה מהלקוחות בלי למחוק אותה, או "✏️ עריכה" כדי לשנות את הטקסט. בסוף לוחצים "💾 שמירה".</p>
+    <p style="margin:.2rem 0 .7rem;color:var(--muted);font-size:.85rem;"><b>ספקים:</b> באתר הם מסודרים אוטומטית לפי מועד סגירת הטופס, מי שנסגר ראשון מופיע ראשון. ספק שרוצים שיראו קודם, לוחצים לידו "📌 לראש" (בלשונית 🛒 ספקים). גוררים כל שורה למקום שרוצים (לוחצים ומחזיקים על ☰). בהודעות אפשר גם "🙈 להסתיר" הודעה מהלקוחות בלי למחוק אותה, או "✏️ עריכה" כדי לשנות את הטקסט. בסוף לוחצים "💾 שמירה".</p>
     <div class="ord-tabs">
       <button class="btn bt bsm" type="button" data-ordk="suppliers">🛒 ספקים</button>
       <button class="btn bg bsm" type="button" data-ordk="news">📣 הודעות</button>
       <button class="btn bg bsm" type="button" data-ordk="recipes">🍳 מתכונים</button>
       <button class="btn bg bsm" type="button" data-ordk="reviews">💬 ממליצים</button>
     </div>
+    <div id="ord-sup" hidden></div>
     <ol id="ord-list" class="ord-list"><li style="color:var(--muted)">טוען…</li></ol>
     <button class="btn bt bfull" type="button" id="ord-save" disabled>💾 שמירה</button>
     <div id="ord-msg" style="margin-top:.5rem;font-size:.85rem;color:var(--muted)"></div>
@@ -1520,6 +1521,19 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 </script>
 <style>
 .ord-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem}
+.os-h{font-weight:700;margin:.8rem 0 .35rem;font-size:.98rem}
+.os-note{font-size:.84rem;color:#4A5F5D;margin:0 0 .5rem}
+.os-list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.os-list li{display:flex;align-items:center;gap:.5rem;border:1px solid #9FC9C3;border-radius:12px;padding:.5rem .6rem;background:#fff}
+.os-list li.pin{background:#FFF6E3;border-color:#E0A84A}
+.os-list li.cl{background:#F3F3F3;border-style:dashed}
+.os-list .n{flex:1;min-width:0;font-size:.95rem}
+.os-list .n small{display:block;color:#4A5F5D;font-size:.8rem}
+.os-list .num{font-weight:700;min-width:1.6rem;text-align:center}
+.os-list button{min-height:44px;border-radius:10px;border:1px solid #127479;background:#EEF9F7;font-weight:700;cursor:pointer;padding:0 .7rem;font-size:.88rem;font-family:inherit}
+.os-list button.arr{min-width:44px;padding:0}
+.os-list button.pinb{background:#127479;color:#fff}
+.os-list button:disabled{opacity:.35;cursor:default}
 .ord-tabs .btn[aria-pressed="true"]{outline:2px solid #F5A623;outline-offset:1px}
 .ord-list{list-style:none;margin:0 0 .8rem;padding:0;display:grid;gap:.35rem;max-height:420px;overflow:auto}
 .ord-list li{display:flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:10px;padding:.4rem .6rem;background:#fff;font-size:.92rem}
@@ -1675,10 +1689,42 @@ function items(){
 }
 function render(){
   document.querySelectorAll("[data-ordk]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.ordk===K);b.className="btn bsm "+(b.dataset.ordk===K?"bt":"bg")});
+  const SUPV=K==="suppliers";$("ord-sup").hidden=!SUPV;$("ord-list").hidden=SUPV;$("ord-save").hidden=SUPV;
+  if(SUPV){supOrdRender();return}
   const L=items();
   $("ord-list").innerHTML=L.length?L.map((x,j)=>`<li class="${moved.has(K+":"+x.n)?"moved":""}${x.hid?" ohid":""}"><span class="grip" aria-hidden="true">☰</span><b>${j+1}.</b><span class="n">${esc(x.n)}<br><span class="st">${esc(x.st)}</span></span>${x.sup?`<button type="button" class="ord-act" data-opin="${x.i}" aria-pressed="${x.pin}">${x.pin?"📌 ראשון באתר ✓":"📌 להציג ראשון"}<span class="sr">: ${esc(x.n)}</span></button>`:""}${x.post?`<button type="button" class="ord-act" data-ohid="${x.i}" aria-pressed="${x.hid}">${x.hid?"👁 להציג":"🙈 להסתיר"}<span class="sr">: ${esc(x.n)}</span></button><button type="button" class="ord-act" data-oedit="${x.i}">✏️ עריכה<span class="sr">: ${esc(x.n)}</span></button>`:""}<button type="button" data-up="${j}" aria-label="למעלה">↑</button><button type="button" data-dn="${j}" aria-label="למטה">↓</button></li>`).join(""):'<li style="color:var(--muted)">אין פריטים באזור הזה.</li>';
   $("ord-save").disabled=!dirty;
 }
+// ---- סדר הספקים באתר: 📌 ראשונים, ואחריהם אוטומטי לפי סגירת הטופס ----
+function ilNow(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Jerusalem",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday),min:(+p.hour)*60+(+p.minute)}}
+function untilClose(x){if(x.cd===null||x.cd===undefined||x.cd==="")return 1e9;const n=ilNow(),t=String(x.ct||"23:59").split(":");
+  let d=(((+x.cd)-n.wd+7)%7)*1440+((+t[0]||0)*60+(+t[1]||0))-n.min;if(d<0)d+=7*1440;return d}
+function closeTxt(x){return (x.cd===null||x.cd===undefined||x.cd==="")?"אין שעת סגירה":"נסגר ביום "+DAYS[+x.cd]+" ב-"+(x.ct||"")}
+function supOrdRender(){
+  const A=DATA.suppliers.map((x,i)=>({x,i})).filter(o=>o.x&&o.x.o&&!o.x.ps);
+  const pins=A.filter(o=>o.x.pin),closed=A.filter(o=>!o.x.pin&&o.x.fo==="closed"),auto=A.filter(o=>!o.x.pin&&o.x.fo!=="closed").sort((a,b)=>untilClose(a.x)-untilClose(b.x));
+  const off=DATA.suppliers.filter(x=>x&&(!x.o||x.ps)).length;let k=0;
+  const row=(o,kind,j,len)=>`<li class="${kind==="pin"?"pin":kind==="cl"?"cl":""}"><span class="num">${++k}</span><span class="n"><b>${esc(o.x.n)}</b><small>${esc(closeTxt(o.x))}${o.x.fo==="closed"?" · הטופס סגור":""}</small></span>`+
+    (kind==="pin"?`<button type="button" class="arr" data-pup="${j}" ${j===0?"disabled":""} aria-label="להזיז למעלה: ${esc(o.x.n)}">↑</button><button type="button" class="arr" data-pdn="${j}" ${j===len-1?"disabled":""} aria-label="להזיז למטה: ${esc(o.x.n)}">↓</button><button type="button" data-unpin="${o.i}">✕ לבטל<span class="sr"> הצמדה: ${esc(o.x.n)}</span></button>`
+      :`<button type="button" class="pinb" data-dopin="${o.i}">📌 לראש<span class="sr"> להעלות: ${esc(o.x.n)}</span></button>`)+`</li>`;
+  $("ord-sup").innerHTML=`<p class="os-note">כך הספקים של השבוע יופיעו בדף הבית, מלמעלה למטה. כל לחיצה נשמרת מיד באתר.</p>
+    <div class="os-h">📌 מוצגים ראשונים</div>`+(pins.length?`<ol class="os-list">${pins.map((o,j)=>row(o,"pin",j,pins.length)).join("")}</ol>`:`<p class="os-note">אין כרגע. לוחצים "📌 לראש" ליד ספק למטה.</p>`)+
+    `<div class="os-h">⏰ אחר כך: אוטומטי, לפי מי שנסגר ראשון</div><ol class="os-list">${auto.map(o=>row(o,"auto")).join("")||'<li>אין ספקים פתוחים.</li>'}</ol>`+
+    (closed.length?`<div class="os-h">🔒 בסוף: מגיעים, אבל הטופס סגור</div><ol class="os-list">${closed.map(o=>row(o,"cl")).join("")}</ol>`:"")+
+    (off?`<p class="os-note" style="margin-top:.7rem">${off} ספקים לא מגיעים השבוע ולא מוצגים כאן. מסמנים מי מגיע בכרטיס "🌱 כל הספקים".</p>`:"");
+}
+function pinSave(msg){dirty=true;render();$("ord-msg").textContent=msg+" שומרת…";$("ord-save").disabled=false;$("ord-save").click()}
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-dopin]"),b=e.target.closest("[data-unpin]"),u=e.target.closest("[data-pup]"),d=e.target.closest("[data-pdn]");
+  if(a||b){const x=DATA.suppliers[+(a||b).dataset[a?"dopin":"unpin"]];if(!x)return;
+    if(a){x.pin=1;const [it]=DATA.suppliers.splice(DATA.suppliers.indexOf(x),1);const last=DATA.suppliers.map(y=>!!(y&&y.pin)).lastIndexOf(true);DATA.suppliers.splice(last+1,0,it)}else delete x.pin;
+    PINCH.set(x.h,!!x.pin);SUPPOS=true;pinSave(a?x.n+" יופיע ראשון.":x.n+" חזר לסדר האוטומטי.");return}
+  if(u||d){const P=DATA.suppliers.map((y,i)=>i).filter(i=>DATA.suppliers[i]&&DATA.suppliers[i].pin&&DATA.suppliers[i].o&&!DATA.suppliers[i].ps);
+    const j=+(u||d).dataset[u?"pup":"pdn"],m=j+(u?-1:1);if(m<0||m>=P.length)return;const S2=DATA.suppliers;[S2[P[j]],S2[P[m]]]=[S2[P[m]],S2[P[j]]];
+    SUPPOS=true;pinSave("הסדר עודכן.");const q=document.querySelector(`[data-${u?"pup":"pdn"}="${m}"]`);if(q&&!q.disabled)q.focus();return}
+});
+let SUPPOS=false;
 function move(j,d){
   const L=items();const a=L[j],b=L[j+d];if(!a||!b)return;
   const arr=K==="suppliers"?DATA.suppliers:DATA.posts;[arr[a.i],arr[b.i]]=[arr[b.i],arr[a.i]];
@@ -1703,7 +1749,8 @@ $("ord-save").addEventListener("click",async()=>{
       DATA=live}
     (DATA.posts||[]).forEach(p=>{const k=pkey(p);if(HIDCH.has(k)){if(HIDCH.get(k))p.hid=1;else delete p.hid}});
     (DATA.suppliers||[]).forEach(x=>{if(x&&PINCH.has(x.h)){if(PINCH.get(x.h))x.pin=1;else delete x.pin}});
-    DATA.ver=Date.now();await set(ref(db,"site5"),JSON.parse(JSON.stringify(DATA)));dirty=false;moved.clear();HIDCH.clear();PINCH.clear();$("ord-msg").textContent="נשמר ✓ הלקוחות כבר רואים את הסדר החדש.";render()}
+    if(SUPPOS)DATA.manualOrder=true;
+    DATA.ver=Date.now();await set(ref(db,"site5"),JSON.parse(JSON.stringify(DATA)));dirty=false;moved.clear();HIDCH.clear();PINCH.clear();SUPPOS=false;$("ord-msg").textContent="נשמר ✓ הלקוחות כבר רואים את הסדר החדש.";render()}
   catch(e){$("ord-msg").textContent="השמירה לא הצליחה. בדקי את החיבור ונסי שוב.";$("ord-save").disabled=false}
 });
 function hx(h){h=h.replace("#","");return [0,2,4].map(i=>parseInt(h.substr(i,2),16))}
