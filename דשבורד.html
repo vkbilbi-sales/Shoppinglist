@@ -112,103 +112,10 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 <!-- Dashboard -->
 <div id="adash" style="display:none;">
 
-  <!-- Everything customers sent that waits for Vered's approval (subs5), grouped by kind -->
-  <div class="card" id="pend-card" style="border:2px solid #E9474A">
-    <div class="slabel">📥 ממתין לאישור שלך</div>
-    <p class="lk-p">כל מה שלקוחות שלחו דרך האתר ועוד לא פורסם: המלצות, מתכונים, תמונות, הצעות הטבה ועוד. שום דבר לא מופיע באתר לפני שאת מאשרת.</p>
-    <p id="pend-sum" role="status" aria-live="polite" style="font-size:1.05rem;margin:.2rem 0 .6rem">בודקת…</p>
-    <div id="pend-groups"></div>
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
-      <button class="btn bt" type="button" id="pend-open">✏️ לאישור / מחיקה (פתיחת העורך)</button>
-      <button class="btn bg" type="button" id="pend-refresh">🔄 רענון</button>
-    </div>
-    <details id="imp-box" style="margin-top:.8rem;border:1.5px dashed #6f9c97;border-radius:12px;padding:.3rem .8rem;background:#F7FBFA">
-      <summary style="cursor:pointer;font-weight:700;padding:.4rem 0">📤 ייבוא הרבה תמונות המלצה בבת אחת</summary>
-      <p class="lk-p">בוחרים כמה תמונות שרוצים (למשל כל התיקייה "המלצות ופרגונים MyPips"). כל תמונה נכנסת כאן כהמלצה שממתינה לאישור, ובעורך בוחרים לה יצרן לפני שהיא מתפרסמת. אם בשם הקובץ יש שם של יצרן, הוא כבר ייבחר מראש.</p>
-      <label class="btn bt" for="imp-files" style="display:inline-block;cursor:pointer">🖼️ בחירת תמונות</label>
-      <input type="file" id="imp-files" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0" aria-label="בחירת תמונות המלצה לייבוא">
-      <p id="imp-msg" role="status" aria-live="polite" style="font-weight:700;margin:.5rem 0"></p>
-    </details>
-  </div>
-  <style>
-    #pend-groups details{border:1.5px solid #6f9c97;border-radius:12px;background:#fff;margin:.45rem 0;padding:.2rem .7rem}
-    #pend-groups summary{cursor:pointer;font-weight:700;padding:.45rem 0;font-size:1rem}
-    #pend-groups .pn{display:inline-block;min-width:1.7em;text-align:center;background:#E9474A;color:#fff;border-radius:999px;padding:0 .45em;margin-inline-start:.35rem}
-    #pend-groups ul{list-style:none;padding:0;margin:0 0 .5rem;display:grid;gap:.4rem}
-    #pend-groups li{border-top:1px solid var(--border);padding:.45rem 0}
-    #pend-groups .pd{color:#4A6E6B;font-size:.8rem}
-    #pend-groups img{max-width:90px;max-height:90px;border-radius:8px;display:block;margin-top:.3rem}
-  </style>
-  <script type="module">
-  import { getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-  const $=id=>document.getElementById(id);
-  // kind -> [heading, label for the "title" field]; unknown kinds still show under their own heading
-  const KINDS={review:["💬 המלצות של לקוחות","על איזה ספק / מוצר"],supplier:["🌱 יצרנים שרוצים להצטרף","העסק"],perk:["🎁 הצעות הטבה לחברי הקהילה","העסק וההטבה"],recipe:["🍳 מתכונים","שם המתכון"],photo:["📸 תמונות לגלריה","כיתוב"]};
-  const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  async function pendLoad(){
-    $("pend-sum").textContent="בודקת…";$("pend-groups").innerHTML="";
-    try{
-      for(let i=0;i<100&&!(window.__authReady&&getApps().length);i++)await new Promise(r=>setTimeout(r,100));
-      await window.__authReady;
-      const s=await get(ref(getDatabase(getApps()[0]),"subs5"));
-      const L=Object.values(s.val()||{}).sort((a,b)=>(b.ts||0)-(a.ts||0));
-      if(!L.length){$("pend-sum").innerHTML="✅ <b>אין כרגע שום דבר שממתין לאישור.</b>";return}
-      const G={};L.forEach(x=>(G[x.type||"other"]=G[x.type||"other"]||[]).push(x));
-      const order=[...Object.keys(KINDS),...Object.keys(G).filter(k=>!KINDS[k])].filter(k=>G[k]);
-      $("pend-sum").innerHTML=`⏳ <b>${L.length===1?"פריט אחד ממתין":L.length+" פריטים ממתינים"} לאישור שלך:</b> `+order.map(k=>`${(KINDS[k]||["📝 "+k])[0]} (${G[k].length})`).join(" · ");
-      $("pend-groups").innerHTML=order.map(k=>{const [h,tl]=KINDS[k]||["📝 שליחה מסוג "+esc(k),"כותרת"];
-        return `<details open><summary>${h}<span class="pn">${G[k].length}</span></summary><ul>`+G[k].map(x=>{
-          const d=x.ts?new Date(x.ts).toLocaleString("he-IL",{day:"numeric",month:"numeric",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
-          const im=/^(data:image\/|https:)/.test(x.img||"")?`<img src="${esc(x.img)}" alt="התמונה שנשלחה">`:"";
-          return `<li><b>${esc(x.name)||"ללא שם"}</b> <span class="pd">· נשלח ${d}</span>${x.t?`<div><span class="pd">${tl}:</span> ${esc(x.t)}</div>`:""}${x.b?`<div>${esc(x.b).replace(/\n/g,"<br>")}</div>`:""}${im}</li>`}).join("")+`</ul></details>`}).join("");
-    }catch(e){$("pend-sum").textContent="לא הצלחתי לטעון. נסי ללחוץ רענון."}
-  }
-  $("pend-refresh").addEventListener("click",pendLoad);
-  // bulk import: each image becomes a pending review in subs5; Vered picks the producer when approving in the editor
-  async function impShrink(file){
-    const bmp=await createImageBitmap(file);const k=Math.min(1,1100/Math.max(bmp.width,bmp.height));
-    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",0.8));
-  }
-  $("imp-files").addEventListener("change",async e=>{
-    const F=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,"he",{numeric:true}));if(!F.length)return;
-    const msg=$("imp-msg");let ok=0,bad=[];
-    try{
-      await window.__authReady;
-      const { set }=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
-      const db=getDatabase(getApps()[0]);
-      for(let i=0;i<F.length;i++){
-        msg.textContent=`מעלה תמונה ${i+1} מתוך ${F.length}…`;
-        try{
-          const bl=await impShrink(F[i]);if(bl.size>600000)throw 0;
-          const img=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(bl)});
-          // file name like "04 מיט פרו.jpg" -> "מיט פרו" (used to pre-select the producer); "פרגון כללי" -> no producer
-          let t=F[i].name.replace(/\.[^.]+$/,"").replace(/^\d+\s*/,"").trim();if(/פרגון כללי/.test(t))t="";
-          const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-          await set(ref(db,"subs5/"+id),{type:"review",name:"",t,b:"",img,ts:Date.now()-i,cid:"import"});ok++;
-        }catch(x){bad.push(F[i].name)}
-      }
-      msg.textContent=`✅ ${ok} תמונות נכנסו לרשימת הממתינים לאישור.`+(bad.length?` לא הצלחתי להעלות: ${bad.join(", ")}`:"")+` עכשיו לוחצים "לאישור / מחיקה", בוחרים יצרן לכל תמונה ושומרים.`;
-    }catch(x){msg.textContent="ההעלאה לא הצליחה. בדקי שאת מחוברת ונסי שוב."}
-    e.target.value="";pendLoad();
-  });
-  $("pend-open").addEventListener("click",()=>{const w=$("edit-wrap");if(w&&w.hidden)$("edit-open").click();else if(w)w.scrollIntoView({behavior:"smooth",block:"start"})});
-  pendLoad();
-  </script>
-
-  <!-- Share -->
-  <div class="share-box">
-    <h3>🔗 קישור לשיתוף עם לקוחות</h3>
-    <span class="slink" id="clink"></span>
-    <button class="btn bt bfull" style="margin-bottom:.5rem;" onclick="copyLink()">📋 העתקי קישור ללקוחות</button>
-    <button class="btn bg bfull" onclick="waLink()">💬 שלחי בוואטסאפ</button>
-  </div>
-
   <!-- Order forms (Google Apps Script) — orders by pickup point, links for customers and sheets -->
   <div class="card" id="of-card">
-    <div class="slabel">📋 טפסי הזמנה – סיכום כללי</div>
-    <p class="lk-p">כל טופס של ספק מופיע עכשיו <b>בכרטיס "🌱 כל הספקים", מתחת לשם הספק</b>: ההזמנות, הלינקים ועריכת הטופס. כאן נשארים הסיכום הכללי וטפסים שלא שייכים לאף ספק.</p>
+    <div class="slabel">📋 הזמנות השבוע – סיכום לפי טופס</div>
+    <p class="lk-p">לוחצים על <b>מספר ההזמנות</b> (בטבלה או במספרים הגדולים) ורואים מי הזמין, מה וכמה, לאיזו נקודה, ובאיזה טופס. הלינקים ועריכת הטופס נמצאים בכרטיס "🌱 כל הספקים", מתחת לשם הספק.</p>
     <div id="of-login" hidden>
       <p class="lk-p">כדי לראות את ההזמנות צריך את המפתח הפרטי של מרכז הטפסים (פעם אחת בכל מכשיר). המפתח נשמר רק במכשיר הזה.</p>
       <div style="display:flex;gap:.5rem"><input id="of-key" type="password" placeholder="מפתח" style="flex:1;padding:.6rem;border:1.5px solid var(--border);border-radius:10px;font:inherit" aria-label="מפתח פרטי"><button class="btn bt" type="button" id="of-save">שמירה</button></div>
@@ -222,6 +129,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       <button class="btn bt" type="button" id="of-rsyes">כן, לאפס</button> <button class="btn of-lb" type="button" id="of-rsno">ביטול</button>
     </div></div>
     <div id="of-kpis" class="of-kpis" hidden></div>
+    <div id="of-sum" hidden></div>
+    <div id="of-det" hidden tabindex="-1"></div>
     <div id="of-list" aria-live="polite"></div>
   </div>
   <style>
@@ -277,6 +186,26 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-left{font-size:.8rem;color:#4A6E6B;white-space:nowrap}
   .of-edbtns{display:flex;gap:.5rem;margin-top:.8rem}.of-edbtns .btn{flex:1}
   .of-msg{font-weight:700;margin-top:.4rem}
+  .of-kpis .of-kc{cursor:pointer;border:2px solid #9FB9B7}.of-kpis .of-kc:hover,.of-kpis .of-kc:focus{background:#DDF0EF;outline:3px solid #126F74}
+  .of-kpis .of-kc small{display:block;font-size:.75rem;color:#126F74;text-decoration:underline}
+  .of-st{width:100%;border-collapse:collapse;font-size:.95rem;margin-bottom:.8rem}
+  .of-st th,.of-st td{border:1px solid #9FB9B7;padding:.4rem .45rem;text-align:center}
+  .of-st th{background:#DDF0EF}.of-st td:first-child{text-align:right;font-weight:700}
+  .of-st tfoot td{background:#FFF8E1;font-weight:800}
+  .of-st tr.z td{color:#6B7F7D}
+  .of-nb{min-width:2.6rem;font:inherit;font-weight:800;font-size:1.05rem;padding:.25rem .55rem;border-radius:9px;border:2px solid #126F74;background:#fff;color:#0E5A54;cursor:pointer;text-decoration:underline}
+  .of-nb:hover,.of-nb:focus{background:#126F74;color:#fff;outline:3px solid #0E5A54}
+  .of-nb[disabled]{border-color:#C9D6D4;color:#6B7F7D;text-decoration:none;cursor:default;background:#fff}
+  #of-det{border:2.5px solid #126F74;border-radius:14px;padding:.8rem;margin-bottom:1rem;background:#F7FBFA}
+  .of-dh{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.5rem}
+  .of-dh h3{margin:0;font-size:1.15rem;color:#0E5A54}
+  .of-oc{background:#fff;border:1.5px solid #9FB9B7;border-right:5px solid var(--ofc,#13756D);border-radius:10px;padding:.5rem .7rem;margin:.4rem 0;line-height:1.55}
+  .of-oc .t{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-weight:800}
+  .of-oc .m{font-size:.85rem;color:#3F5F5C}
+  .of-oc .it{margin-top:.2rem;font-size:.92rem}
+  .of-oc a{color:#0E5A54}
+  .of-new{background:#E9474A;color:#fff;border-radius:6px;padding:0 .35rem;font-size:.75rem;margin-inline-start:.3rem}
+  .of-fg{font-weight:800;margin:.8rem 0 .2rem;color:#0E5A54}
   </style>
   <script>
   (function () {
@@ -375,6 +304,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         ? "<div>הזמנות מאז האיפוס<b>" + fmt(since.n) + "</b></div><div>סה\"כ ₪ מאז האיפוס<b>" + (since.sum == null ? "—" : fmt(since.sum)) + "</b></div><div>היום<b>" + fmt(d.sumToday) + "</b></div>" +
           '<div class="of-rsnote">אופס ב-' + esc(fmtDT(RESET.at)) + ' · בגיליונות יש עכשיו ' + fmt(d.sumCount) + ' הזמנות · <button type="button" id="of-unreset">ביטול האיפוס</button></div>'
         : "<div>הזמנות פתוחות<b>" + fmt(d.sumCount) + "</b></div><div>סה\"כ ₪<b>" + fmt(d.sumTotal) + "</b></div><div>היום<b>" + fmt(d.sumToday) + "</b></div>";
+      renderSum();
       if (since) $("of-unreset").onclick = async () => { const r = Object.assign({}, RESET); delete r.at; delete r.sig; await saveReset(r.forms ? r : null); render(DATA); };
       $("of-list").innerHTML = d.forms.map((f0, i) => { const f = viewOf(f0), fr = RESET && RESET.forms && RESET.forms[fkey(f0)]; return (
         '<div class="of-form" data-fid="' + esc(formId(f.formUrl)) + '" data-furl="' + esc(f.formUrl) + '" style="--ofc:' + esc(f.color) + '">' +
@@ -533,6 +463,79 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         $("of-t" + inp.getAttribute("data-s")).querySelectorAll("tbody tr").forEach(tr => { tr.hidden = q && !tr.textContent.includes(q); });
       });
       document.dispatchEvent(new CustomEvent("rk-forms-rendered"));   // כרטיס הספקים מעביר כל טופס אל מתחת לספק שלו
+    }
+
+    /* ===== סיכום לפי טופס, עם מספרים לחיצים שפותחים את רשימת ההזמנות ===== */
+    const META = /טלפון|נייד|תאריך|זמן|נשלח|מס'|מספר|קוד|מיקוד|חדש|קנייה קודמת|סה"?״?כ|סכום|מייל|mail|שם|נקוד|איסוף|הער|סטטוס|תשלום|קישור|עריכ|כתובת|עיר|ביטול|שליח/i;
+    const sumRows = f => effReset(f) ? freshRows(f) : (f.rows || []);
+    const ilDay = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date(t));
+    function todayRows(f) {
+      const di = colOf(f, /תאריך|זמן|נשלח/); if (di < 0) return [];
+      const td = ilDay(Date.now());
+      return sumRows(f).filter(r => { const w = parseWhen(r[di]); return w != null && ilDay(w) === td; });
+    }
+    function rowsTotal(f, rows) { const ti = colOf(f, /סה"?״?כ|סכום/); return ti < 0 ? null : rows.reduce((a, r) => a + money(r[ti]), 0); }
+    function mkView(f, rows) {   // טבלת נקודות: מהגיליון כשאין איפוס, אחרת מחושבת מההזמנות
+      if (!rows && !effReset(f)) return f;
+      rows = rows || sumRows(f);
+      const pi = colOf(f, /נקוד|איסוף/), bp = {}, ti = colOf(f, /סה"?״?כ|סכום/);
+      rows.forEach(r => { const pt = pi >= 0 ? (r[pi] || "—") : "—"; bp[pt] = bp[pt] || { point: pt, n: 0, q: [], sum: 0 }; bp[pt].n++; if (ti >= 0) bp[pt].sum += money(r[ti]); });
+      const v = Object.assign({}, f, { rows: rows, byPoint: Object.keys(bp).map(k => bp[k]), qtyHead: [], count: rows.length });
+      v.total = v.byPoint.reduce((a, p) => a + p.sum, 0); return v;
+    }
+    function orderCard(f, r, showForm) {
+      const g = re => { const k = colOf(f, re); return k >= 0 && r[k] != null ? String(r[k]).trim() : ""; };
+      const name = g(/שם/) || "ללא שם", ph = g(/טלפון|נייד/), pt = g(/נקוד|איסוף/), tot = g(/סה"?״?כ|סכום/), when = g(/תאריך|זמן|נשלח/), nw = g(/חדש/), note = g(/הער/);
+      const items = [];
+      (f.head || []).forEach((h, k) => { if (META.test(h)) return; const v = String(r[k] == null ? "" : r[k]).trim(); if (!v || v === "0") return;
+        const n = Number(v.replace(/[₪,\s]/g, "")); if (!isNaN(n) && n > 0) items.push(esc(h) + " <b>× " + esc(v) + "</b>"); });
+      const digits = ph.replace(/\D/g, ""), wa = digits ? "https://wa.me/" + (digits.startsWith("0") ? "972" + digits.slice(1) : digits) : "";
+      return '<div class="of-oc" style="--ofc:' + esc(f.color) + '"><div class="t"><span>' + esc(name) + (/חדש/.test(nw) ? '<span class="of-new">חדש</span>' : "") + '</span><span>' + (tot ? esc(tot.replace(/[₪\s]/g, "")) + " ₪" : "") + '</span></div>' +
+        '<div class="m">' + (showForm ? esc(f.emoji) + " " + esc(f.name) + " · " : "") + (pt ? "📍 " + esc(pt) : "") +
+        (ph ? ' · <a href="tel:' + esc(digits) + '">' + esc(ph) + '</a>' + (wa ? ' · <a href="' + esc(wa) + '" target="_blank" rel="noopener">וואטסאפ</a>' : "") : "") + (when ? " · " + esc(when) : "") + '</div>' +
+        (items.length ? '<div class="it">' + items.join(" · ") + '</div>' : "") + (note ? '<div class="m">📝 ' + esc(note) + '</div>' : "") + '</div>';
+    }
+    function showDet(which, today) {
+      const forms = DATA.forms, list = which === "all" ? forms.map((f, i) => i) : [+which];
+      let n = 0, html = "";
+      list.forEach(i => {
+        const f = forms[i], rows = today ? todayRows(f) : sumRows(f); if (!rows.length && which === "all") return;
+        n += rows.length;
+        if (which === "all") html += '<div class="of-fg">' + esc(f.emoji) + " " + esc(f.name) + " · " + rows.length + " הזמנות" + '</div>';
+        else html += '<h4 style="margin:.3rem 0">סיכום לפי נקודה</h4>' + pointTable(mkView(f, today ? rows : null)) + '<h4 style="margin:.8rem 0 .2rem">ההזמנות</h4>';
+        html += rows.slice().reverse().map(r => orderCard(f, r, false)).join("") || '<p class="lk-p">אין הזמנות.</p>';
+        if (which !== "all" && formId(f.formUrl)) html += '<button class="btn of-lb" type="button" style="width:100%;margin-top:.5rem" data-goform="' + esc(formId(f.formUrl)) + '" data-gourl="' + esc(f.formUrl) + '">✏️ לינקים ועריכת הטופס (בכרטיס הספקים)</button>';
+      });
+      const ttl = (which === "all" ? "כל ההזמנות" : esc(forms[+which].emoji) + " " + esc(forms[+which].name)) + (today ? " – היום" : "") + " · " + n + " הזמנות";
+      const el = $("of-det");
+      el.innerHTML = '<div class="of-dh"><h3>' + ttl + '</h3><button class="btn of-lb" type="button" id="of-detx">✕ סגירה</button></div>' +
+        (n || which !== "all" ? '<input class="of-search" id="of-dq" placeholder="חיפוש לפי שם, טלפון, נקודה או מוצר" aria-label="חיפוש בהזמנות">' + html : '<p class="lk-p">אין הזמנות.</p>');
+      el.hidden = false; el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: "smooth", block: "start" });
+      $("of-detx").onclick = () => { el.hidden = true; $("of-sum").scrollIntoView({ behavior: "smooth", block: "start" }); };
+      const q = $("of-dq"); if (q) q.oninput = () => { const t = q.value.trim(); el.querySelectorAll(".of-oc").forEach(c => { c.hidden = t && !c.textContent.includes(t); }); };
+      el.querySelectorAll("[data-goform]").forEach(b => b.onclick = () => {
+        const n = document.querySelector('.ofslot .of-form[data-fid="' + b.getAttribute("data-goform") + '"]'), slot = n && n.closest(".ofslot");
+        if (slot) { slot.open = true; slot.scrollIntoView({ behavior: "smooth", block: "start" }); } else window.open(b.getAttribute("data-gourl"), "_blank", "noopener");
+      });
+    }
+    function renderSum() {
+      const d = DATA, el = $("of-sum"); if (!d || !d.forms) return;
+      const info = d.forms.map((f, i) => { const rows = sumRows(f), tr = todayRows(f), ni = colOf(f, /חדש/);
+        return { f: f, i: i, n: rows.length, tot: rowsTotal(f, rows), td: tr.length, nw: ni >= 0 ? rows.filter(r => /חדש/.test(String(r[ni] || ""))).length : null }; })
+        .sort((a, b) => (b.n - a.n) || (a.i - b.i));
+      const nb = (n, w, t, lbl) => '<button type="button" class="of-nb" data-det="' + w + '"' + (t ? ' data-today="1"' : "") + (n ? "" : " disabled") + ' aria-label="' + esc(lbl) + '">' + fmt(n) + '</button>';
+      const N = info.reduce((a, x) => a + x.n, 0), TD = info.reduce((a, x) => a + x.td, 0), T = info.reduce((a, x) => a + (x.tot || 0), 0);
+      el.innerHTML = '<div class="of-scroll" style="max-height:none"><table class="of-st"><thead><tr><th>טופס</th><th>הזמנות</th><th>היום</th><th>סה"כ ₪</th><th>חדשים</th></tr></thead><tbody>' +
+        info.map(x => '<tr' + (x.n ? "" : ' class="z"') + '><td>' + esc(x.f.emoji) + " " + esc(x.f.name) + '</td><td>' + nb(x.n, x.i, false, "הזמנות של " + x.f.name) + '</td><td>' + nb(x.td, x.i, true, "הזמנות היום של " + x.f.name) + '</td><td>' + (x.tot == null ? "—" : fmt(Math.round(x.tot))) + '</td><td>' + (x.nw == null ? "—" : fmt(x.nw)) + '</td></tr>').join("") +
+        '</tbody><tfoot><tr><td>סה"כ</td><td>' + nb(N, "all", false, "כל ההזמנות") + '</td><td>' + nb(TD, "all", true, "כל ההזמנות של היום") + '</td><td>' + fmt(Math.round(T)) + '</td><td></td></tr></tfoot></table></div>';
+      el.hidden = false;
+      el.querySelectorAll("[data-det]").forEach(b => b.onclick = () => showDet(b.getAttribute("data-det"), b.hasAttribute("data-today")));
+      // המספרים הגדולים למעלה: הזמנות → כל ההזמנות, היום → ההזמנות של היום
+      const k = $("of-kpis").children;
+      [[0, false], [2, true]].forEach(([j, t]) => { const c = k[j]; if (!c) return; c.classList.add("of-kc"); c.setAttribute("role", "button"); c.tabIndex = 0;
+        if (!c.querySelector("small")) c.insertAdjacentHTML("beforeend", "<small>לחצי לרשימה</small>");
+        c.onclick = () => showDet("all", t); c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showDet("all", t); } }; });
+      const det = $("of-det"); if (!det.hidden) det.hidden = true;
     }
 
     let DATA = null;
@@ -835,6 +838,99 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   })();
   </script>
 
+  <!-- Everything customers sent that waits for Vered's approval (subs5), grouped by kind -->
+  <div class="card" id="pend-card" style="border:2px solid #E9474A">
+    <div class="slabel">📥 ממתין לאישור שלך</div>
+    <p class="lk-p">כל מה שלקוחות שלחו דרך האתר ועוד לא פורסם: המלצות, מתכונים, תמונות, הצעות הטבה ועוד. שום דבר לא מופיע באתר לפני שאת מאשרת.</p>
+    <p id="pend-sum" role="status" aria-live="polite" style="font-size:1.05rem;margin:.2rem 0 .6rem">בודקת…</p>
+    <div id="pend-groups"></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn bt" type="button" id="pend-open">✏️ לאישור / מחיקה (פתיחת העורך)</button>
+      <button class="btn bg" type="button" id="pend-refresh">🔄 רענון</button>
+    </div>
+    <details id="imp-box" style="margin-top:.8rem;border:1.5px dashed #6f9c97;border-radius:12px;padding:.3rem .8rem;background:#F7FBFA">
+      <summary style="cursor:pointer;font-weight:700;padding:.4rem 0">📤 ייבוא הרבה תמונות המלצה בבת אחת</summary>
+      <p class="lk-p">בוחרים כמה תמונות שרוצים (למשל כל התיקייה "המלצות ופרגונים MyPips"). כל תמונה נכנסת כאן כהמלצה שממתינה לאישור, ובעורך בוחרים לה יצרן לפני שהיא מתפרסמת. אם בשם הקובץ יש שם של יצרן, הוא כבר ייבחר מראש.</p>
+      <label class="btn bt" for="imp-files" style="display:inline-block;cursor:pointer">🖼️ בחירת תמונות</label>
+      <input type="file" id="imp-files" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0" aria-label="בחירת תמונות המלצה לייבוא">
+      <p id="imp-msg" role="status" aria-live="polite" style="font-weight:700;margin:.5rem 0"></p>
+    </details>
+  </div>
+  <style>
+    #pend-groups details{border:1.5px solid #6f9c97;border-radius:12px;background:#fff;margin:.45rem 0;padding:.2rem .7rem}
+    #pend-groups summary{cursor:pointer;font-weight:700;padding:.45rem 0;font-size:1rem}
+    #pend-groups .pn{display:inline-block;min-width:1.7em;text-align:center;background:#E9474A;color:#fff;border-radius:999px;padding:0 .45em;margin-inline-start:.35rem}
+    #pend-groups ul{list-style:none;padding:0;margin:0 0 .5rem;display:grid;gap:.4rem}
+    #pend-groups li{border-top:1px solid var(--border);padding:.45rem 0}
+    #pend-groups .pd{color:#4A6E6B;font-size:.8rem}
+    #pend-groups img{max-width:90px;max-height:90px;border-radius:8px;display:block;margin-top:.3rem}
+  </style>
+  <script type="module">
+  import { getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  const $=id=>document.getElementById(id);
+  // kind -> [heading, label for the "title" field]; unknown kinds still show under their own heading
+  const KINDS={review:["💬 המלצות של לקוחות","על איזה ספק / מוצר"],supplier:["🌱 יצרנים שרוצים להצטרף","העסק"],perk:["🎁 הצעות הטבה לחברי הקהילה","העסק וההטבה"],recipe:["🍳 מתכונים","שם המתכון"],photo:["📸 תמונות לגלריה","כיתוב"]};
+  const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  async function pendLoad(){
+    $("pend-sum").textContent="בודקת…";$("pend-groups").innerHTML="";
+    try{
+      for(let i=0;i<100&&!(window.__authReady&&getApps().length);i++)await new Promise(r=>setTimeout(r,100));
+      await window.__authReady;
+      const s=await get(ref(getDatabase(getApps()[0]),"subs5"));
+      const L=Object.values(s.val()||{}).sort((a,b)=>(b.ts||0)-(a.ts||0));
+      if(!L.length){$("pend-sum").innerHTML="✅ <b>אין כרגע שום דבר שממתין לאישור.</b>";return}
+      const G={};L.forEach(x=>(G[x.type||"other"]=G[x.type||"other"]||[]).push(x));
+      const order=[...Object.keys(KINDS),...Object.keys(G).filter(k=>!KINDS[k])].filter(k=>G[k]);
+      $("pend-sum").innerHTML=`⏳ <b>${L.length===1?"פריט אחד ממתין":L.length+" פריטים ממתינים"} לאישור שלך:</b> `+order.map(k=>`${(KINDS[k]||["📝 "+k])[0]} (${G[k].length})`).join(" · ");
+      $("pend-groups").innerHTML=order.map(k=>{const [h,tl]=KINDS[k]||["📝 שליחה מסוג "+esc(k),"כותרת"];
+        return `<details open><summary>${h}<span class="pn">${G[k].length}</span></summary><ul>`+G[k].map(x=>{
+          const d=x.ts?new Date(x.ts).toLocaleString("he-IL",{day:"numeric",month:"numeric",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+          const im=/^(data:image\/|https:)/.test(x.img||"")?`<img src="${esc(x.img)}" alt="התמונה שנשלחה">`:"";
+          return `<li><b>${esc(x.name)||"ללא שם"}</b> <span class="pd">· נשלח ${d}</span>${x.t?`<div><span class="pd">${tl}:</span> ${esc(x.t)}</div>`:""}${x.b?`<div>${esc(x.b).replace(/\n/g,"<br>")}</div>`:""}${im}</li>`}).join("")+`</ul></details>`}).join("");
+    }catch(e){$("pend-sum").textContent="לא הצלחתי לטעון. נסי ללחוץ רענון."}
+  }
+  $("pend-refresh").addEventListener("click",pendLoad);
+  // bulk import: each image becomes a pending review in subs5; Vered picks the producer when approving in the editor
+  async function impShrink(file){
+    const bmp=await createImageBitmap(file);const k=Math.min(1,1100/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",0.8));
+  }
+  $("imp-files").addEventListener("change",async e=>{
+    const F=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,"he",{numeric:true}));if(!F.length)return;
+    const msg=$("imp-msg");let ok=0,bad=[];
+    try{
+      await window.__authReady;
+      const { set }=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+      const db=getDatabase(getApps()[0]);
+      for(let i=0;i<F.length;i++){
+        msg.textContent=`מעלה תמונה ${i+1} מתוך ${F.length}…`;
+        try{
+          const bl=await impShrink(F[i]);if(bl.size>600000)throw 0;
+          const img=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(bl)});
+          // file name like "04 מיט פרו.jpg" -> "מיט פרו" (used to pre-select the producer); "פרגון כללי" -> no producer
+          let t=F[i].name.replace(/\.[^.]+$/,"").replace(/^\d+\s*/,"").trim();if(/פרגון כללי/.test(t))t="";
+          const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+          await set(ref(db,"subs5/"+id),{type:"review",name:"",t,b:"",img,ts:Date.now()-i,cid:"import"});ok++;
+        }catch(x){bad.push(F[i].name)}
+      }
+      msg.textContent=`✅ ${ok} תמונות נכנסו לרשימת הממתינים לאישור.`+(bad.length?` לא הצלחתי להעלות: ${bad.join(", ")}`:"")+` עכשיו לוחצים "לאישור / מחיקה", בוחרים יצרן לכל תמונה ושומרים.`;
+    }catch(x){msg.textContent="ההעלאה לא הצליחה. בדקי שאת מחוברת ונסי שוב."}
+    e.target.value="";pendLoad();
+  });
+  $("pend-open").addEventListener("click",()=>{const w=$("edit-wrap");if(w&&w.hidden)$("edit-open").click();else if(w)w.scrollIntoView({behavior:"smooth",block:"start"})});
+  pendLoad();
+  </script>
+
+  <!-- Share -->
+  <div class="share-box">
+    <h3>🔗 קישור לשיתוף עם לקוחות</h3>
+    <span class="slink" id="clink"></span>
+    <button class="btn bt bfull" style="margin-bottom:.5rem;" onclick="copyLink()">📋 העתקי קישור ללקוחות</button>
+    <button class="btn bg bfull" onclick="waLink()">💬 שלחי בוואטסאפ</button>
+  </div>
+
   <!-- Full content editor of the customer page, inside the dashboard -->
   <!-- הזמנות שלא הושלמו בטפסי ההזמנה (טיוטות מ-formdrafts) -->
   <div class="card" id="dr-card">
@@ -924,22 +1020,6 @@ load();
       <iframe id="edit-frame" title="עריכת תוכן האתר" loading="lazy"></iframe>
       <a class="edit-full" href="index.html#admin-edit" target="_blank" rel="noopener">פתיחת העורך במסך מלא ↗</a>
     </div>
-  </div>
-
-  <!-- Courier pool -->
-  <div class="card" id="cour-card">
-    <div class="slabel">🛵 מאגר השליחים</div>
-    <p class="lk-p">כל השליחים שמורים כאן קבוע. מסמנים <b>"פעיל השבוע"</b> ליד מי שעובד השבוע. שליח לא מסומן נעלם מהלקוחות, הפרטים שלו נשמרים (באפור), ואפשר להחזיר אותו בלחיצה. אפשר לשים שני שליחים פעילים באותה נקודה, והלקוחות יבחרו ביניהם.</p>
-    <ol class="lk-p" style="margin:.2rem 1.2rem .6rem 0;padding:0;text-align:right">
-      <li><b>להוסיף שליח:</b> לוחצים למטה על "+ הוספת שליח למאגר" וממלאים שם וטלפון.</li>
-      <li><b>להוסיף נקודת שליחות חדשה:</b> ב"נקודת איסוף" של השליח בוחרים בסוף הרשימה "+ נקודה חדשה…" ורושמים את השם (למשל "רמת השרון והרצליה").</li>
-      <li><b>להעביר שליח לנקודה אחרת:</b> בוחרים נקודה אחרת ברשימה.</li>
-      <li>בסוף לוחצים "💾 שמירה".</li></ol>
-    <div class="st-sum" id="cr-sum" aria-live="polite"></div>
-    <div id="cr-list"></div>
-    <button class="btn bg bfull" type="button" id="cr-add">+ הוספת שליח למאגר</button>
-    <div class="sup-savebar"><button class="btn bt bfull" type="button" id="cr-save" disabled>💾 שמירה</button></div>
-    <div id="cr-msg" style="margin-top:.5rem;font-size:.85rem;color:var(--muted)" aria-live="polite"></div>
   </div>
 
   <!-- Suppliers this week: status, search, quick add -->
@@ -1104,6 +1184,22 @@ load();
     </div>
     <div id="inst-count" style="background:#F3ECFB;border:2px solid #7A5BB5;border-radius:12px;padding:.6rem .8rem;margin-bottom:.8rem;font-weight:700;color:#5B3F94;">📲 התקינו את האפליקציה במסך הבית: <span id="inst-n">—</span></div>
     <div id="report-list"><div style="color:var(--muted);font-size:.88rem;">לחצי "רענן" לטעינה</div></div>
+  </div>
+
+  <!-- Courier pool -->
+  <div class="card" id="cour-card">
+    <div class="slabel">🛵 מאגר השליחים</div>
+    <p class="lk-p">כל השליחים שמורים כאן קבוע. מסמנים <b>"פעיל השבוע"</b> ליד מי שעובד השבוע. שליח לא מסומן נעלם מהלקוחות, הפרטים שלו נשמרים (באפור), ואפשר להחזיר אותו בלחיצה. אפשר לשים שני שליחים פעילים באותה נקודה, והלקוחות יבחרו ביניהם.</p>
+    <ol class="lk-p" style="margin:.2rem 1.2rem .6rem 0;padding:0;text-align:right">
+      <li><b>להוסיף שליח:</b> לוחצים למטה על "+ הוספת שליח למאגר" וממלאים שם וטלפון.</li>
+      <li><b>להוסיף נקודת שליחות חדשה:</b> ב"נקודת איסוף" של השליח בוחרים בסוף הרשימה "+ נקודה חדשה…" ורושמים את השם (למשל "רמת השרון והרצליה").</li>
+      <li><b>להעביר שליח לנקודה אחרת:</b> בוחרים נקודה אחרת ברשימה.</li>
+      <li>בסוף לוחצים "💾 שמירה".</li></ol>
+    <div class="st-sum" id="cr-sum" aria-live="polite"></div>
+    <div id="cr-list"></div>
+    <button class="btn bg bfull" type="button" id="cr-add">+ הוספת שליח למאגר</button>
+    <div class="sup-savebar"><button class="btn bt bfull" type="button" id="cr-save" disabled>💾 שמירה</button></div>
+    <div id="cr-msg" style="margin-top:.5rem;font-size:.85rem;color:var(--muted)" aria-live="polite"></div>
   </div>
 
   <button class="btn bc bsm" onclick="doLogout()">🔓 התנתקות</button>
