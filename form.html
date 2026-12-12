@@ -435,6 +435,11 @@ const EDIT = P.get("edit") || "";
 const PEEK = P.get("peek") === "1";
 let PRE = null;
 try { const raw = P.get("d"); if (raw) PRE = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { PRE = null; }
+/* לינק קצר מוואטסאפ: r=מזהה הטיוטה, q=מוצר~כמות_מוצר~כמות, fl=טעמים באותו פורמט */
+if (!PRE && P.get("r")) {
+  const unq = t => Object.fromEntries(String(t || "").split("_").filter(Boolean).map(x => { const i = x.lastIndexOf("~"); return [decodeURIComponent(x.slice(0, i)), +x.slice(i + 1) || 0]; }));
+  PRE = { di: P.get("r"), q: P.get("q") ? unq(P.get("q")) : null, fl: unq(P.get("fl")), short: true };
+}
 const F = FORMS[FID];
 const qty = {};
 const fqty = {};   // טעמים: כמה מכל טעם
@@ -1290,7 +1295,7 @@ $("cancelYes").onclick = async () => {
     await Promise.all([(CFG.points || CFG.pointsFromSite) ? loadSite() : null, sitePay()]);
     render();
     if (ord) fillOrder(ord, token, !EDIT);
-    else if (PRE) { fillDraft(PRE); if (PEEK) peekMode(); }
+    else if (PRE) { if (PRE.short) loadMe(); fillDraft(PRE); if (PEEK) peekMode(); }
     else { if (!EDIT) forgetToken(); if (EDIT) { $("editNotice").hidden = false; $("editNotice").textContent = "לא מצאנו את ה" + F.noun + " (אולי השבוע כבר נסגר). אפשר למלא חדשה."; } loadMe(); }
   } catch (e) {
     fail("לא הצלחנו לטעון את הטופס. נסו לרענן את הדף בעוד רגע.");
