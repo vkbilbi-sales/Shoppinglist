@@ -1046,7 +1046,7 @@ load();
   <div class="card" id="sups-card">
     <h2 class="slabel slabel-pink">🌱 כל הספקים — מי מגיע השבוע, וסדר הספקים באתר</h2>
     <p class="lk-p" id="sup-cnt" style="font-weight:700"></p>
-    <p class="lk-p"><b>הרשימה מסודרת בדיוק כמו שהלקוחות רואים בדף הבית, מלמעלה למטה.</b> הכפתורים נשמרים מיד (בלי "שמירה"):<br>🌱 <b>באתר השבוע</b> – מגיע / לא מגיע. ספק שלא מגיע מוסתר מהלקוחות ויורד לסוף.<br>📝 <b>טופס הזמנות</b> – פתוח / סגור. ספק יכול להופיע באתר עם טופס סגור (למשל עד שמתקנים מוצרים). "↩️ חזרה לשעות הקבועות" מבטל שינוי ידני.<br>↕️ <b>סדר באתר</b> – ספק שרוצים שיראו קודם: גוררים אותו (לוחצים ומחזיקים על ☰) אל מעל הפס הכתום, או לוחצים ⬆. מה שמתחת לפס מסתדר לבד לפי מי שנסגר ראשון.<br>ספק שמגיע בשבוע הבא: "⏳ שבוע הבא". ספק שהפסקת לעבוד איתו: 🗑. שינויים בעריכה (✏️) ובמחיקה נשמרים בלחיצה על "שמירה".</p>
+    <p class="lk-p"><b>הרשימה מסודרת בדיוק כמו שהלקוחות רואים בדף הבית, מלמעלה למטה.</b><br>📂 כל ספק מופיע כשורה סגורה עם השם בלבד. כדי לערוך, לפתוח/לסגור או לראות הזמנות, לוחצים על השם או על "▼ פתיחה", ובסיום על "▲ סגירה". את הסדר אפשר לשנות גם כשהשורה סגורה.<br>הכפתורים נשמרים מיד (בלי "שמירה"):<br>🌱 <b>באתר השבוע</b> – מגיע / לא מגיע. ספק שלא מגיע מוסתר מהלקוחות ויורד לסוף.<br>📝 <b>טופס הזמנות</b> – פתוח / סגור. ספק יכול להופיע באתר עם טופס סגור (למשל עד שמתקנים מוצרים). "↩️ חזרה לשעות הקבועות" מבטל שינוי ידני.<br>↕️ <b>סדר באתר</b> – ספק שרוצים שיראו קודם: גוררים אותו (לוחצים ומחזיקים על ☰) אל מעל הפס הכתום, או לוחצים ⬆. מה שמתחת לפס מסתדר לבד לפי מי שנסגר ראשון.<br>ספק שמגיע בשבוע הבא: "⏳ שבוע הבא". ספק שהפסקת לעבוד איתו: 🗑. שינויים בעריכה (✏️) ובמחיקה נשמרים בלחיצה על "שמירה".</p>
     <label class="sq-lab" for="sup-q">חיפוש ספק</label>
     <input id="sup-q" class="sq" type="search" placeholder="כותבים שם ספק…" autocomplete="off">
     <div class="st-sum" id="sup-count"></div>
@@ -1641,6 +1641,14 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .dbtn:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}.dnote.warn{color:#8A2F2F}
 .sup-close{font-weight:400;color:#4A6E6B;font-size:.8rem}
 .sup-row{flex-wrap:wrap}
+.sup-row .sup-more{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.4rem;padding-top:.5rem;border-top:1px solid #E3ECEB}
+.sup-row .sup-more>.delbtn{order:-1}
+.sup-row.shut .fqtag,.sup-row.shut .pstag,.sup-row.shut .nxbtn{display:none}
+.sup-row .aitem-name[data-tg]{cursor:pointer}
+.sup-list .sup-row.shut{padding:.35rem .55rem}
+.tgbtn{min-height:44px;min-width:44px;padding:.2rem .6rem;font:inherit;font-size:.85rem;font-weight:700;background:#fff;color:#0D5559;border:2px solid #127479;border-radius:10px;cursor:pointer;white-space:nowrap}
+.tgbtn[aria-expanded="true"]{background:#E0F2F0}
+.tgbtn:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}
 .sup-row.off .aitem-name{color:#5F7775}
 .slabel.slabel-pink{background:#C2185B;color:#fff;border-bottom:3px solid #880E4F;font-size:1.3rem;line-height:1.3;padding:1rem 1.3rem}
 .sup-h{font-weight:700;margin:.9rem 0 .4rem;font-size:.98rem;color:#1A3A38}
@@ -1854,7 +1862,7 @@ $("mb-export").addEventListener("click",()=>{const q=v=>'"'+String(v??"").replac
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="מאגר-לקוחות.csv";document.body.appendChild(a);a.click();a.remove()});
 statsLoad();
 // ---- suppliers this week (switch per supplier, drag to reorder, search, quick add) ----
-let SUPCH=new Set(),SUPADD=new Set(),SUPORD=false,SUPDEL=new Set(),SUPDELASK=null,SUPEDIT=null;
+let SUPOPEN=new Set(),SUPCH=new Set(),SUPADD=new Set(),SUPORD=false,SUPDEL=new Set(),SUPDELASK=null,SUPEDIT=null;
 /* kosher: preset list + free text */
 const KS_PRE=[["","לא מוצג"],["כשר","כשר (עם תעודה) ✡️"],["הקפדה על כשרות, ללא תעודה","הקפדה על כשרות, ללא תעודה"],["לא כשר","לא כשר (לא מוצג)"]];
 function ksField(val,attrs){val=val||"";const pre=KS_PRE.some(([v])=>v===val),e=x=>String(x).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
@@ -2005,11 +2013,13 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
   const L=[...pins.map(x=>({...x,kd:"pin"})),...auto.map(x=>({...x,kd:"auto"})),...cls.map(x=>({...x,kd:"cl"})),...offL.map(x=>({...x,kd:"off"}))];
   const SRCH=!!q.trim();let num=0;
   const nOn=A.filter(s=>s.o&&!s.ps).length;if($("sup-cnt"))$("sup-cnt").textContent=`${A.length} ספקים · ${nOn} מגיעים השבוע · ${A.length-nOn} לא מגיעים`;
-  const one=({s,i,kd})=>{const dr=!SRCH&&(kd==="pin"||kd==="auto");return `<div class="aitem sup-row k-${kd}${SUPCH.has(s.h)||SUPADD.has(s.h)?" ch":""}${!s.o?" off":""}${s.ps?" ps":""}" data-i="${i}" data-h="${s.h}">
+  const one=({s,i,kd})=>{const dr=!SRCH&&(kd==="pin"||kd==="auto"),op=SUPOPEN.has(s.h)||SUPEDIT===s.h;return `<div class="aitem sup-row k-${kd}${op?" open":" shut"}${SUPCH.has(s.h)||SUPADD.has(s.h)?" ch":""}${!s.o?" off":""}${s.ps?" ps":""}" data-i="${i}" data-h="${s.h}">
       ${dr?`<span class="drag-handle grip" aria-hidden="true" title="גרירה לשינוי הסדר באתר">☰</span>`:""}${kd!=="off"?`<span class="snum" title="המקום באתר">${++num}</span>`:""}
-      <span class="aitem-name">${kd==="pin"||(kd==="cl"&&s.pin)?`<span class="pintag">📌 ראשון באתר</span>`:""}${esc(s.n||"ספק חדש")}<small class="sup-close">${s.cd!==null&&s.cd!==undefined&&s.cd!==""?" · נסגר "+DAYS[+s.cd]+(s.ct?" "+esc(s.ct):""):""}</small></span>
+      <span class="aitem-name" data-tg="${i}">${kd==="pin"||(kd==="cl"&&s.pin)?`<span class="pintag">📌 ראשון באתר</span>`:""}${esc(s.n||"ספק חדש")}<small class="sup-close">${s.cd!==null&&s.cd!==undefined&&s.cd!==""?" · נסגר "+DAYS[+s.cd]+(s.ct?" "+esc(s.ct):""):""}</small></span>
       ${s.ps?`<span class="atag pstag" id="fqn-${i}">⏸ מושהה</span>`:freqNext(s)?(()=>{const r=freqNext(s);return ovOn(s)?`<span class="atag fqtag${s.o?" on":""}" id="fqn-${i}">✋ השבוע: ${s.o?"מגיע":"לא מגיע"} (שינוי חד־פעמי) · <button type="button" class="ovreset" data-ovreset="${i}">ביטול</button></span>`:`<span class="atag fqtag${r.now?" on":""}" id="fqn-${i}">🔁 ${fqTxt(s.fq)} · ${r.now?"מגיע השבוע":r.date?"הבא: "+dTxt(r.date):"⚠ צריך לקבוע תאריך הבא"}</span>`})():s.o?'':`<button type="button" class="nxbtn${s.nx?" on":""}" data-nx="${i}" aria-pressed="${s.nx?"true":"false"}">⏳ שבוע הבא</button>`}
       ${dr?`<span class="sarrs"><button type="button" class="arr" data-sup2="${i}" aria-label="להעלות באתר: ${esc(s.n)}">⬆<span>למעלה</span></button>${kd==="pin"?`<button type="button" class="arr" data-sdn2="${i}" aria-label="להוריד באתר: ${esc(s.n)}">⬇<span>למטה</span></button>`:""}</span>`:""}
+      <button type="button" class="tgbtn" data-tg="${i}" aria-expanded="${op}" aria-label="${op?"סגירת":"פתיחת"} החלון של ${esc(s.n)}">${op?"▲ סגירה":"▼ פתיחה"}</button>
+      ${op?`<div class="sup-more">
       <button type="button" class="delbtn" data-edit="${i}" aria-expanded="${SUPEDIT===s.h}" aria-label="עריכת ${esc(s.n)}">✏️</button>
       <button type="button" class="delbtn${SUPDELASK===s.h?" ask":""}" data-del="${i}" aria-label="מחיקת ${esc(s.n)}">${SUPDELASK===s.h?"למחוק? לחצי שוב":"🗑"}</button>
       ${dualBox(s,i)}
@@ -2043,6 +2053,7 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
         </div>
         <p class="lk-p" id="up-msg-${i}" aria-live="polite"></p>
         </div>`:""}
+      </div>`:""}
     </div>`};
   const sec=(t,arr)=>arr.length?`<div class="sup-h">${t}</div><div class="sup-grp">${arr.map(one).join("")}</div>`:"";
   const LP=L.filter(x=>x.kd==="pin"),LA=L.filter(x=>x.kd==="auto"),LC=L.filter(x=>x.kd==="cl"),LO=L.filter(x=>x.kd==="off");
@@ -2056,6 +2067,9 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
   if(window.Sortable&&!SRCH&&$("sup-main"))Sortable.create($("sup-main"),{handle:".grip",filter:".os-div",preventOnFilter:false,forceFallback:true,fallbackTolerance:3,animation:150,ghostClass:"sort-ghost",dragClass:"sort-drag",
     onEnd:e=>{if(e.oldIndex===e.newIndex)return;const P=curPins();setPins(P,"הסדר עודכן.")}})}
 $("sup-q").addEventListener("input",supsRender);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tg]");if(!b||!b.closest("#sup-list"))return;const s=DATA.suppliers[+b.dataset.tg];if(!s)return;
+  if(SUPOPEN.has(s.h)||SUPEDIT===s.h){SUPOPEN.delete(s.h);if(SUPEDIT===s.h)SUPEDIT=null}else SUPOPEN.add(s.h);
+  supsRender();const t=document.querySelector(`.sup-row[data-h="${s.h}"] .tgbtn`);if(t)t.focus()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-edit]");if(!b)return;const s=DATA.suppliers[+b.dataset.edit];if(!s)return;
   SUPEDIT=SUPEDIT===s.h?null:s.h;supsRender();const f=document.querySelector(`[data-ei="${b.dataset.edit}"][data-ef="n"]`);if(f)f.focus();else{const a=document.querySelector(`[data-edit="${b.dataset.edit}"]`);if(a)a.focus()}});
 document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||!t.dataset.up)return;const s=DATA.suppliers[+t.dataset.ui];const f=t.files&&t.files[0];if(!s||!f)return;
