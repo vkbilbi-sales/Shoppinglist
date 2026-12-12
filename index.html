@@ -296,6 +296,16 @@ footer b{font-family:var(--hand);font-weight:700;color:var(--sun);font-size:30px
 .post-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .post{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;align-content:start}
 .post img{width:100%;aspect-ratio:4/3;object-fit:cover;max-width:100%}
+.post .pimg{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.post .pthumbs{display:flex;gap:6px;padding:8px 10px 0;overflow-x:auto}
+.post .pthumbs button{flex:0 0 auto;padding:0;border:2px solid var(--line);border-radius:10px;background:none;cursor:zoom-in;min-width:44px;min-height:44px}
+.post .pthumbs img{width:64px;height:64px;aspect-ratio:1;border-radius:8px;display:block}
+.post .pimg:focus-visible,.post .pthumbs button:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}
+.ed-pimgs{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.ed-pimg{display:grid;gap:4px;justify-items:center;font-size:12px}
+.ed-pimg img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+.ed-pimg.first img{border-color:#2F7D32}
+.ed-pimg .linkbtn{font-size:12px}
 .post-body{padding:14px 16px;display:grid;gap:6px}
 .post h3{font-size:19.5px;color:var(--leaf-deep)}
 .post p{margin:0;font-size:16px;color:var(--ink)}
@@ -1147,6 +1157,7 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
 #grid .card .badges .badge.kosher,#grid .card .badges .badge.kosher-home,#grid .card .badges .badge.kosher-none,#grid-fri .card .badges .badge.kosher,#grid-fri .card .badges .badge.kosher-home,#grid-fri .card .badges .badge.kosher-none,#grid-ws .card .badges .badge.kosher,#grid-ws .card .badges .badge.kosher-home,#grid-ws .card .badges .badge.kosher-none,.badges .badge.kosher,.badges .badge.kosher-home,.badges .badge.kosher-none{color:var(--ks-ink)!important}
 #grid .card .ksd-panel,#grid-fri .card .ksd-panel,#grid-ws .card .ksd-panel,.ksd-panel,.ksd-panel p,.note.ks-note h3,.note.ks-note p{color:var(--ks-ink)!important}
 .ed-supbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.2rem .6rem;max-height:210px;overflow:auto;border:1.5px solid var(--line);border-radius:10px;padding:.4rem .6rem;background:var(--card,#fff);margin-top:.3rem}
+.ed-supbox input,.ed-subgen input{width:auto!important;flex:none;min-height:0;margin:0}
 .ed-supbox label,.ed-subgen{display:flex;align-items:center;gap:.35rem;font-weight:400;font-size:.9rem;padding:.15rem 0}
 .ed-sups,.ed-subsup{border:0;padding:0;margin:0;min-width:0}.ed-sups legend,.ed-subsup legend{font-weight:700;font-size:.9rem;padding:0;margin-bottom:.2rem}
 </style>
@@ -2178,12 +2189,15 @@ function phones(h){return h.replace(/(0\d{1,2})[\u2011-]?(\d{7})/g,(m,a,b)=>`<a 
 /* בהמלצה על יצרן: שם היצרן וקישור לטופס/לחנות שלו */
 function supTag(id){const x=(DATA.suppliers||[]).find(x=>x&&(x.h||x.n)===id);if(!x)return "";const u=String(x.url||x.l||"");
   return /^(https?:\/\/|form\.html|\.\/|f\/)/.test(u)?`<a class="co-link" href="${esc(u)}">🛒 להזמנה מ${esc(x.n)} ←</a>`:`<span class="hint" style="display:block;margin-top:4px">על ${esc(x.n)}</span>`}
+/* תמונות של פריט: imgs (כמה תמונות), התמונה הראשונה נשמרת גם ב-img בשביל תאימות */
+function pImgs(p){return Array.isArray(p&&p.imgs)&&p.imgs.filter(Boolean).length?p.imgs.filter(Boolean):(p&&p.img?[p.img]:[])}
+function setImgs(p,L){L=L.filter(Boolean);if(L.length>1){p.imgs=L;p.img=L[0]}else{delete p.imgs;p.img=L[0]||""}}
 function renderPosts(){
   PSECS.forEach(([k])=>{
     const L=DATA.posts.filter(p=>p.sec===k&&!p.hid);
     $("sec-"+k).hidden=!L.length&&!OWNER;
-    $("pg-"+k).innerHTML=L.length?L.map(p=>`<article class="post post-${k}${p.c?" pc-"+esc(p.c):""}">${p.img?`<img src="${blob(p.img)}" alt="" loading="lazy">`:""}
-      <div class="post-body">${p.t?`<h3>${esc(p.t)}</h3>`:""}${p.b?`<p>${phones(esc(p.b)).replace(/\n/g,"<br>")}</p>`:""}${p.who?`<span class="who">${esc(p.who)}</span>`:""}${k==="reviews"?revSups(p).map(supTag).join(""):""}${/^https?:\/\//.test(p.url||"")?`<a class="co-link" href="${esc(p.url)}" target="_blank" rel="noopener">לפרטים ←</a>`:p.url==="#contact"?`<a class="co-link" href="#contact">לטופס התקשרות עם ורד ←</a>`:""}</div></article>`).join("")
+    $("pg-"+k).innerHTML=L.length?L.map(p=>{const I=pImgs(p),pi=DATA.posts.indexOf(p);return `<article class="post post-${k}${p.c?" pc-"+esc(p.c):""}">${I.length?`<button type="button" class="pimg" data-plb="${pi}:0" aria-label="הגדלת תמונה${I.length>1?" 1 מתוך "+I.length:""}${p.t?": "+esc(p.t):""}"><img src="${blob(I[0])}" alt="" loading="lazy"></button>`:""}${I.length>1?`<div class="pthumbs">${I.slice(1).map((u,n)=>`<button type="button" data-plb="${pi}:${n+1}" aria-label="תמונה ${n+2} מתוך ${I.length}${p.t?": "+esc(p.t):""}"><img src="${blob(u)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}
+      <div class="post-body">${p.t?`<h3>${esc(p.t)}</h3>`:""}${p.b?`<p>${phones(esc(p.b)).replace(/\n/g,"<br>")}</p>`:""}${p.who?`<span class="who">${esc(p.who)}</span>`:""}${k==="reviews"||k==="recipes"?revSups(p).map(supTag).join(""):""}${/^https?:\/\//.test(p.url||"")?`<a class="co-link" href="${esc(p.url)}" target="_blank" rel="noopener">לפרטים ←</a>`:p.url==="#contact"?`<a class="co-link" href="#contact">לטופס התקשרות עם ורד ←</a>`:""}</div></article>`}).join("")
       :`<p class="gal-empty">האזור עוד ריק. מוסיפים פריטים דרך "עריכת הדף". רק את רואה את ההודעה הזו.</p>`;
   });
 }
@@ -2200,10 +2214,11 @@ function renderCollabs(){
   $("collabs").hidden=!C.length;
 }
 function renderMedia(){renderPosts();renderGallery("people","gal-people","gp");renderGallery("products","gal-products","gpr");renderCollabs()}
-let LB={kind:"",i:0};
-function lbShow(){const g=DATA[LB.kind][LB.i];$("lb-img").src=blob(g.id);$("lb-img").alt=g.cap||"";$("lb-cap").textContent=g.cap||"";$("lb").hidden=false}
-function lbMove(d){const n=DATA[LB.kind].length;LB.i=(LB.i+d+n)%n;lbShow()}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-lb]");if(!b)return;const[k,i]=b.dataset.lb.split(":");LB={kind:k,i:+i};lbShow()});
+let LB={list:[],i:0};
+function lbShow(){const g=LB.list[LB.i];if(!g)return;$("lb-img").src=blob(g.id);$("lb-img").alt=g.cap||"";$("lb-cap").textContent=g.cap||"";$("lb").hidden=false;$("lb-prev").hidden=$("lb-next").hidden=LB.list.length<2}
+function lbMove(d){const n=LB.list.length;if(!n)return;LB.i=(LB.i+d+n)%n;lbShow()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lb]");if(!b)return;const[k,i]=b.dataset.lb.split(":");LB={list:DATA[k]||[],i:+i};lbShow()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-plb]");if(!b)return;const[pi,i]=b.dataset.plb.split(":");const p=DATA.posts[+pi];if(!p)return;LB={list:pImgs(p).map(id=>({id,cap:p.t||""})),i:+i};lbShow()});
 $("lb-x").addEventListener("click",()=>{$("lb").hidden=true});
 $("lb").addEventListener("click",e=>{if(e.target.id==="lb")$("lb").hidden=true});
 $("lb-prev").addEventListener("click",()=>lbMove(-1));$("lb-next").addEventListener("click",()=>lbMove(1));
@@ -2457,9 +2472,9 @@ function edPosts(){
       <label class="field">כותרת<input data-po="${i}" data-f="t" value="${esc(p.t||"")}"></label>
       <label class="field wide">טקסט<textarea data-po="${i}" data-f="b" rows="5">${esc(p.b||"")}</textarea></label>
       <label class="field">חתימה (בהמלצות: שם הלקוח)<input data-po="${i}" data-f="who" value="${esc(p.who||"")}"></label>
-      ${p.sec==="reviews"?`<fieldset class="field wide ed-sups"><legend>על אילו יצרנים? אפשר לסמן כמה (ההמלצה תופיע גם בטופס ההזמנה של כל אחד מהם). בלי סימון: המלצה כללית / המלצה על ורד והקבוצה – מופיעה רק באתר.</legend>${supChecks(`data-posup="${i}"`,revSups(p))}</fieldset>`:""}
+      ${p.sec==="reviews"?`<fieldset class="field wide ed-sups"><legend>על אילו יצרנים? אפשר לסמן כמה (ההמלצה תופיע גם בטופס ההזמנה של כל אחד מהם). בלי סימון: המלצה כללית / המלצה על ורד והקבוצה – מופיעה רק באתר.</legend>${supChecks(`data-posup="${i}"`,revSups(p))}</fieldset>`:""}${p.sec==="recipes"?`<fieldset class="field wide ed-sups"><legend>מאילו יצרנים המוצרים במתכון? אפשר לסמן כמה (המתכון יופיע גם בטופס ההזמנה של כל אחד מהם, ובאתר עם לינק להזמנה). בלי סימון: מתכון כללי – מופיע רק באתר.</legend>${supChecks(`data-posup="${i}"`,revSups(p))}</fieldset>`:""}
       <label class="field">קישור<input data-po="${i}" data-f="url" value="${esc(p.url||"")}" dir="ltr" placeholder="https://"></label>
-      <div class="ed-co-img wide">${p.img?`<img src="${blob(p.img)}" alt="">`:""}<label class="linkbtn" for="up-po-${i}">${p.img?"החלפת תמונה":"הוספת תמונה"}<input id="up-po-${i}" type="file" accept="image/*,application/octet-stream" data-poimg="${i}" hidden></label>${p.img?` · <button class="linkbtn" type="button" data-poimgdel="${i}">הסרת תמונה</button>`:""}</div>
+      <div class="field wide"><span>תמונות (אפשר לבחור כמה בבת אחת. הראשונה, במסגרת ירוקה, היא התמונה הגדולה בכרטיס)</span><div class="ed-pimgs">${pImgs(p).map((u,k)=>`<div class="ed-pimg${k===0?" first":""}"><img src="${blob(u)}" alt="תמונה ${k+1}">${k===0?"⭐ ראשית":`<button class="linkbtn" type="button" data-poimgfirst="${i}:${k}">⭐ לעשות ראשית</button>`}<button class="linkbtn" type="button" data-poimgdel="${i}:${k}">הסרה</button></div>`).join("")}<label class="linkbtn" for="up-po-${i}" style="align-self:center">${pImgs(p).length?"➕ הוספת עוד תמונות":"➕ הוספת תמונות"}<input id="up-po-${i}" type="file" accept="image/*,application/octet-stream" data-poimg="${i}" multiple hidden></label></div></div>
       <div class="wide ed-del"><button class="btn ghost" type="button" data-podel="${i}">מחיקת הפריט</button></div>
     </div></details>`).join("")||'<p class="hint">עוד אין פריטים.</p>';
 }
@@ -2472,11 +2487,12 @@ function edPostsBind(){
     if(t.dataset.f==="sec")p._open=1,edPosts();});
   $("ed").addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset.posup===undefined)return;const i=t.dataset.posup,p=draft.posts[+i];if(!p)return;
     setSups(p,[...document.querySelectorAll(`[data-posup="${i}"]:checked`)].map(x=>x.value));p._open=1;});
-  $("ed").addEventListener("change",async e=>{const t=e.target;if(t.dataset.poimg===undefined||!t.files.length)return;const i=+t.dataset.poimg;await uploadFiles([t.files[0]],id=>{draft.posts[i].img=id;draft.posts[i]._open=1;edPosts()})});
+  $("ed").addEventListener("change",async e=>{const t=e.target;if(t.dataset.poimg===undefined||!t.files.length)return;const i=+t.dataset.poimg,F=[...t.files];t.value="";await uploadFiles(F,id=>{const p=draft.posts[i];setImgs(p,[...pImgs(p),id]);p._open=1;edPosts()})});
   let arm=null;
   $("ed").addEventListener("click",e=>{
     const d=e.target.closest("[data-podel]");if(d){const i=+d.dataset.podel;if(arm!==i){arm=i;d.textContent="לחצי שוב כדי למחוק";d.classList.add("warn");setTimeout(()=>{arm=null},4000);return}arm=null;draft.posts.splice(i,1);edPosts();return}
-    const r=e.target.closest("[data-poimgdel]");if(r){const i=+r.dataset.poimgdel;draft.posts[i].img="";draft.posts[i]._open=1;edPosts()}});
+    const r=e.target.closest("[data-poimgdel]");if(r){const[i,k]=r.dataset.poimgdel.split(":").map(Number);const p=draft.posts[i];const L=pImgs(p);L.splice(k||0,1);setImgs(p,L);p._open=1;edPosts();return}
+    const fs=e.target.closest("[data-poimgfirst]");if(fs){const[i,k]=fs.dataset.poimgfirst.split(":").map(Number);const p=draft.posts[i];const L=pImgs(p);L.unshift(L.splice(k,1)[0]);setImgs(p,L);p._open=1;edPosts()}});
 }
 /* תיקונים חד-פעמיים בפתיחת העורך: שיוך המלצות קיימות ליצרנים (ניחוש), וחתימה לתמונת הדגים על הגריל. נשמרים רק כשלוחצים "שמירה" */
 function edFixups(){let n=0,w=0;
@@ -2676,7 +2692,7 @@ function edSubs(){
   const L=Object.entries(SUBLIST).filter(([id])=>!APPROVED.includes(id)).sort((a,b)=>b[1].ts-a[1].ts);
   const T={review:"💬 המלצה",recipe:"🍳 מתכון",photo:"📸 תמונה",perk:"🎁 הצעת הטבה"};
   $("ed-subs").innerHTML=L.length?L.map(([id,s])=>`<div class="ed-subi">${s.img?`<img src="${blob(s.img)}" alt="">`:""}<div><b>${T[s.type]||""} · ${esc(s.name||"")}</b>${s.t?`<div>${esc(s.t)}</div>`:""}${s.b?`<p>${esc(s.b).replace(/\n/g,"<br>")}</p>`:""}
-    <div class="ed-subact">${s.type==="photo"?`<button class="btn go" type="button" data-subok="${id}" data-to="people">לגלריית האנשים</button><button class="btn go" type="button" data-subok="${id}" data-to="products">לגלריית המוצרים</button>`:(s.type==="review"?`<fieldset class="field ed-subsup" data-subsupbox="${id}"><legend>על אילו יצרנים ההמלצה? (חובה לסמן לפחות אחד, אפשר כמה)</legend><label class="ed-subgen"><input type="checkbox" data-subsup="${id}" value="-"> המלצה כללית / המלצה על ורד והקבוצה (לא על יצרן מסוים)</label>${supChecks(`data-subsup="${id}"`,[guessSup(s.t)||guessSup(s.b)].filter(Boolean))}<label class="ed-subgen" style="margin-top:.4rem"><input type="checkbox" data-subhid="${id}"${HIDE_REV.includes(guessSup(s.t)||guessSup(s.b))||/מאפייה על גלגלים/.test(s.t||"")?" checked":""}> לשמור מוסתר מהלקוחות (אפשר להציג אחר כך בכפתור העין)</label></fieldset>`:"")+`<button class="btn go" type="button" data-subok="${id}">אישור ופרסום</button>`}<button class="btn ghost" type="button" data-subdel="${id}">מחיקה</button></div></div></div>`).join("")
+    <div class="ed-subact">${s.type==="photo"?`<button class="btn go" type="button" data-subok="${id}" data-to="people">לגלריית האנשים</button><button class="btn go" type="button" data-subok="${id}" data-to="products">לגלריית המוצרים</button>`:(s.type==="review"?`<fieldset class="field ed-subsup" data-subsupbox="${id}"><legend>על אילו יצרנים ההמלצה? (חובה לסמן לפחות אחד, אפשר כמה)</legend><label class="ed-subgen"><input type="checkbox" data-subsup="${id}" value="-"> המלצה כללית / המלצה על ורד והקבוצה (לא על יצרן מסוים)</label>${supChecks(`data-subsup="${id}"`,[guessSup(s.t)||guessSup(s.b)].filter(Boolean))}<label class="ed-subgen" style="margin-top:.4rem"><input type="checkbox" data-subhid="${id}"${HIDE_REV.includes(guessSup(s.t)||guessSup(s.b))||/מאפייה על גלגלים/.test(s.t||"")?" checked":""}> לשמור מוסתר מהלקוחות (אפשר להציג אחר כך בכפתור העין)</label></fieldset>`:s.type==="recipe"?`<fieldset class="field ed-subsup"><legend>מאילו יצרנים המוצרים במתכון? (לא חובה, אפשר כמה)</legend>${supChecks(`data-subsup="${id}"`,[guessSup(s.t)||guessSup(s.b)].filter(Boolean))}</fieldset>`:"")+`<button class="btn go" type="button" data-subok="${id}">אישור ופרסום</button>`}<button class="btn ghost" type="button" data-subdel="${id}">מחיקה</button></div></div></div>`).join("")
     :'<p class="hint">אין כרגע שליחות חדשות.</p>';
 }
 function loadSubs(){$("ed-subs").innerHTML='<p class="hint">טוען…</p>';adminAuth().then(()=>get(ref(db,SUBS))).then(s=>{SUBLIST=s.val()||{};edSubs()}).catch(()=>{$("ed-subs").innerHTML='<p class="hint">לא הצלחתי לטעון.</p>'})}
@@ -2686,8 +2702,9 @@ document.addEventListener("click",e=>{if(!e.target.closest("#ed"))return;
     let SUPS=[];if(s.type==="review"){SUPS=[...document.querySelectorAll(`[data-subsup="${id}"]:checked`)].map(x=>x.value);
       if(!SUPS.length){$("ed-msg").textContent="לפני האישור צריך לסמן על איזה יצרן ההמלצה (אפשר כמה), או \"המלצה כללית / המלצה על ורד והקבוצה\".";const box=document.querySelector(`[data-subsupbox="${id}"]`);if(box){box.style.outline="3px solid #E9474A";const f=box.querySelector("input");if(f)f.focus()}delete ok.dataset.busy;return}
       SUPS=SUPS.filter(x=>x!=="-")}
+    if(s.type==="recipe")SUPS=[...document.querySelectorAll(`[data-subsup="${id}"]:checked`)].map(x=>x.value).filter(x=>x!=="-");
     if(s.type==="photo"){const k=ok.dataset.to;draft[k].push({id:s.img,cap:s.t||""});edThumbs(k)}
-    else{draft.posts.unshift({sec:s.type==="review"?"reviews":s.type==="perk"?"perks":"recipes",t:s.t||"",b:s.b||"",who:s.name||"",url:"",img:s.img||"",...(s.type==="review"&&SUPS.length?{sup:SUPS[0],sups:SUPS}:{}),...(document.querySelector(`[data-subhid="${id}"]:checked`)?{hid:1}:{}),_open:s.type==="review"?1:0});edPosts()}
+    else{draft.posts.unshift({sec:s.type==="review"?"reviews":s.type==="perk"?"perks":"recipes",t:s.t||"",b:s.b||"",who:s.name||"",url:"",img:s.img||"",...((s.type==="review"||s.type==="recipe")&&SUPS.length?{sup:SUPS[0],sups:SUPS}:{}),...(document.querySelector(`[data-subhid="${id}"]:checked`)?{hid:1}:{}),_open:s.type==="review"||s.type==="recipe"?1:0});edPosts()}
     APPROVED.push(id);edSubs();$("ed-msg").textContent='אושר. לחצי "שמירה" כדי לפרסם.';return}
   const del=e.target.closest("[data-subdel]");if(del){const id=del.dataset.subdel;set(ref(db,SUBS+"/"+id),null).then(()=>{delete SUBLIST[id];edSubs()});}
 });

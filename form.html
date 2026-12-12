@@ -151,6 +151,9 @@ details.sec .revi{display:flex;gap:10px;align-items:flex-start;border-top:1px so
 details.sec .revi:first-of-type{border-top:0}
 details.sec .revi img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none;cursor:zoom-in}
 details.sec .revi .stext{margin-top:2px}
+details.sec .revi.reci{display:block}
+details.sec .revi.reci .sgal{margin:0 0 6px}
+details.sec .revi.reci .sgal img{width:100%;height:auto;aspect-ratio:1}
 details.sec .rwho{font-weight:800;color:var(--heart);margin-top:4px}
 details.sec .sgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;cursor:zoom-in}
 /* הערה למוצר */
@@ -534,18 +537,40 @@ function render() {
     }
     $("sections").append(d);
   });
+  /* תמונה מהאתר (fb:… נטענת מ-img5) */
+  const siteImg = (u, alt) => {
+    const fb = /^fb:([A-Za-z0-9_-]+)$/.exec(String(u || ""));
+    if (!fb && !/^https:\/\//.test(String(u || ""))) return null;
+    const im = el("img", { alt, loading: "lazy", tabindex: "0", role: "button", src: fb ? "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" : u });
+    if (fb) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + fb[1] + ".json").then(x => x.json()).then(v => { if (v) im.src = v; }).catch(() => {});
+    im.onclick = () => zoom(im.src, ""); im.onkeydown = e => { if (e.key === "Enter") zoom(im.src, ""); };
+    return im;
+  };
+  const postImgs = r => (Array.isArray(r.imgs) && r.imgs.filter(Boolean).length ? r.imgs.filter(Boolean) : (r.img ? [r.img] : []));
+  if (c.siteRecipes && c.siteRecipes.length) {
+    const d = el("details", { class: "sec rev" });
+    d.append(el("summary", {}, "🍳 מתכונים עם המוצרים (" + c.siteRecipes.length + ")"));
+    c.siteRecipes.forEach(r => {
+      const a = el("div", { class: "revi reci" });
+      const I = postImgs(r).map((u, k) => siteImg(u, "תמונה " + (k + 1) + " מהמתכון")).filter(Boolean);
+      if (I.length) { const g = el("div", { class: "sgal" }); I.forEach(im => g.append(im)); a.append(g); }
+      const t = el("div");
+      if (r.t) t.append(el("b", {}, r.t));
+      if (r.b) t.append(el("div", { class: "stext" }, r.b));
+      if (r.who) t.append(el("div", { class: "rwho" }, "– " + r.who));
+      a.append(t);
+      d.append(a);
+    });
+    $("sections").append(d);
+  }
   if (c.siteRevs && c.siteRevs.length) {
     const d = el("details", { class: "sec rev" });
     d.append(el("summary", {}, "💬 לקוחות ממליצים (" + c.siteRevs.length + ")"));
     c.siteRevs.forEach(r => {
       const a = el("div", { class: "revi" });
-      const fb = /^fb:([A-Za-z0-9_-]+)$/.exec(String(r.img || ""));
-      if (fb || /^https:\/\//.test(String(r.img || ""))) {
-        const im = el("img", { alt: "תמונה מההמלצה", loading: "lazy", tabindex: "0", role: "button", src: fb ? "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" : r.img });
-        if (fb) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + fb[1] + ".json").then(x => x.json()).then(u => { if (u) im.src = u; }).catch(() => {});
-        im.onclick = () => zoom(im.src, "");
-        a.append(im);
-      }
+      const I = postImgs(r).map((u, k) => siteImg(u, "תמונה מההמלצה")).filter(Boolean);
+      if (I.length === 1) a.append(I[0]);
+      else if (I.length) { a.classList.add("reci"); const g = el("div", { class: "sgal" }); I.forEach(im => g.append(im)); a.append(g); }
       const t = el("div");
       if (r.t) t.append(el("b", {}, r.t));
       if (r.b) t.append(el("div", { class: "stext" }, r.b));
@@ -636,7 +661,10 @@ async function sitePay() {
     if (s) {
       const sid = s.h || s.n;
       const posts = await fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/posts.json", { credentials: "omit" }).then(r => r.json()).catch(() => null);
-      CFG.siteRevs = Object.values(posts || {}).filter(p => p && p.sec === "reviews" && !p.hid && (Array.isArray(p.sups) && p.sups.length ? p.sups.includes(sid) : p.sup === sid) && (p.b || p.t));
+      const forMe = p => (Array.isArray(p.sups) && p.sups.length ? p.sups.includes(sid) : p.sup === sid);
+      CFG.siteRevs = Object.values(posts || {}).filter(p => p && p.sec === "reviews" && !p.hid && forMe(p) && (p.b || p.t));
+      /* מתכונים שסומנו בעורך האתר עם המוצרים של היצרן הזה */
+      CFG.siteRecipes = Object.values(posts || {}).filter(p => p && p.sec === "recipes" && !p.hid && forMe(p) && (p.b || p.t));
     }
     /* נקודות האיסוף של הספק נקבעות בדשבורד (בכרטיס הספק). אין סימון = כל הנקודות */
     if (s) CFG.pointsOnly = Array.isArray(s.pts) ? s.pts.filter(Boolean) : (s.pts && typeof s.pts === "object" ? Object.values(s.pts).filter(Boolean) : []);

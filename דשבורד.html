@@ -1046,7 +1046,7 @@ load();
   <div class="card" id="sups-card">
     <h2 class="slabel slabel-pink">🌱 כל הספקים — מי מגיע השבוע, וסדר הספקים באתר</h2>
     <p class="lk-p" id="sup-cnt" style="font-weight:700"></p>
-    <p class="lk-p"><b>הרשימה מסודרת בדיוק כמו שהלקוחות רואים בדף הבית, מלמעלה למטה.</b><br>📂 כל ספק מופיע כשורה סגורה עם השם בלבד. כדי לערוך, לפתוח/לסגור או לראות הזמנות, לוחצים על השם או על "▼ פתיחה", ובסיום על "▲ סגירה". את הסדר אפשר לשנות גם כשהשורה סגורה.<br>הכפתורים נשמרים מיד (בלי "שמירה"):<br>🌱 <b>באתר השבוע</b> – מגיע / לא מגיע. ספק שלא מגיע מוסתר מהלקוחות ויורד לסוף.<br>📝 <b>טופס הזמנות</b> – פתוח / סגור. ספק יכול להופיע באתר עם טופס סגור (למשל עד שמתקנים מוצרים). "↩️ חזרה לשעות הקבועות" מבטל שינוי ידני.<br>↕️ <b>סדר באתר</b> – ספק שרוצים שיראו קודם: גוררים אותו (לוחצים ומחזיקים על ☰) אל מעל הפס הכתום, או לוחצים ⬆. מה שמתחת לפס מסתדר לבד לפי מי שנסגר ראשון.<br>ספק שמגיע בשבוע הבא: "⏳ שבוע הבא". ספק שהפסקת לעבוד איתו: 🗑. שינויים בעריכה (✏️) ובמחיקה נשמרים בלחיצה על "שמירה".</p>
+    <p class="lk-p"><b>הרשימה מסודרת בדיוק כמו שהלקוחות רואים בדף הבית, מלמעלה למטה.</b><br>📂 כל ספק מופיע כשורה סגורה עם השם בלבד. כדי לערוך, לפתוח/לסגור או לראות הזמנות, לוחצים על השם או על "▼ פתיחה", ובסיום על "▲ סגירה". את הסדר אפשר לשנות גם כשהשורה סגורה.<br>הכפתורים נשמרים מיד (בלי "שמירה"):<br>🌱 <b>באתר השבוע</b> – מגיע / לא מגיע. ספק שלא מגיע מוסתר מהלקוחות ויורד לסוף.<br>📝 <b>טופס הזמנות</b> – פתוח / סגור. ספק יכול להופיע באתר עם טופס סגור (למשל עד שמתקנים מוצרים). "↩️ חזרה לשעות הקבועות" מבטל שינוי ידני.<br>↕️ <b>סדר באתר</b> – ספק שרוצים שיראו קודם: גוררים אותו (לוחצים ומחזיקים על ☰) אל מעל הפס הכתום, או לוחצים ⬆. מה שמתחת לפס מסתדר לבד לפי מי שנסגר ראשון.<br>ספק שמגיע בשבוע הבא: "⏳ שבוע הבא". ספק שהפסקת לעבוד איתו: 🗑. מחיקה (🗑) נשמרת מיד. שינויים בעריכה (✏️), כמו תמונה או שעות, נשמרים בכפתור "💾 שמירה" שבתוך החלון של אותו ספק.</p>
     <label class="sq-lab" for="sup-q">חיפוש ספק</label>
     <input id="sup-q" class="sq" type="search" placeholder="כותבים שם ספק…" autocomplete="off">
     <div class="st-sum" id="sup-count"></div>
@@ -1071,7 +1071,6 @@ load();
       <button class="btn bg bfull" type="button" id="na-add">הוספה לרשימה</button>
       <p class="lk-p">אחר כך אפשר להשלים עוד פרטים (תגיות, מידע נוסף) ב-✏️ שליד הספק.</p>
     </details>
-    <div class="sup-savebar" id="sup-savebar"><button class="btn bt bfull" type="button" id="sup-save" disabled>💾 שמירה</button></div>
     <div id="sup-msg" style="margin-top:.5rem;font-size:.85rem;color:var(--muted)" aria-live="polite"></div>
   </div>
 
@@ -1665,7 +1664,7 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 @media(max-width:560px){.sup-row button.arr{min-width:44px}.sup-row button.arr span{display:none}.sup-row .delbtn{padding:.15rem .35rem}.sup-row .grip{font-size:1.4rem;padding:0}}
 .sup-list .sort-ghost{opacity:.4;background:#E0F7F4}.sup-list .sort-drag{box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .sup-savebar.dirty{position:sticky;bottom:0;z-index:5;background:#fff;padding:.5rem 0;box-shadow:0 -6px 12px rgba(0,0,0,.08)}
-.sup-savebar.dirty #sup-save{background:#A35F0C}
+.sup-esave{margin-top:.5rem}.sup-esave.dirty:not(:disabled){background:#A35F0C;border-color:#7A4609;color:#fff}
 .sup-pics{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.3rem}.sup-pics>div{display:grid;gap:.3rem;justify-items:start;font-size:.85rem;font-weight:700}
 .pv-logo{width:64px;height:64px;border-radius:8px;object-fit:contain;background:#fff;border:2px solid #C9D6D4}.pv-cov{max-width:100%;height:80px;object-fit:contain;border-radius:8px}.pv-none{font-weight:400;color:#5F7775}
 .sup-edit{flex:1 1 100%;margin:.5rem 0 .3rem;padding:.6rem;border:1px dashed #C9D6D4;border-radius:10px;background:#FAFDFC}
@@ -1890,7 +1889,7 @@ const sSkel=t=>sNorm(t).replace(/[ויא\s]/g,"");
 function supMatch(s,q){const b=sNorm(q).trim();if(!b)return true;const hay=[s.n,s.k,s.tags].join(" "),a=sNorm(hay);if(a.includes(b))return true;
   const k=sSkel(q);if(k.length<3)return false;const sub=(x,y)=>{let i=0;for(const ch of y){if(ch===x[i])i++;if(i===x.length)return true}return false};
   return a.split(/\s+/).some(w=>{const ws=sSkel(w);return ws.includes(k)||(ws[0]===k[0]&&ws.length<=k.length+2&&sub(k,ws))})}
-function supDirty(){const d=SUPCH.size||SUPADD.size||SUPORD||SUPDEL.size;$("sup-save").disabled=!d;$("sup-savebar").classList.toggle("dirty",!!d);if(d)$("sup-msg").textContent="יש שינויים שלא נשמרו."}
+function supDirty(){document.querySelectorAll("[data-esave]").forEach(b=>{const d=SUPCH.has(b.dataset.h)||SUPADD.has(b.dataset.h);if(!b.dataset.busy)b.disabled=!d;b.classList.toggle("dirty",d)})}
 
 // ---- arrival frequency (same logic as the site) ----
 function ilNowParts(){const f=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hour12:false,weekday:"short"}).formatToParts(new Date()),g=t=>(f.find(x=>x.type===t)||{}).value;
@@ -1974,13 +1973,13 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(r){s.ov=(r.now===on)?null:{w:curWk(),o:on?1:0}}else{s.o=on?1:0;if(on)s.nx=0}
   supsRender();dFocus(s,`[data-arr][data-v="${on?1:0}"]`);dMsg("שומרת…");
   try{applyFreqD();await quickSave(s,["o","nx","ov"]);dMsg(`נשמר ✓ ${s.n}: ${on?"מגיע השבוע – מופיע באתר":"לא מגיע השבוע – מוסתר מהלקוחות"}.`);render()}
-  catch(err){Object.assign(s,prev);supsRender();dMsg(err&&err.message==="new"?"ספק חדש – קודם לוחצים \"שמירה\" למטה, ואז אפשר להשתמש בכפתורים.":"השמירה לא הצליחה. בדקי את החיבור ונסי שוב.")}});
+  catch(err){Object.assign(s,prev);supsRender();dMsg(err&&err.message==="new"?"הספק עוד לא נשמר. נסי שוב בעוד רגע.":"השמירה לא הצליחה. בדקי את החיבור ונסי שוב.")}});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-fo]");if(!b)return;const s=DATA.suppliers[+b.dataset.fo];if(!s)return;const v=b.dataset.v;
   if(v==="closed"&&!confirm("לסגור עכשיו את ההזמנות של "+s.n+"?\nזה נשאר סגור עד שתפתחי או תחזירי לשעות הקבועות."))return;
   const prevFo=s.fo;s.fo=v==="auto"?null:v;const K=fKind(s);
   document.querySelectorAll(`#fbx-${s.h} button`).forEach(x=>x.disabled=true);dMsg("שומרת…");
   let formOk=true;
-  try{await quickSave(s,["fo"])}catch(err){s.fo=prevFo;supsRender();dMsg(err&&err.message==="new"?"ספק חדש – קודם לוחצים \"שמירה\" למטה.":"השמירה לא הצליחה. בדקי את החיבור ונסי שוב.");return}
+  try{await quickSave(s,["fo"])}catch(err){s.fo=prevFo;supsRender();dMsg(err&&err.message==="new"?"הספק עוד לא נשמר. נסי שוב בעוד רגע.":"השמירה לא הצליחה. בדקי את החיבור ונסי שוב.");return}
   if(K.k==="site"){try{FST[s.h]={st:await fState(s,v)}}catch(err){formOk=false;FST[s.h]={err:err&&err.message||"x"}}}
   supsRender();dFocus(s,`[data-fo][data-v="${v==="auto"?(fNow(s).open?"open":"closed"):v}"]`);
   const txt=v==="auto"?"חזר לשעות הקבועות":v==="open"?"פתוח להזמנות":"סגור להזמנות";
@@ -2052,6 +2051,8 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
           <div><span>תמונה (בראש הכרטיס)</span>${picSrc(s.cov)?`<img class="pv-cov" src="${esc(picSrc(s.cov))}" alt="">`:`<span class="pv-none">אין</span>`}<label class="nxbtn">${s.cov?"החלפה":"העלאת תמונת כיסוי"}<input type="file" accept="image/*,application/octet-stream" data-up="cov" data-ui="${i}" hidden></label></div>
         </div>
         <p class="lk-p" id="up-msg-${i}" aria-live="polite"></p>
+        <button type="button" class="btn bt bfull sup-esave" data-esave="${i}" data-h="${s.h}"${SUPCH.has(s.h)||SUPADD.has(s.h)?"":" disabled"}>💾 שמירה של ${esc(s.n||"הספק")}</button>
+        <p class="lk-p" id="es-msg-${i}" aria-live="polite"></p>
         </div>`:""}
       </div>`:""}
     </div>`};
@@ -2068,13 +2069,13 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
     onEnd:e=>{if(e.oldIndex===e.newIndex)return;const P=curPins();setPins(P,"הסדר עודכן.")}})}
 $("sup-q").addEventListener("input",supsRender);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tg]");if(!b||!b.closest("#sup-list"))return;const s=DATA.suppliers[+b.dataset.tg];if(!s)return;
-  if(SUPOPEN.has(s.h)||SUPEDIT===s.h){SUPOPEN.delete(s.h);if(SUPEDIT===s.h)SUPEDIT=null}else SUPOPEN.add(s.h);
+  if(SUPOPEN.has(s.h)||SUPEDIT===s.h){SUPOPEN.delete(s.h);if(SUPEDIT===s.h)SUPEDIT=null;if(SUPCH.has(s.h)||SUPADD.has(s.h)){supsRender();supSaveAll(`נשמר ✓ ${s.n}.`)}}else SUPOPEN.add(s.h);
   supsRender();const t=document.querySelector(`.sup-row[data-h="${s.h}"] .tgbtn`);if(t)t.focus()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-edit]");if(!b)return;const s=DATA.suppliers[+b.dataset.edit];if(!s)return;
-  SUPEDIT=SUPEDIT===s.h?null:s.h;supsRender();const f=document.querySelector(`[data-ei="${b.dataset.edit}"][data-ef="n"]`);if(f)f.focus();else{const a=document.querySelector(`[data-edit="${b.dataset.edit}"]`);if(a)a.focus()}});
+  const cl=SUPEDIT===s.h;SUPEDIT=cl?null:s.h;supsRender();if(cl&&(SUPCH.has(s.h)||SUPADD.has(s.h)))supSaveAll(`נשמר ✓ ${s.n}.`);const f=document.querySelector(`[data-ei="${b.dataset.edit}"][data-ef="n"]`);if(f)f.focus();else{const a=document.querySelector(`[data-edit="${b.dataset.edit}"]`);if(a)a.focus()}});
 document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||!t.dataset.up)return;const s=DATA.suppliers[+t.dataset.ui];const f=t.files&&t.files[0];if(!s||!f)return;
   const msg=document.getElementById("up-msg-"+t.dataset.ui);if(msg)msg.textContent="מעלה תמונה…";
-  try{s[t.dataset.up]=await dUpload(f);SUPCH.add(s.h);supsRender();const m2=document.getElementById("up-msg-"+t.dataset.ui);if(m2)m2.textContent='התמונה הועלתה ✓ לא לשכוח ללחוץ "שמירה".'}
+  try{s[t.dataset.up]=await dUpload(f);SUPCH.add(s.h);supsRender();const m2=document.getElementById("up-msg-"+t.dataset.ui);if(m2)m2.textContent='התמונה הועלתה ✓ עכשיו לוחצים "💾 שמירה" כאן למטה.'}
   catch(err){if(msg)msg.textContent=err&&err.message==="big"?"התמונה גדולה מדי. נסי תמונה קטנה יותר.":"ההעלאה לא הצליחה. נסי שוב, או תמונה אחרת (JPG או PNG)."}});
 document.addEventListener("input",e=>{const t=e.target.closest&&e.target.closest("[data-ef]");if(!t)return;const s=DATA.suppliers[+t.dataset.ei];if(!s)return;const f=t.dataset.ef;
   if(f==="ps"){if(t.checked)s.ps=1;else{delete s.ps;s.ps=0}SUPCH.add(s.h);supsRender();render();const x=document.querySelector(`[data-ef="ps"][data-ei="${t.dataset.ei}"]`);if(x)x.focus();return}
@@ -2085,12 +2086,12 @@ document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset
   const cur=new Set(Array.isArray(s.pts)?s.pts:[]);if(t.checked)cur.add(t.value);else cur.delete(t.value);s.pts=[...cur];SUPCH.add(s.h);supDirty()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-del]");if(!b)return;const s=DATA.suppliers[+b.dataset.del];if(!s)return;
   if(SUPDELASK!==s.h){SUPDELASK=s.h;supsRender();const a=document.querySelector(`[data-del="${b.dataset.del}"]`);if(a)a.focus();return}
-  SUPDELASK=null;DATA.suppliers.splice(+b.dataset.del,1);if(SUPADD.has(s.h))SUPADD.delete(s.h);else SUPDEL.add(s.h);$("sup-msg").textContent=`${s.n} נמחק מהרשימה. לא לשכוח ללחוץ "שמירה".`;supsRender();render()});
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ovreset]");if(!b)return;const s=DATA.suppliers[+b.dataset.ovreset];if(!s)return;s.ov=null;SUPCH.add(s.h);supsRender();const x=document.querySelector(`.sup-row[data-h="${s.h}"] [data-on]`);if(x)x.focus()});
+  SUPDELASK=null;DATA.suppliers.splice(+b.dataset.del,1);if(SUPADD.has(s.h))SUPADD.delete(s.h);else SUPDEL.add(s.h);SUPOPEN.delete(s.h);if(SUPEDIT===s.h)SUPEDIT=null;supsRender();render();supSaveAll(`${s.n} נמחק מהרשימה ונשמר ✓`)});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ovreset]");if(!b)return;const s=DATA.suppliers[+b.dataset.ovreset];if(!s)return;s.ov=null;SUPCH.add(s.h);supsRender();supSaveAll(`נשמר ✓ ${s.n}: חזר לתדירות הקבועה.`);const x=document.querySelector(`.sup-row[data-h="${s.h}"] [data-on]`);if(x)x.focus()});
 document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("[data-on]");if(!t)return;const s=DATA.suppliers[+t.dataset.on];if(!s)return;
-  if(freqNext(s)){s.ov={w:curWk(),o:t.checked?1:0}}else{s.o=t.checked?1:0;if(s.o)s.nx=0}SUPCH.add(s.h);supsRender();const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){row.scrollIntoView({block:"nearest"});const a=row.querySelector("[data-on]");if(a)a.focus()}});
+  if(freqNext(s)){s.ov={w:curWk(),o:t.checked?1:0}}else{s.o=t.checked?1:0;if(s.o)s.nx=0}SUPCH.add(s.h);supsRender();supSaveAll(`נשמר ✓ ${s.n}.`);const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){row.scrollIntoView({block:"nearest"});const a=row.querySelector("[data-on]");if(a)a.focus()}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nx]");if(!b)return;const s=DATA.suppliers[+b.dataset.nx];if(!s)return;
-  s.nx=s.nx?0:1;SUPCH.add(s.h);supsRender();const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){const a=row.querySelector("[data-nx]");if(a)a.focus()}});
+  s.nx=s.nx?0:1;SUPCH.add(s.h);supsRender();supSaveAll(`נשמר ✓ ${s.n}: ${s.nx?"מגיע בשבוע הבא":"בוטל שבוע הבא"}.`);const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){const a=row.querySelector("[data-nx]");if(a)a.focus()}});
 function naUrl(u){u=(u||"").trim();return u&&!/^https?:\/\//i.test(u)?"https://"+u:u}
 const NA_PIC={img:"",cov:""};
 function naPv(k){const el=$("na-"+k+"-pv");if(!el)return;const src=picSrc(NA_PIC[k]);el.outerHTML=src?`<img id="na-${k}-pv" class="${k==="img"?"pv-logo":"pv-cov"}" src="${esc(src)}" alt="">`:`<span id="na-${k}-pv" class="pv-none">אין</span>`}
@@ -2101,8 +2102,10 @@ $("na-add").addEventListener("click",()=>{const n=$("na-n").value.trim();let url
   if(!n||!url){$("sup-msg").textContent="חסר: "+[!n&&"שם הספק",!url&&"קישור"].filter(Boolean).join(", ");return}
   if((DATA.suppliers||[]).some(s=>sNorm(s.n)===sNorm(n))){$("sup-msg").textContent="ספק בשם הזה כבר קיים ברשימה.";$("sup-q").value=n;supsRender();return}
   const cd=$("na-cd").value,s={h:"s"+Date.now().toString(36),n,c:$("na-c").value,o:1,nx:0,d:$("na-d").value.trim(),k:"",url,cd:cd===""?null:+cd,ct:$("na-ct").value||"",p:$("na-p").value,pl:naUrl($("na-pl").value),spl:naUrl($("na-spl").value),ks:($("na-ks").value||"").trim(),ksd:($("na-ksd").value||"").trim(),tags:"",f:0,img:NA_PIC.img,cov:NA_PIC.cov};
-  DATA.suppliers.unshift(s);SUPADD.add(s.h);["na-n","na-url","na-d","na-ksd","na-pl","na-spl"].forEach(id=>$(id).value="");naKs();NA_PIC.img=NA_PIC.cov="";naPv("img");naPv("cov");$("na-up-msg").textContent="";$("sup-q").value="";supsRender();$("sup-msg").textContent=`${n} נוסף. לא לשכוח ללחוץ "שמירה".`});
-$("sup-save").addEventListener("click",async()=>{$("sup-save").disabled=true;$("sup-msg").textContent="שומרת…";
+  DATA.suppliers.unshift(s);SUPADD.add(s.h);["na-n","na-url","na-d","na-ksd","na-pl","na-spl"].forEach(id=>$(id).value="");naKs();NA_PIC.img=NA_PIC.cov="";naPv("img");naPv("cov");$("na-up-msg").textContent="";$("sup-q").value="";supsRender();supSaveAll(`${n} נוסף ונשמר ✓`)});
+let SUPSAVING=null;
+async function supSaveAll(okMsg,mEl){if(SUPSAVING){await SUPSAVING.catch(()=>{})}SUPSAVING=supSaveRun(okMsg,mEl);try{return await SUPSAVING}finally{SUPSAVING=null}}
+async function supSaveRun(okMsg,mEl){const say=t=>{$("sup-msg").textContent=t;if(mEl&&document.body.contains(mEl))mEl.textContent=t};say("שומרת…");
   try{const live=(await get(ref(db,"site5"))).val();
     if(live&&Array.isArray(live.suppliers)&&(live.ver||0)>(DATA.ver||0)){const byh=Object.fromEntries(DATA.suppliers.map(s=>[s.h,s]));
       live.suppliers.forEach(s=>{if(SUPCH.has(s.h)&&byh[s.h])SUPFIELDS.forEach(k=>{s[k]=byh[s.h][k]})});
@@ -2110,9 +2113,13 @@ $("sup-save").addEventListener("click",async()=>{$("sup-save").disabled=true;$("
       live.suppliers=live.suppliers.filter(s=>!SUPDEL.has(s.h));
       if(SUPORD){live.manualOrder=!!DATA.manualOrder;const pos=new Map(DATA.suppliers.map((s,i)=>[s.h,i]));live.suppliers.sort((a,b)=>(pos.has(a.h)?pos.get(a.h):1e9)-(pos.has(b.h)?pos.get(b.h):1e9))}
       DATA=live}
-    DATA.ver=Date.now();await set(ref(db,"site5"),JSON.parse(JSON.stringify(DATA)));SUPCH.clear();SUPADD.clear();SUPORD=false;SUPDEL.clear();SUPEDIT=null;
-    supsRender();$("sup-msg").textContent="נשמר ✓ הלקוחות כבר רואים את השינוי.";render();lookInit()}
-  catch(e){$("sup-msg").textContent="השמירה לא הצליחה ("+(e&&e.message?e.message:"שגיאה")+"). בדקי את החיבור ונסי שוב.";$("sup-save").disabled=false}});
+    DATA.ver=Date.now();await set(ref(db,"site5"),JSON.parse(JSON.stringify(DATA)));SUPCH.clear();SUPADD.clear();SUPORD=false;SUPDEL.clear();
+    supsRender();say((okMsg||"נשמר ✓")+" הלקוחות כבר רואים את השינוי.");render();lookInit();return true}
+  catch(e){say("השמירה לא הצליחה ("+(e&&e.message?e.message:"שגיאה")+"). בדקי את החיבור ונסי שוב.");supDirty();return false}}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-esave]");if(!b)return;const s=DATA.suppliers[+b.dataset.esave];if(!s)return;
+  b.disabled=true;b.dataset.busy="1";const h=s.h;const ok=await supSaveAll(`נשמר ✓ ${s.n}.`,document.getElementById("es-msg-"+b.dataset.esave));
+  if(ok){const m=document.querySelector(`.sup-row[data-h="${h}"] [id^="es-msg-"]`);if(m)m.textContent=`נשמר ✓ הלקוחות כבר רואים את השינוי.`;const nb=document.querySelector(`.sup-row[data-h="${h}"] [data-esave]`);if(nb)nb.focus()}
+  else{delete b.dataset.busy;supDirty()}});
 // drag & drop ordering (arrows stay for keyboard use)
 function dragMove(from,to){const L=items();if(from===to||!L[from]||!L[to])return;
   const arr=K==="suppliers"?DATA.suppliers:DATA.posts,slots=L.map(x=>x.i),vals=slots.map(i=>arr[i]);
