@@ -1024,7 +1024,7 @@ load();
 
   <!-- Suppliers this week: status, search, quick add -->
   <div class="card" id="sups-card">
-    <div class="slabel">🌱 כל הספקים — מי מגיע השבוע</div>
+    <h2 class="slabel slabel-pink">🌱 כל הספקים — מי מגיע השבוע, וסדר הספקים באתר</h2>
     <p class="lk-p" id="sup-cnt" style="font-weight:700"></p>
     <p class="lk-p"><b>הרשימה מסודרת בדיוק כמו שהלקוחות רואים בדף הבית, מלמעלה למטה.</b> הכפתורים נשמרים מיד (בלי "שמירה"):<br>🌱 <b>באתר השבוע</b> – מגיע / לא מגיע. ספק שלא מגיע מוסתר מהלקוחות ויורד לסוף.<br>📝 <b>טופס הזמנות</b> – פתוח / סגור. ספק יכול להופיע באתר עם טופס סגור (למשל עד שמתקנים מוצרים). "↩️ חזרה לשעות הקבועות" מבטל שינוי ידני.<br>↕️ <b>סדר באתר</b> – ספק שרוצים שיראו קודם: גוררים אותו (לוחצים ומחזיקים על ☰) אל מעל הפס הכתום, או לוחצים ⬆. מה שמתחת לפס מסתדר לבד לפי מי שנסגר ראשון.<br>ספק שמגיע בשבוע הבא: "⏳ שבוע הבא". ספק שהפסקת לעבוד איתו: 🗑. שינויים בעריכה (✏️) ובמחיקה נשמרים בלחיצה על "שמירה".</p>
     <label class="sq-lab" for="sup-q">חיפוש ספק</label>
@@ -1622,6 +1622,7 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .sup-close{font-weight:400;color:#4A6E6B;font-size:.8rem}
 .sup-row{flex-wrap:wrap}
 .sup-row.off .aitem-name{color:#5F7775}
+.slabel.slabel-pink{background:#C2185B;color:#fff;border-bottom:3px solid #880E4F;font-size:1.3rem;line-height:1.3;padding:1rem 1.3rem}
 .sup-h{font-weight:700;margin:.9rem 0 .4rem;font-size:.98rem;color:#1A3A38}
 .sup-list .sup-row.k-pin{background:#FFF6E3;border-color:#E0A84A}
 .sup-list .sup-row.k-cl{border-style:dashed}
