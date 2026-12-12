@@ -935,13 +935,17 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   <!-- הזמנות שלא הושלמו בטפסי ההזמנה (טיוטות מ-formdrafts) -->
   <div class="card" id="dr-card">
     <div class="slabel">🛒 הזמנות שלא הושלמו</div>
-    <p class="lk-p">לקוחות שמילאו שם וטלפון בטופס הזמנה ולא שלחו. מי שבסוף שלח הזמנה יורד מהרשימה לבד. לוחצים "💬 וואטסאפ", ההודעה נפתחת מוכנה בווטסאפ שלך, ואת רק לוחצת שליחה. מוצגות טיוטות מ-7 הימים האחרונים; טיוטות בנות יותר משבועיים נמחקות.</p>
+    <p class="lk-p">לקוחות שמילאו שם וטלפון בטופס הזמנה ולא שלחו. "👀 הצצה בטופס" פותח את הטופס בדיוק כמו שהלקוח השאיר אותו (בלי אפשרות לשלוח). בהודעת הוואטסאפ יש ללקוח לינק שממשיך מאיפה שעצר. מי שבסוף שלח הזמנה יורד מהרשימה לבד. לוחצים "💬 וואטסאפ", ההודעה נפתחת מוכנה בווטסאפ שלך, ואת רק לוחצת שליחה. מוצגות טיוטות מ-7 הימים האחרונים; טיוטות בנות יותר משבועיים נמחקות.</p>
     <div class="st-sum" id="dr-sum"></div>
     <div id="dr-list"><p class="lk-p">טוען…</p></div>
     <button class="btn bg bfull" type="button" id="dr-reload">🔄 רענון</button>
   </div>
 <style>
 .dr-form{margin:.9rem 0 .3rem;font-weight:800}
+.dr-stage{font-weight:700;font-size:.88rem;margin:.25rem 0;padding:.25rem .5rem;border-radius:8px;display:inline-block}
+.dr-stage.st-cart{background:#FFF1D6;color:#6B3F00}.dr-stage.st-none{background:#EEF1F1;color:#3A4F4D}
+.dr-peek{display:inline-flex;align-items:center;min-height:40px;padding:.3rem .7rem;border-radius:10px;border:1.5px solid #127479;background:#EEF9F7;color:#0D5559;font-weight:700;text-decoration:none}
+.dr-peek:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}
 .dr-item{border:1.5px solid #6f9c97;border-radius:12px;padding:.6rem .75rem;margin:.45rem 0;background:#fff}
 .dr-item.sent{background:#f3f8f3}
 .dr-top{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:baseline;justify-content:space-between}
@@ -968,15 +972,26 @@ const DAY=864e5;
 function when(ts){const d=new Date(ts),m=Math.round((Date.now()-ts)/6e4);
   if(m<60)return "לפני "+Math.max(1,m)+" דק׳";if(m<24*60)return "לפני "+Math.round(m/60)+" שע׳";
   return d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric"})+" "+d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}
-function waMsg(x,f){const first=String(x.name||"").trim().split(/\s+/)[0]||"";
-  return "היי "+first+",\nשמתי לב שלא סיימת את ההזמנה שלך מ"+(x.title||"")+", ורציתי לעדכן אותך שעוד אפשר להשלים אותה ולהספיק להזמנות של השבוע, לפני שהטופס נסגר 🙂\nלחצו כאן כדי להשלים את ההזמנה: "+SITE+encodeURIComponent(f)+"\nורד, רכישות כדאיות"}
-function waHref(x,f){const d=String(x.phone||"").replace(/\D/g,"");const intl=d.startsWith("972")?d:"972"+d.replace(/^0/,"");
-  return "https://wa.me/"+intl+"?text="+encodeURIComponent(waMsg(x,f))}
+// אימוג'ים לפי סוג הספק (הקטגוריה של הספק באתר)
+const EMO={veg:"🍅🥒🥬",dairy:"🥚🧀🥛",meat:"🥩🍗🐟",bake:"🥐🥖🥟",cooked:"🧆🥙🍲",sweet:"🍪🍫🧁",pantry:"🫒🍯🥫",well:"🌿🧴💆‍♀️"};
+let SUPS=[];
+function supOf(f){return SUPS.find(s=>s&&new RegExp("form\\.html\\?(?:[^#]*&)?f="+f+"(?:[&#]|$)").test(String(s.url||"")))}
+function emoOf(f){const s=supOf(f);return (s&&EMO[s.c])||"🛒🧺💚"}
+// הטופס כמו שהלקוח השאיר אותו – מקודד בתוך הלינק
+function pack(x,id){const d={n:x.name||"",p:x.phone||"",e:x.email||"",di:id};if(x.q)d.q=x.q;else if(x.items)d.it=x.items;if(x.fl)d.fl=x.fl;if(x.pt)d.pt=x.pt;
+  return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function resumeUrl(x,f,id){return SITE+encodeURIComponent(f)+"&d="+pack(x,id)}
+function peekUrl(x,f,id){return SITE+encodeURIComponent(f)+"&peek=1&d="+pack(x,id)}
+function waMsg(x,f,id){const first=String(x.name||"").trim().split(/\s+/)[0]||"";
+  return "היי "+first+",\nשמתי לב שלא סיימת את תהליך ההזמנה שלך בטופס ורציתי לעדכן אותך שניתן עדיין להשלים את ההזמנה ולהספיק להזמנות של השבוע.\nלפני סגירת הטופס. "+emoOf(f)+"\n\n"+(x.title||(supOf(f)||{}).n||"")+"\nלהמשך ההזמנה מאיפה שעצרת:\n"+resumeUrl(x,f,id)}
+function waHref(x,f,id){const d=String(x.phone||"").replace(/\D/g,"");const intl=d.startsWith("972")?d:"972"+d.replace(/^0/,"");
+  return "https://wa.me/"+intl+"?text="+encodeURIComponent(waMsg(x,f,id))}
 let ALL={};
 async function load(){
   $("dr-list").innerHTML='<p class="lk-p">טוען…</p>';$("dr-sum").textContent="";
   try{
-    const snap=await get(ref(db,"formdrafts"));ALL=snap.val()||{};
+    const [snap,ss]=await Promise.all([get(ref(db,"formdrafts")),get(ref(db,"site5/suppliers")).catch(()=>null)]);ALL=snap.val()||{};
+    const sv=ss&&ss.val();SUPS=Array.isArray(sv)?sv:Object.values(sv||{});
   }catch(e){$("dr-list").innerHTML='<p class="lk-p">לא הצלחתי לטעון את ההזמנות שלא הושלמו. אם זו הפעם הראשונה, צריך להוסיף הרשאה ב-Firebase (Claude יעזור).</p>';return}
   const now=Date.now(),groups=[];let n=0;
   for(const [f,ds] of Object.entries(ALL)){
@@ -994,9 +1009,11 @@ async function load(){
   $("dr-list").innerHTML=n?groups.map(([f,rows])=>`<h3 class="dr-form">${esc(rows[0][1].title||f)} (${rows.length})</h3>`+rows.map(([id,x])=>`
     <div class="dr-item${x.sentAt?" sent":""}">
       <div class="dr-top"><span class="dr-name">${esc(x.name)}</span><span class="dr-when">${esc(when(x.ts||0))}</span></div>
-      <div class="dr-items">${x.items?esc(x.items)+(x.total?"\nסה״כ: "+esc(x.total)+" ₪":""):"<i>עוד לא בחר/ה מוצרים</i>"}</div>
+      <div class="dr-stage ${x.items?"st-cart":"st-none"}">${x.items?"🛒 בחר/ה מוצרים ועצר/ה לפני השליחה":"✋ עצר/ה אחרי שם וטלפון – עוד לא בחר/ה מוצרים"}${x.pt?" · 📍 "+esc(x.pt):""}</div>
+      <div class="dr-items">${x.items?esc(x.items)+(x.total?"\nסה״כ: "+esc(x.total)+" ₪":""):""}</div>
       <div class="dr-btns">
-        <a class="dr-wa" href="${esc(waHref(x,f))}" target="_blank" rel="noopener" data-sent="${esc(f)}/${esc(id)}" aria-label="שליחת וואטסאפ ל${esc(x.name)}">💬 וואטסאפ <span dir="ltr">${esc(x.phone)}</span></a>
+        <a class="dr-peek" href="${esc(peekUrl(x,f,id))}" target="_blank" rel="noopener" aria-label="הצצה בטופס של ${esc(x.name)}">👀 הצצה בטופס</a>
+        <a class="dr-wa" href="${esc(waHref(x,f,id))}" target="_blank" rel="noopener" data-sent="${esc(f)}/${esc(id)}" aria-label="שליחת וואטסאפ ל${esc(x.name)}">💬 וואטסאפ <span dir="ltr">${esc(x.phone)}</span></a>
         <button class="dr-del" type="button" data-del="${esc(f)}/${esc(id)}" aria-label="הסרה מהרשימה: ${esc(x.name)}">✓ טופל – להסיר</button>
         ${x.sentAt?`<span class="dr-sent">✓ נשלחה הודעה ${esc(when(x.sentAt))}</span>`:""}
       </div>

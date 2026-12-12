@@ -431,6 +431,10 @@ const $ = id => document.getElementById(id);
 const P = new URLSearchParams(location.search);
 const FID = P.get("f") || "";
 const EDIT = P.get("edit") || "";
+/* d= : טיוטה מוכנה (מהדשבורד של ורד) – ממלאת את הטופס כמו שהלקוח השאיר אותו. peek=1 : הצצה בלבד, בלי שליחה ובלי שמירת טיוטה */
+const PEEK = P.get("peek") === "1";
+let PRE = null;
+try { const raw = P.get("d"); if (raw) PRE = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { PRE = null; }
 const F = FORMS[FID];
 const qty = {};
 const fqty = {};   // טעמים: כמה מכל טעם
@@ -1047,6 +1051,7 @@ function validate() {
 }
 
 $("send").onclick = async () => {
+  if (PEEK) return;
   const e = validate();
   $("err").textContent = e;
   if (e) { $("err").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
@@ -1096,14 +1101,15 @@ function draftId() {
   } catch (e) { return ""; }
 }
 function draftReady() {
-  if (!CFG || !FID || CUR_TOKEN || CFG.isClosed || !$("doneView").hidden) return false;
+  if (PEEK || !CFG || !FID || CUR_TOKEN || CFG.isClosed || !$("doneView").hidden) return false;
   return HEB_NAME.test($("name").value.trim().replace(/\s+/g, " ")) && /^0\d{8,9}$/.test($("phone").value.replace(/[^\d]/g, ""));
 }
 function draftRec() {
   const items = CFG.products.filter(p => qty[p.id] > 0).map(p => qty[p.id] + " × " + String(p.name || "").replace(/^🔥\s*/, "").replace(/\s+/g, " ").trim());
   if (!items.length && !draftTouched) return null;
   return { name: $("name").value.trim().replace(/\s+/g, " "), phone: $("phone").value.replace(/[^\d]/g, ""), email: $("email").value.trim().slice(0, 120),
-           items: items.join("\n").slice(0, 1500), total: calc(), title: String(CFG.title || "").slice(0, 80), form: FID, ts: Date.now() };
+           items: items.join("\n").slice(0, 1500), total: calc(),
+           q: Object.fromEntries(Object.entries(qty).filter(([k, v]) => v > 0)), fl: Object.fromEntries(Object.entries(fqty).filter(([k, v]) => v > 0)), pt: radio("point") || "", title: String(CFG.title || "").slice(0, 80), form: FID, ts: Date.now() };
 }
 function draftPut(keep) {
   draftPending = false;
@@ -1122,6 +1128,28 @@ function draftDrop() {
   } catch (e) {}
 }
 ["name", "phone", "email", "city"].forEach(id => $(id).addEventListener("input", () => { draftTouched = true; draftSave(); }));
+$("points").addEventListener("change", () => { draftTouched = true; draftSave(); });
+/* מילוי הטופס מטיוטה (לינק "להמשך ההזמנה" בוואטסאפ, או הצצה של ורד) */
+function fillDraft(d) {
+  if (d.n) $("name").value = d.n; if (d.p) $("phone").value = d.p; if (d.e) $("email").value = d.e;
+  let q = d.q && typeof d.q === "object" ? d.q : null;
+  if (!q && d.it) {   // טיוטות ישנות: רק טקסט "2 × שם מוצר"
+    q = {}; const nn = t => String(t || "").replace(/^🔥\s*/, "").replace(/\s+/g, " ").trim();
+    String(d.it).split("\n").forEach(line => { const m = line.match(/^(\d+)\s*×\s*(.+)$/); if (!m) return;
+      const pr = CFG.products.find(p => nn(p.name) === nn(m[2])); if (pr) q[pr.id] = +m[1]; });
+  }
+  Object.keys(q || {}).forEach(k => { if (k in qty) qty[k] = +q[k] || 0; });
+  Object.keys(d.fl || {}).forEach(k => { if (k in fqty) fqty[k] = +d.fl[k] || 0; });
+  if (d.pt) document.querySelectorAll("input[name=point]").forEach(r => r.checked = r.value === d.pt);
+  showPointInfo(); renderProds();
+  if (CFG.flavors && CFG.flavors.length) renderFlavors();
+  if (!PEEK && d.di) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ id: d.di, t: Date.now() })); } catch (e) {} draftTouched = true; }
+}
+function peekMode() {
+  const n = $("editNotice"); n.hidden = false;
+  n.textContent = "👀 הצצה בלבד: כך הטופס נראה כשהלקוח עצר. אי אפשר לשלוח מכאן, ושום דבר לא נשמר.";
+  $("send").disabled = true; $("send").textContent = "הצצה בלבד – אין שליחה";
+}
 /* יוצאים מהדף לפני שהשמירה הספיקה לצאת – שולחים מיד */
 window.addEventListener("pagehide", () => { if (draftPending) { clearTimeout(draftTimer); draftPut(true); } });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && draftPending) { clearTimeout(draftTimer); draftPut(true); } });
@@ -1254,7 +1282,7 @@ $("cancelYes").onclick = async () => {
   if (!F) return fail("הטופס לא נמצא.");
   if (!F.api) return fail("הטופס ייפתח בקרוב 🙂");
   try {
-    const token = EDIT || (F.weekly ? myToken() : "");
+    const token = EDIT || (F.weekly && !PRE ? myToken() : "");
     if (token) $("loading").textContent = "טוען את ההזמנה שלך…";
     const [cfg, ord] = await Promise.all([api({ api: "config" }), token ? api({ api: "order", token: token }).catch(() => null) : null]);
     CFG = cfg;
@@ -1262,6 +1290,7 @@ $("cancelYes").onclick = async () => {
     await Promise.all([(CFG.points || CFG.pointsFromSite) ? loadSite() : null, sitePay()]);
     render();
     if (ord) fillOrder(ord, token, !EDIT);
+    else if (PRE) { fillDraft(PRE); if (PEEK) peekMode(); }
     else { if (!EDIT) forgetToken(); if (EDIT) { $("editNotice").hidden = false; $("editNotice").textContent = "לא מצאנו את ה" + F.noun + " (אולי השבוע כבר נסגר). אפשר למלא חדשה."; } loadMe(); }
   } catch (e) {
     fail("לא הצלחנו לטעון את הטופס. נסו לרענן את הדף בעוד רגע.");
