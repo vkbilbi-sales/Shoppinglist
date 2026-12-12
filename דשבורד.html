@@ -1059,9 +1059,9 @@ load();
   <!-- Visits: who just looked vs who made a list -->
   <div class="card" id="visits-card">
     <div class="slabel">👀 כניסות לאתר</div>
-    <p class="lk-p">כמה מכשירים שונים נכנסו לאתר בכל יום, ומתוכם כמה רשמו שם ברשימת הקניות. מי שנכנס ולא רשם רשימה, כנראה רק הסתכל. הכניסות שלך דרך הדשבורד לא נספרות.</p>
+    <p class="lk-p">כמה מכשירים שונים נכנסו לאתר בכל יום, ומתוכם כמה היו באותו יום עם לפחות ספק אחד מסומן ברשימת הקניות. זה לא מספר הקונים: ההזמנות עצמן נעשות אצל כל ספק, והאתר לא יודע מי הזמין בפועל. הכניסות שלך דרך הדשבורד לא נספרות.</p>
     <div class="st-sum" id="st-sum"></div>
-    <table class="st-tbl"><thead><tr><th scope="col">יום</th><th scope="col">נכנסו</th><th scope="col">רשמו רשימה</th></tr></thead><tbody id="st-rows"><tr><td colspan="3">טוען…</td></tr></tbody></table>
+    <table class="st-tbl"><thead><tr><th scope="col">יום</th><th scope="col">נכנסו</th><th scope="col">עם ספק ברשימה</th></tr></thead><tbody id="st-rows"><tr><td colspan="3">טוען…</td></tr></tbody></table>
   </div>
 
   <!-- Members who signed up for updates -->
@@ -1755,9 +1755,9 @@ async function statsLoad(){
     const V=v.val()||{},T=t.val()||{},M=m.val()||{};
     const days=Object.keys(V).sort().reverse().slice(0,14);
     let tv=0,tl=0;
-    $("st-rows").innerHTML=days.length?days.map(d=>{const ids=Object.keys(V[d]||{}),l=ids.filter(id=>T[id]).length;tv+=ids.length;tl+=l;
+    $("st-rows").innerHTML=days.length?days.map(d=>{const ids=Object.keys(V[d]||{}),[yy,mm,ddd]=d.split("-"),hd=(+ddd)+"."+(+mm)+"."+yy,l=ids.filter(id=>{const x=T[id];return x&&Array.isArray(x.suppliers)&&x.suppliers.length&&String(x.lastSeen||"").replace(/[^\d.]/g,"")===hd}).length;tv+=ids.length;tl+=l;
       const [y,mo,dd]=d.split("-");return `<tr><td>${dd}.${mo}</td><td>${ids.length}</td><td>${l}</td></tr>`}).join(""):'<tr><td colspan="3">עוד אין נתונים. הספירה מתחילה מהיום שהאתר החדש עולה.</td></tr>';
-    $("st-sum").textContent=days.length?`ב־${days.length} הימים האחרונים: ${tv} כניסות, ${tl} מהן עם רשימת קניות.`:"";
+    $("st-sum").textContent=days.length?`ב־${days.length} הימים האחרונים: ${tv} כניסות, ${tl} מהן עם לפחות ספק אחד ברשימת הקניות באותו יום.`:"";
     // איחוד כפילויות: אותו טלפון = אותו לקוח (מייל לבד לא – בני משפחה חולקים לפעמים מייל). נשארת ההרשמה האחרונה.
     const all=Object.values(M).filter(x=>x&&x.consent).sort((a,b)=>(b.ts||0)-(a.ts||0));
     const seen=new Set();MEMBERS=[];
