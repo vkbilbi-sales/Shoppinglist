@@ -194,6 +194,10 @@ details.sec .sgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9
 .illurow .illu{margin:0 0 4px}
 .illurow .logo:not([hidden]) + .illu{max-width:58%}
 .logo{width:150px;max-width:36%;height:auto}
+/* ביצי חופש (משק שבתאי) – כתום של חלמון במקום טורקיז */
+body.theme-eggs{--bg:#FFF7EC;--ink:#4A2E14;--muted:#7A5A3C;--line:#F3DFC4;--leaf:#E07B12;--leaf-deep:#B35E0A;--leaf-soft:#FDEBD3}
+body.theme-eggs .top{background:linear-gradient(90deg,#E07B12,#F5A623)}
+body.theme-eggs .btn,body.theme-eggs #send{background:#E07B12}
 /* חומוס הגיבור – צבעים חמים מהלוגו (כתום, אדום-כתום, חום) */
 body.theme-hummus{--bg:#FFF6E8;--line:#F0DCC0;--leaf-soft:#FDE9CC;--leaf-deep:#B8501A}
 body.theme-hummus .top{background:linear-gradient(90deg,#E2522A,#F39A1E)}
@@ -383,7 +387,7 @@ body.theme-italy .card h2{color:#0B6B39}
 <script>
 /* ---- הטפסים באתר: מזהה בלינק (?f=…) ← הסקריפט של גוגל שמחזיק את הנתונים ---- */
 const FORMS = {
-  eggs: { api: "https://script.google.com/macros/s/AKfycbwbyY-dbaqmQ8gFFa8mWLk3C8KHDOcMWJWRC6QnVsGf8Y07kGNsvjfg5u3LUtiDXGsOVQ/exec", emoji: "🥚", illu: "img/eggs-illu.svg", color: "#16868C", noun: "הזמנה",
+  eggs: { api: "https://script.google.com/macros/s/AKfycbwbyY-dbaqmQ8gFFa8mWLk3C8KHDOcMWJWRC6QnVsGf8Y07kGNsvjfg5u3LUtiDXGsOVQ/exec", emoji: "🥚", illu: "img/eggs-illu.svg", color: "#E07B12", theme: "eggs", noun: "הזמנה",
           weekly: true,
           pitch: "🥚 ביצי חופש טריות עם חלמון כתום – ישר מהמשק אלינו!", cta: "להזמנה" },
   asia: { api: "https://script.google.com/macros/s/AKfycbxJ5wrKFs5A9clvm_YmV5x3ubqVaxBAvj6In1ULuzlXk-n6Htws0Eb5qxAaLcMeZraB/exec", emoji: "🥟", color: "#B5541C", noun: "הרשמה",
