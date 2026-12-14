@@ -986,6 +986,7 @@ const SHORT=["kamara","asia","eggs","erlich","hanoch","hummus","monka","napoli",
 function resumeUrl(x,f,id){return SHORT.includes(f)?"https://vkbilbi-sales.github.io/Shoppinglist/f/"+f+".html":SITE+encodeURIComponent(f)}
 function peekUrl(x,f,id){return SITE+encodeURIComponent(f)+"&peek=1&d="+pack(x,id)}
 function waMsg(x,f,id){const first=String(x.name||"").trim().split(/\s+/)[0]||"";
+  if(x.wa)return String(x.wa).replace("{שם}",first)+"\n"+resumeUrl(x,f,id)+"\n\nכי באנו לעשות טוב ♥️\nורד קיסר - רכישות כדאיות";
   return "היי "+first+",\nשמתי לב שלא סיימת את תהליך ההזמנה שלך בטופס ורציתי לעדכן אותך שניתן עדיין להשלים את ההזמנה ולהספיק להזמנות של השבוע.\nלפני סגירת הטופס. "+emoOf(f)+"\n\n*"+String(x.title||(supOf(f)||{}).n||"").trim()+"*\nלהמשך ההזמנה מאיפה שעצרת:\n"+resumeUrl(x,f,id)+"\n\nורד קיסר - רכישות כדאיות 💚"}
 function waHref(x,f,id){const d=String(x.phone||"").replace(/\D/g,"");const intl=d.startsWith("972")?d:"972"+d.replace(/^0/,"");
   return "https://api.whatsapp.com/send?phone="+intl+"&text="+encodeURIComponent(waMsg(x,f,id))}
@@ -1012,7 +1013,7 @@ async function load(){
   $("dr-list").innerHTML=n?groups.map(([f,rows])=>`<h3 class="dr-form">${esc(rows[0][1].title||f)} (${rows.length})</h3>`+rows.map(([id,x])=>`
     <div class="dr-item${x.sentAt?" sent":""}">
       <div class="dr-top"><span class="dr-name">${esc(x.name)}</span><span class="dr-when">${esc(when(x.ts||0))}</span></div>
-      <div class="dr-stage ${x.items?"st-cart":"st-none"}">${x.items?"🛒 בחר/ה מוצרים ועצר/ה לפני השליחה":"✋ עצר/ה אחרי שם וטלפון – עוד לא בחר/ה מוצרים"}${x.pt?" · 📍 "+esc(x.pt):""}</div>
+      <div class="dr-stage ${x.items?"st-cart":"st-none"}">${x.wa?"🔁 לקוח מהחלוקה הקודמת – עוד לא הזמין השבוע":x.items?"🛒 בחר/ה מוצרים ועצר/ה לפני השליחה":"✋ עצר/ה אחרי שם וטלפון – עוד לא בחר/ה מוצרים"}${x.pt?" · 📍 "+esc(x.pt):""}</div>
       <div class="dr-items">${x.items?esc(x.items)+(x.total?"\nסה״כ: "+esc(x.total)+" ₪":""):""}</div>
       <div class="dr-btns">
         <a class="dr-peek" href="${esc(peekUrl(x,f,id))}" target="_blank" rel="noopener" aria-label="הצצה בטופס של ${esc(x.name)}">👀 הצצה בטופס</a>
