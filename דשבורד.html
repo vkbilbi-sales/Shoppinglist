@@ -134,6 +134,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     <div id="of-list" aria-live="polite"></div>
   </div>
   <style>
+  .of-wk{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.85rem;color:#555;margin:.4rem 0;padding:.5rem;border:1px dashed #bbb;border-radius:8px}.of-wk .btn{padding:.35rem .7rem;font-size:.85rem}.of-wkm{font-size:.85rem}
   .of-frs{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.85rem;color:#666;margin:.4rem 0}
   .of-lnk{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
   .of-rsask{background:#FFF6E5;border-radius:12px;padding:.6rem .8rem;margin-bottom:.6rem}
@@ -293,6 +294,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       eggs: "https://docs.google.com/spreadsheets/d/1gieAqV_p93xuLzPUfyMmOHM6MAX5I5nmWGcIwcLhkPA/edit",
       erlich: "https://docs.google.com/spreadsheets/d/1-UJI_WeIboDpL2Ql4KVE_q6CGygIFNcEM9aNyJTVAoo/edit"
     };
+    // טפסים שיש להם לחצני "שבוע חדש" ו"החזרת השבוע האחרון"
+    const WEEKF = ["napoli", "hummus", "monka", "rosenberg", "kamara", "protein", "hanoch"];
     const formId = u => (String(u || "").match(/[?&]f=([\w-]+)/) || [])[1] || "";
     function render(d) {
       DATA = d;
@@ -324,6 +327,10 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         "</div>" + (f.api ? '<button class="btn of-lb" type="button" style="width:100%;padding:.55rem" data-ed="' + i + '">✏️ עריכת הטופס – נקודות, מוצרים ומחירים</button><div class="of-ed" id="of-ed' + i + '" hidden></div>' : "") + 
         '<div class="of-frs">' + (fr ? '<span>🔄 הטופס אופס ב-' + esc(fmtDT(fr.at)) + ' – מוצגות רק הזמנות חדשות (בגיליון יש ' + fmt(f0.count) + ') · <button type="button" class="of-lnk" data-unfr="' + i + '">ביטול האיפוס</button></span>' : '') +
         '<button type="button" class="of-lnk" data-fr="' + i + '">🔄 איפוס הטופס</button></div>' +
+        (WEEKF.includes(formId(f.formUrl)) ? '<div class="of-wk"><span>📅 שבוע חדש מתחיל לבד ביום חמישי ב-12:00</span>' +
+          '<button type="button" class="btn of-lb" data-nw="' + i + '">🆕 שבוע חדש עכשיו</button>' +
+          '<button type="button" class="btn of-lb" data-uw="' + i + '">↩️ החזרת השבוע האחרון</button>' +
+          '<span class="of-wkm" id="of-wkm' + i + '" aria-live="polite"></span></div>' : '') +
         '<div class="of-rsask" id="of-frask' + i + '" hidden><p style="margin:.2rem 0 .5rem"><b>לאפס את ' + esc(f.name) + '?</b> בדשבורד יוצגו מעכשיו רק הזמנות חדשות של הטופס הזה. שום הזמנה לא נמחקת, והגיליונות לא משתנים.</p>' +
         '<button class="btn bt" type="button" data-fryes="' + i + '">כן, לאפס</button> <button class="btn of-lb" type="button" data-frno="' + i + '">ביטול</button></div>' +
         pointTable(f) + ordersTable(f, i) +
@@ -331,6 +338,22 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         "</div>"); }).join("");
       const D0 = d;
       $("of-list").querySelectorAll("[data-fr]").forEach(b => b.onclick = () => { $("of-frask" + b.getAttribute("data-fr")).hidden = false; });
+      // שבוע חדש / החזרת השבוע האחרון – פועל ישירות על הגיליון של הטופס
+      const wkCall = async (b, api, ask) => {
+        const i = +b.getAttribute(api === "newweek" ? "data-nw" : "data-uw"), f = D0.forms[i], m = $("of-wkm" + i);
+        if (!confirm(ask.replace("{n}", f.name))) return;
+        b.disabled = true; m.style.color = "#126F74"; m.textContent = "⏳ רגע…";
+        try {
+          const r = await fetch(f.api + "?api=" + api + "&k=" + encodeURIComponent(getKey()), { credentials: "omit" });
+          const j = await r.json();
+          if (!j.ok) throw new Error(j.error || "");
+          const d = j.data || {};
+          toast(api === "newweek" ? (d.moved ? "✅ " + d.moved + " הזמנות עברו ללשונית \"" + d.sheet + "\"" : "אין הזמנות להעביר") : "✅ " + (d.restored || 0) + " הזמנות חזרו מ\"" + d.sheet + "\"");
+          load();
+        } catch (e) { m.style.color = "#C9393B"; m.textContent = "לא הצליח: " + (e.message || "נסי שוב"); b.disabled = false; }
+      };
+      $("of-list").querySelectorAll("[data-nw]").forEach(b => b.onclick = () => wkCall(b, "newweek", "להתחיל עכשיו שבוע חדש ב{n}?\nכל ההזמנות הנוכחיות יעברו ללשונית שבוע עם תאריך, והטופס יתחיל מאפס. אפשר להחזיר אחר כך בלחצן \"החזרת השבוע האחרון\"."));
+      $("of-list").querySelectorAll("[data-uw]").forEach(b => b.onclick = () => wkCall(b, "undoweek", "להחזיר את השבוע האחרון של {n}?\nההזמנות מהלשונית של השבוע האחרון יחזרו ללשונית \"הזמנות\", והלשונית שלו תימחק."));
       $("of-list").querySelectorAll("[data-frno]").forEach(b => b.onclick = () => { $("of-frask" + b.getAttribute("data-frno")).hidden = true; });
       $("of-list").querySelectorAll("[data-fryes]").forEach(b => b.onclick = async () => {
         const f = D0.forms[+b.getAttribute("data-fryes")], r = Object.assign({}, RESET || {});
