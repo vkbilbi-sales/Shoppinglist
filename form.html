@@ -286,6 +286,13 @@ body.theme-italy .card h2{color:#0B6B39}
           <input type="text" id="city" autocomplete="address-level2">
         </div>
         <p class="hint draftnote" id="draftNote">💡 הפרטים נשמרים כבר בזמן המילוי, כדי שאוכל לחזור אליך אם ההזמנה לא תושלם. ורד</p>
+
+        <fieldset id="pointsWrap" hidden>
+          <legend>נקודת איסוף <span class="req" aria-hidden="true">*</span></legend>
+          <div class="choices" id="points"></div>
+          <div class="pinfo-box" id="pointInfo" hidden aria-live="polite"></div>
+          <div class="hint" id="pointsNote"></div>
+        </fieldset>
       </section>
 
       <section class="card" aria-labelledby="prodTitle">
@@ -310,14 +317,7 @@ body.theme-italy .card h2{color:#0B6B39}
       </section>
 
       <section class="card" aria-labelledby="detTitle">
-        <h2 id="detTitle">איסוף ואישור</h2>
-        <fieldset id="pointsWrap" hidden>
-          <legend>נקודת איסוף <span class="req" aria-hidden="true">*</span></legend>
-          <div class="choices" id="points"></div>
-          <div class="pinfo-box" id="pointInfo" hidden aria-live="polite"></div>
-          <div class="hint" id="pointsNote"></div>
-        </fieldset>
-
+        <h2 id="detTitle">אישור ההזמנה</h2>
         <fieldset id="locWrap" hidden>
           <legend>איפה תתקיים הסדנה? <span class="req" aria-hidden="true">*</span></legend>
           <div class="choices" id="locs"></div>
