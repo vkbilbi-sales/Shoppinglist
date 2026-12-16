@@ -432,7 +432,7 @@ const FORMS = {
   napoli: { api: "https://script.google.com/macros/s/AKfycbyAohDSTGa_gOkXlsFeEyT9jVA5p5PM7avrPmlW-V2zxdwyMcBx9qRiAjr3LkYEOJXYEg/exec", heads: { deal2: "🔥 מבצעים", margherita: "🍕 פיצות נפוליטניות", kit: "📦 ערכות ובצק להכנה בבית", sauce: "🧀 רטבים, גבינות וקמח" }, emoji: "🍕", illu: "img/napoli-illu.svg", color: "#008C45", noun: "הזמנה", theme: "italy",
           weekly: true,
           pitch: "🍕 אלי נאפולי – פיצה נפוליטנית אמיתית מהטאבון: פיצות מוכנות, ערכות להכנה בבית וכדורי בצק בהתפחה של 48 שעות!", cta: "להזמנה" },
-  barama: { api: "https://script.google.com/macros/s/AKfycbx9PN5z9Iq6y9yySF_hcyKjG3Z571Qf2BiHYoPjZS1V2wEwFassjrD5Pgxy5NllUpVpAw/exec", heads: { arb_750: "🫒 שמן זית", jug_750: "🏺 כלים לשמן זית", soap_summer: "🧼 סבוני שמן זית" }, emoji: "🫒", color: "#6B8E23", noun: "הזמנה",
+  barama: { api: "https://script.google.com/macros/s/AKfycbx9PN5z9Iq6y9yySF_hcyKjG3Z571Qf2BiHYoPjZS1V2wEwFassjrD5Pgxy5NllUpVpAw/exec", heads: { arb_750: "🫒 שמן זית", jug_750: "🏺 כלים לשמן זית", soap_summer: "🧼 סבוני שמן זית" }, emoji: "🫒", illu: "img/barama-illu.svg", color: "#6B8E23", noun: "הזמנה",
           pitch: "🫒 שמן ברמה מקיבוץ גשור – שמן זית כתית מעולה בכבישה קרה, חומציות עד 0.3%. ארבקינה וקורנייקי, כלי אחסון וסבוני שמן זית בעבודת יד.\n⏰ ההזמנות נסגרות ביום החלוקה ב-10:00.", cta: "להזמנה" },
   lotus: { api: "https://script.google.com/macros/s/AKfycbytkymJn2CYMgr5b5Eqpy9HCUG1PON2CExghigJ1uSaPIxXGHrFR0RbJAyJDd8j_Nzhrg/exec", heads: { kit_vered: "💝 ערכות מתנה", oil_lotus: "🌸 שמנים וחליטות", palo: "🪵 טיהור וזימון", kit_crystals_calm: "💎 קריסטלים" }, emoji: "🌸", color: "#5B5BD6", noun: "הזמנה",
           optWord: "יחידה",
@@ -534,7 +534,7 @@ function render() {
 
   if (F.hero) { $("hero").src = F.hero; $("hero").hidden = false; }
   else if (c.heroImg && imgs[c.heroImg]) { $("hero").src = imgs[c.heroImg]; $("hero").hidden = false; }
-  if (c.distText) { $("distChip").hidden = false; $("distChip").textContent = c.distText; }
+  /* שבב "חלוקה ביום..." הוסר מכל הטפסים — מועד החלוקה מופיע בכרטיס הספק באתר */
   if (minOrder()) { $("minChip").hidden = false; $("minChip").textContent = "מינימום הזמנה " + minOrder() + " ₪"; }
   if (c.alert) document.querySelectorAll("[data-alert]").forEach(a => { a.hidden = false; a.innerHTML = ""; if (c.alertTitle) a.append(el("b", {}, c.alertTitle)); a.append(document.createTextNode(c.alert)); });
   if (c.facts && c.facts.length) { $("facts").hidden = false; c.facts.forEach(t => $("facts").appendChild(el("span", {}, t))); }

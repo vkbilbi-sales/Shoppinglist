@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" role="img" aria-label="בקבוק שמן זית וענף זית">
+  <defs>
+    <linearGradient id="bglass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4E5E2E"/><stop offset=".42" stop-color="#7E8F4E"/><stop offset="1" stop-color="#3F4C24"/>
+    </linearGradient>
+    <linearGradient id="btin" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B9B46A"/><stop offset=".45" stop-color="#D7D29A"/><stop offset="1" stop-color="#9C9750"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="140" cy="186" rx="116" ry="9" fill="#000" opacity=".07"/>
+
+  <!-- ענף זית -->
+  <path d="M30 152 C 50 120, 76 102, 106 94" stroke="#5E7A3A" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <g fill="#6E8C44">
+    <ellipse cx="47" cy="137" rx="14" ry="7.5" transform="rotate(-34 47 137)"/>
+    <ellipse cx="70" cy="119" rx="14" ry="7.5" transform="rotate(-26 70 119)"/>
+    <ellipse cx="94" cy="105" rx="14" ry="7.5" transform="rotate(-17 94 105)"/>
+  </g>
+  <circle cx="59" cy="130" r="7.5" fill="#3F4A1E"/>
+  <circle cx="83" cy="113" r="7.5" fill="#798C36"/>
+
+  <!-- בקבוק שמן זית -->
+  <g>
+    <rect x="128" y="52" width="17" height="24" rx="3.5" fill="#33411E"/>
+    <path d="M128 74 C 128 94, 117 101, 117 124 L117 170 a9 9 0 0 0 9 9 h21 a9 9 0 0 0 9-9 V124 c0-23-11-30-11-50 z" fill="url(#bglass)"/>
+    <path d="M121 128 h35 v39 a5 5 0 0 1-5 5 h-25 a5 5 0 0 1-5-5 z" fill="#F4EFDE"/>
+    <ellipse cx="138" cy="139" rx="7" ry="5" fill="#6E8C44"/>
+    <rect x="126" y="148" width="25" height="3.2" rx="1.6" fill="#5E7A3A"/>
+    <rect x="128" y="156" width="21" height="2.6" rx="1.3" fill="#A3AF78"/>
+    <rect x="121" y="88" width="4.5" height="34" rx="2.2" fill="#fff" opacity=".3"/>
+  </g>
+
+  <!-- פח שמן -->
+  <g>
+    <rect x="186" y="78" width="16" height="15" rx="2.5" fill="#33411E"/>
+    <path d="M174 92 h52 a7 7 0 0 1 7 7 v64 a8 8 0 0 1-8 8 h-50 a8 8 0 0 1-8-8 V99 a7 7 0 0 1 7-7 z" fill="url(#btin)"/>
+    <rect x="178" y="110" width="44" height="48" rx="4" fill="#F4EFDE"/>
+    <ellipse cx="200" cy="124" rx="8" ry="6" fill="#4E7030"/>
+    <rect x="184" y="136" width="32" height="3.4" rx="1.7" fill="#5E7A3A"/>
+    <rect x="188" y="145" width="24" height="2.8" rx="1.4" fill="#A3AF78"/>
+    <rect x="174" y="98" width="4.5" height="66" rx="2.2" fill="#fff" opacity=".28"/>
+  </g>
+</svg>
