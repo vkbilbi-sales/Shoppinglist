@@ -530,7 +530,7 @@ function render() {
   $("title").textContent = c.title;
   $("subtitle").textContent = c.subtitle || "";
   const closeT = c.closeAt ? Date.parse(String(c.closeAt).replace(" ", "T")) : NaN;
-  if (c.closeAt && !c.isClosed && (isNaN(closeT) || closeT > Date.now())) { $("closeChip").hidden = false; $("closeChip").textContent = "ההזמנות נסגרות ב-" + niceClose(c.closeAt); }
+  /* שבב "ההזמנות נסגרות ב..." הוסר מכל הטפסים */
 
   if (F.hero) { $("hero").src = F.hero; $("hero").hidden = false; }
   else if (c.heroImg && imgs[c.heroImg]) { $("hero").src = imgs[c.heroImg]; $("hero").hidden = false; }
