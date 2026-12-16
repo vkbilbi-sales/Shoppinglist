@@ -1082,7 +1082,7 @@ load();
         <label>שם הספק *<input id="na-n" type="text"></label>
         <label>קישור לחנות או לטופס *<input id="na-url" type="url" dir="ltr" placeholder="https://mypips.app/…"></label>
         <label>קטגוריה<select id="na-c"><option value="veg">פירות, ירקות ומשקים</option><option value="dairy">ביצים, גבינות ומעדנייה</option><option value="meat">בשר ודגים</option><option value="bake">מאפים ובצקים</option><option value="cooked">אוכל מוכן</option><option value="sweet">מתוקים</option><option value="pantry">מזווה</option><option value="well">טבע, בריאות וטיפוח</option></select></label>
-        <label>פתוח להזמנות עד יום<select id="na-cd"><option value="">לא נקבע</option><option value="0">ראשון</option><option value="1">שני</option><option value="2" selected>שלישי</option><option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option></select></label>
+        <label>פתוח להזמנות עד יום<select id="na-cd"><option value="">לא נקבע</option><option value="0">ראשון</option><option value="1">שני</option><option value="2" selected>שלישי</option><option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option><option value="6">שבת</option></select></label>
         <label>בשעה<input id="na-ct" type="time" value="20:00"></label>
         <label>תיאור קצר<input id="na-d" type="text"></label>
         <div class="na-pics">
@@ -2053,7 +2053,7 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
         <label>שם הספק<input type="text" data-ef="n" data-ei="${i}" value="${esc(s.n||"")}"></label>
         <label>קישור לחנות או לטופס<input type="url" dir="ltr" data-ef="url" data-ei="${i}" value="${esc(s.url||"")}"></label>
         <label>קטגוריה<select data-ef="c" data-ei="${i}">${[["veg","פירות, ירקות ומשקים"],["dairy","ביצים, גבינות ומעדנייה"],["meat","בשר ודגים"],["bake","מאפים ובצקים"],["cooked","אוכל מוכן"],["sweet","מתוקים"],["pantry","מזווה"],["well","טבע, בריאות וטיפוח"]].map(([v,l])=>`<option value="${v}"${s.c===v?" selected":""}>${l}</option>`).join("")}</select></label>
-        <label>פתוח להזמנות עד יום<select data-ef="cd" data-ei="${i}"><option value="">לא נקבע</option>${DAYS.slice(0,6).map((d,k)=>`<option value="${k}"${String(s.cd)===String(k)?" selected":""}>${d}</option>`).join("")}</select></label>
+        <label>פתוח להזמנות עד יום<select data-ef="cd" data-ei="${i}"><option value="">לא נקבע</option>${DAYS.slice(0,7).map((d,k)=>`<option value="${k}"${String(s.cd)===String(k)?" selected":""}>${d}</option>`).join("")}</select></label>
         <label>בשעה<input type="time" data-ef="ct" data-ei="${i}" value="${esc(s.ct||"")}"></label>
         <fieldset class="fq-box"><legend>🔁 כל כמה זמן הספק מגיע</legend>
           <label class="ps-chk"><input type="checkbox" data-ef="ps" data-ei="${i}"${s.ps?" checked":""}> ⏸ מושהה, לא פעיל בינתיים (נעלם מהלקוחות, כל הפרטים נשמרים)</label>
