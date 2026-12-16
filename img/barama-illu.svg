@@ -1,44 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" role="img" aria-label="בקבוק שמן זית וענף זית">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" role="img" aria-label="טרקטור בכרם זיתים ברמת הגולן, עם בקבוק ופח שמן זית">
   <defs>
-    <linearGradient id="bglass" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#4E5E2E"/><stop offset=".42" stop-color="#7E8F4E"/><stop offset="1" stop-color="#3F4C24"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BFE4F2"/><stop offset="1" stop-color="#EAF6E6"/>
     </linearGradient>
-    <linearGradient id="btin" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#B9B46A"/><stop offset=".45" stop-color="#D7D29A"/><stop offset="1" stop-color="#9C9750"/>
+    <linearGradient id="hillA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FBF6A"/><stop offset="1" stop-color="#5E9444"/>
     </linearGradient>
+    <linearGradient id="hillB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6FA851"/><stop offset="1" stop-color="#447033"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4C6B2A"/><stop offset=".45" stop-color="#86A94C"/><stop offset="1" stop-color="#3C5422"/>
+    </linearGradient>
+    <linearGradient id="tin" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C9A227"/><stop offset=".45" stop-color="#EFD36B"/><stop offset="1" stop-color="#A9871C"/>
+    </linearGradient>
+    <clipPath id="round"><rect x="0" y="0" width="300" height="200" rx="16"/></clipPath>
   </defs>
 
-  <ellipse cx="140" cy="186" rx="116" ry="9" fill="#000" opacity=".07"/>
+  <g clip-path="url(#round)">
+    <rect width="300" height="200" fill="url(#sky)"/>
+    <circle cx="252" cy="34" r="17" fill="#FFD764"/>
 
-  <!-- ענף זית -->
-  <path d="M30 152 C 50 120, 76 102, 106 94" stroke="#5E7A3A" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-  <g fill="#6E8C44">
-    <ellipse cx="47" cy="137" rx="14" ry="7.5" transform="rotate(-34 47 137)"/>
-    <ellipse cx="70" cy="119" rx="14" ry="7.5" transform="rotate(-26 70 119)"/>
-    <ellipse cx="94" cy="105" rx="14" ry="7.5" transform="rotate(-17 94 105)"/>
-  </g>
-  <circle cx="59" cy="130" r="7.5" fill="#3F4A1E"/>
-  <circle cx="83" cy="113" r="7.5" fill="#798C36"/>
+    <!-- גבעות רמת הגולן -->
+    <path d="M0 96 C 46 66, 92 70, 136 92 C 176 112, 214 86, 300 100 V200 H0 Z" fill="url(#hillA)"/>
+    <path d="M0 126 C 60 104, 118 124, 170 118 C 224 112, 262 128, 300 122 V200 H0 Z" fill="url(#hillB)"/>
 
-  <!-- בקבוק שמן זית -->
-  <g>
-    <rect x="128" y="52" width="17" height="24" rx="3.5" fill="#33411E"/>
-    <path d="M128 74 C 128 94, 117 101, 117 124 L117 170 a9 9 0 0 0 9 9 h21 a9 9 0 0 0 9-9 V124 c0-23-11-30-11-50 z" fill="url(#bglass)"/>
-    <path d="M121 128 h35 v39 a5 5 0 0 1-5 5 h-25 a5 5 0 0 1-5-5 z" fill="#F4EFDE"/>
-    <ellipse cx="138" cy="139" rx="7" ry="5" fill="#6E8C44"/>
-    <rect x="126" y="148" width="25" height="3.2" rx="1.6" fill="#5E7A3A"/>
-    <rect x="128" y="156" width="21" height="2.6" rx="1.3" fill="#A3AF78"/>
-    <rect x="121" y="88" width="4.5" height="34" rx="2.2" fill="#fff" opacity=".3"/>
-  </g>
+    <!-- שורות הכרם -->
+    <g stroke="#2F5325" stroke-width="2" opacity=".35">
+      <path d="M8 160 C 70 150, 140 150, 196 156" fill="none"/>
+      <path d="M8 174 C 80 164, 150 164, 210 170" fill="none"/>
+    </g>
 
-  <!-- פח שמן -->
-  <g>
-    <rect x="186" y="78" width="16" height="15" rx="2.5" fill="#33411E"/>
-    <path d="M174 92 h52 a7 7 0 0 1 7 7 v64 a8 8 0 0 1-8 8 h-50 a8 8 0 0 1-8-8 V99 a7 7 0 0 1 7-7 z" fill="url(#btin)"/>
-    <rect x="178" y="110" width="44" height="48" rx="4" fill="#F4EFDE"/>
-    <ellipse cx="200" cy="124" rx="8" ry="6" fill="#4E7030"/>
-    <rect x="184" y="136" width="32" height="3.4" rx="1.7" fill="#5E7A3A"/>
-    <rect x="188" y="145" width="24" height="2.8" rx="1.4" fill="#A3AF78"/>
-    <rect x="174" y="98" width="4.5" height="66" rx="2.2" fill="#fff" opacity=".28"/>
+    <!-- עצי זית -->
+    <g>
+      <rect x="40" y="108" width="5" height="18" fill="#6B4A2A"/>
+      <circle cx="42" cy="102" r="14" fill="#4F7F3A"/><circle cx="33" cy="107" r="9" fill="#5C9243"/><circle cx="52" cy="107" r="9" fill="#5C9243"/>
+      <circle cx="38" cy="100" r="2.2" fill="#2E3C16"/><circle cx="47" cy="104" r="2.2" fill="#7E9A2E"/>
+      <rect x="86" y="112" width="4" height="15" fill="#6B4A2A"/>
+      <circle cx="88" cy="107" r="11" fill="#4F7F3A"/><circle cx="80" cy="111" r="7" fill="#5C9243"/><circle cx="96" cy="111" r="7" fill="#5C9243"/>
+      <circle cx="90" cy="105" r="2" fill="#2E3C16"/>
+    </g>
+
+    <!-- טרקטור -->
+    <g transform="translate(120 112)">
+      <rect x="18" y="-6" width="30" height="24" rx="4" fill="#C0392B"/>
+      <rect x="22" y="-2" width="20" height="12" rx="2.5" fill="#F2D7D2"/>
+      <rect x="0" y="8" width="26" height="16" rx="4" fill="#E04B35"/>
+      <rect x="4" y="-2" width="7" height="12" rx="2" fill="#9E2F22"/>
+      <circle cx="42" cy="24" r="15" fill="#2F2F2F"/><circle cx="42" cy="24" r="7.5" fill="#D8D2C4"/>
+      <circle cx="11" cy="26" r="9" fill="#2F2F2F"/><circle cx="11" cy="26" r="4.5" fill="#D8D2C4"/>
+      <rect x="20" y="-14" width="26" height="9" rx="2.5" fill="#8E2C20"/>
+    </g>
+
+    <!-- ארגז זיתים -->
+    <g transform="translate(96 150)">
+      <rect x="0" y="0" width="30" height="18" rx="3" fill="#D98A3A"/>
+      <circle cx="7" cy="-2" r="4" fill="#44511F"/><circle cx="16" cy="-4" r="4.5" fill="#6E8C2E"/><circle cx="25" cy="-2" r="4" fill="#2E3C16"/>
+    </g>
+
+    <!-- בקבוק -->
+    <g transform="translate(196 78)">
+      <rect x="14" y="-6" width="14" height="18" rx="3" fill="#33411E"/>
+      <path d="M14 10 C 14 28, 5 34, 5 54 L5 92 a8 8 0 0 0 8 8 h17 a8 8 0 0 0 8-8 V54 c0-20-9-26-9-44 z" fill="url(#glass)"/>
+      <path d="M8 58 h29 v34 a5 5 0 0 1-5 5 h-19 a5 5 0 0 1-5-5 z" fill="#FBF6E7"/>
+      <circle cx="22" cy="69" r="6" fill="#5C9243"/>
+      <rect x="12" y="79" width="21" height="3" rx="1.5" fill="#5E7A3A"/>
+      <rect x="14" y="86" width="17" height="2.4" rx="1.2" fill="#A3AF78"/>
+      <rect x="8" y="24" width="4" height="30" rx="2" fill="#fff" opacity=".32"/>
+    </g>
+
+    <!-- פח שמן -->
+    <g transform="translate(246 96)">
+      <rect x="12" y="-10" width="13" height="12" rx="2.5" fill="#33411E"/>
+      <path d="M0 2 h38 a6 6 0 0 1 6 6 v66 a8 8 0 0 1-8 8 H2 a8 8 0 0 1-8-8 V8 a6 6 0 0 1 6-6 z" fill="url(#tin)"/>
+      <rect x="2" y="20" width="32" height="42" rx="4" fill="#FBF6E7"/>
+      <circle cx="18" cy="32" r="7" fill="#4F7F3A"/>
+      <rect x="7" y="44" width="23" height="3.2" rx="1.6" fill="#5E7A3A"/>
+      <rect x="10" y="52" width="17" height="2.6" rx="1.3" fill="#A3AF78"/>
+      <rect x="-4" y="8" width="4" height="60" rx="2" fill="#fff" opacity=".3"/>
+    </g>
   </g>
 </svg>
