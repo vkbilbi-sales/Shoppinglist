@@ -707,6 +707,10 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         let h = '<p class="lk-p" style="margin:0">השינויים מופיעים בטופס מיד אחרי השמירה.</p>';
         h += '<h4>שורה מתחת לכותרת</h4><input type="text" data-k="subtitle" value="' + esc(c.subtitle || "") + '">';
         h += '<h4>תיאור</h4><textarea data-k="description">' + esc(c.description || "") + '</textarea>';
+        // ההודעה האדומה בראש הטופס ובסופו: מחיקת הטקסט מורידה את התיבה לגמרי
+        h += '<h4>הודעה אדומה בראש הטופס</h4><p class="lk-p" style="margin:0 0 .3rem">כדי להוריד את התיבה האדומה מהטופס – מוחקים את הטקסט כאן ולוחצים שמירה.</p>' +
+          '<input type="text" data-k="alertTitle" value="' + esc(c.alertTitle || "") + '" placeholder="כותרת ההודעה (אפשר להשאיר ריק)" aria-label="כותרת ההודעה האדומה">' +
+          '<textarea data-k="alert" placeholder="תוכן ההודעה – ריק = בלי הודעה" aria-label="תוכן ההודעה האדומה">' + esc(c.alert || "") + '</textarea>';
         if (c.pointsFromSite) h += '<h4>נקודות איסוף ושליחויות</h4><p class="lk-p" style="margin:0">נלקחות אוטומטית מהאתר: נקודות החלוקה והשליחים הפעילים. משנים אותן בעורך האתר ("עריכת תוכן האתר") ובמאגר השליחים.</p>';
         else if (c.points) h += listEditor("נקודות איסוף", "points", c.points, "שם הנקודה");
         if (c.pointsNote != null && !c.pointsFromSite) h += '<h4>הערה מתחת לנקודות</h4><input type="text" data-k="pointsNote" value="' + esc(c.pointsNote || "") + '">';
