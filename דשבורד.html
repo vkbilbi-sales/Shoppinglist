@@ -298,6 +298,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     const WEEKF = ["napoli", "hummus", "monka", "rosenberg", "kamara", "protein", "hanoch", "noorz"];
     const formId = u => (String(u || "").match(/[?&]f=([\w-]+)/) || [])[1] || "";
     function render(d) {
+      // טופס שהגיליון שלו לא נקרא (שדה error) מגיע בלי טבלאות – משלימים ריק כדי שטופס אחד לא יפיל את כל הרשימה
+      ((d && d.forms) || []).forEach(f => { ["byPoint", "rows", "head", "qtyHead", "recent"].forEach(k => { if (!Array.isArray(f[k])) f[k] = []; }); f.byPoint.forEach(p => { if (!Array.isArray(p.q)) p.q = []; }); });
       DATA = d;
       $("of-upd").textContent = "עודכן " + d.updated;
       $("of-kpis").hidden = false;
