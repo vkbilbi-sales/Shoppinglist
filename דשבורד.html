@@ -549,10 +549,19 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       const nb = (n, w, t, lbl) => '<button type="button" class="of-nb" data-det="' + w + '"' + (t ? ' data-today="1"' : "") + (n ? "" : " disabled") + ' aria-label="' + esc(lbl) + '">' + fmt(n) + '</button>';
       const N = info.reduce((a, x) => a + x.n, 0), TD = info.reduce((a, x) => a + x.td, 0), T = info.reduce((a, x) => a + (x.tot || 0), 0);
       el.innerHTML = '<div class="of-scroll" style="max-height:none"><table class="of-st"><thead><tr><th>טופס</th><th>הזמנות</th><th>היום</th><th>סה"כ ₪</th><th>חדשים</th></tr></thead><tbody>' +
-        info.map(x => '<tr' + (x.n ? "" : ' class="z"') + '><td>' + esc(x.f.emoji) + " " + esc(x.f.name) + ' <button type="button" class="of-lnk" data-frsum="' + x.i + '" aria-label="איפוס הטופס ' + esc(x.f.name) + '">🔄 איפוס</button></td><td>' + nb(x.n, x.i, false, "הזמנות של " + x.f.name) + '</td><td>' + nb(x.td, x.i, true, "הזמנות היום של " + x.f.name) + '</td><td>' + (x.tot == null ? "—" : fmt(Math.round(x.tot))) + '</td><td>' + (x.nw == null ? "—" : fmt(x.nw)) + '</td></tr>').join("") +
+        info.map(x => '<tr' + (x.n ? "" : ' class="z"') + '><td>' + esc(x.f.emoji) + ' <button type="button" class="of-lnk" data-goform="' + esc(formId(x.f.formUrl) || "") + '" data-gourl="' + esc(x.f.formUrl || "") + '" aria-label="עריכת הטופס ' + esc(x.f.name) + '">' + esc(x.f.name) + '</button> <button type="button" class="of-lnk" data-frsum="' + x.i + '" aria-label="איפוס הטופס ' + esc(x.f.name) + '">🔄 איפוס</button></td><td>' + nb(x.n, x.i, false, "הזמנות של " + x.f.name) + '</td><td>' + nb(x.td, x.i, true, "הזמנות היום של " + x.f.name) + '</td><td>' + (x.tot == null ? "—" : fmt(Math.round(x.tot))) + '</td><td>' + (x.nw == null ? "—" : fmt(x.nw)) + '</td></tr>').join("") +
         '</tbody><tfoot><tr><td>סה"כ</td><td>' + nb(N, "all", false, "כל ההזמנות") + '</td><td>' + nb(TD, "all", true, "כל ההזמנות של היום") + '</td><td>' + fmt(Math.round(T)) + '</td><td></td></tr></tfoot></table></div>';
       el.hidden = false;
       el.querySelectorAll("[data-det]").forEach(b => b.onclick = () => showDet(b.getAttribute("data-det"), b.hasAttribute("data-today")));
+      // לחיצה על שם הטופס פותחת את העריכה שלו (בכרטיס הספק שאליו הוא שייך)
+      el.querySelectorAll("[data-goform]").forEach(b => b.onclick = () => {
+        const fid = b.getAttribute("data-goform"), n = fid && document.querySelector('.ofslot .of-form[data-fid="' + fid + '"]'), slot = n && n.closest(".ofslot");
+        if (!slot) { if (b.getAttribute("data-gourl")) window.open(b.getAttribute("data-gourl"), "_blank", "noopener"); return; }
+        slot.hidden = false; slot.open = true; OFOPEN.add(slot.dataset.h);
+        const eb = slot.querySelector("[data-ed]"), box = eb && eb.nextElementSibling;
+        if (eb && box && box.hidden) eb.click();
+        slot.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       // איפוס ויזואלי של טופס אחד מתוך הטבלה – לא נוגע בהזמנות ובגיליונות
       el.querySelectorAll("[data-frsum]").forEach(b => b.onclick = async () => {
         const f = DATA.forms[+b.getAttribute("data-frsum")];
