@@ -2392,6 +2392,8 @@ function edSups(openIdx){
       <label class="chk"><input type="checkbox" data-i="${i}" data-f="f"${s.f?" checked":""}> יום שישי, משלוח עד הבית (לא בחלוקה של רביעי)</label>
       <label class="field">פתוח עד יום<select data-i="${i}" data-f="cd">${opt(DAYS,s.cd)}</select></label>
       <label class="field">בשעה<input type="time" data-i="${i}" data-f="ct" value="${esc(s.ct)}"></label>
+      <label class="field">תדירות הגעה<select data-i="${i}" data-f="fq">${opt([["","לא מוגדר"],["1","כל שבוע"],["2","כל שבועיים"],["3","כל 3 שבועות"],["4","כל 4 שבועות"],["5","כל 5 שבועות"],["6","כל 6 שבועות"],["8","כל 8 שבועות"],["-1","הגעה לא קבועה – קובעים כל פעם"]],s.fq)}</select></label>
+      <label class="field">תאריך הגעה ידוע (ממנו מחושב התאריך הבא)<input type="date" data-i="${i}" data-f="na" value="${esc(s.na||'')}"></label>
       <label class="field">אופן תשלום<input data-i="${i}" data-f="p" value="${esc(s.p)}" list="ed-pay" placeholder="פייבוקס"></label>
       <label class="field">קישור לתשלום<input data-i="${i}" data-f="pl" value="${esc(s.pl)}" dir="ltr" placeholder="https://"></label>
       <label class="field">לינק פייבוקס לספיירים (מוצג ללקוחות מיום החלוקה ועד סוף יומיים אחריו)<input data-i="${i}" data-f="spl" value="${esc(s.spl||"")}" dir="ltr" placeholder="https://"></label>
@@ -2519,7 +2521,7 @@ function edBind(){
     if(t.dataset.pt!==undefined){draft.points[+t.dataset.pt][f]=t.value;return}
     if(t.dataset.cr!==undefined){const c=draft.couriers[+t.dataset.cr];if(f==="off"){if(t.checked)delete c.off;else c.off=1;edCours();return}if(f==="area"&&t.value==="__new"){const n=t.closest(".ed-cour");t.outerHTML=`<input data-cr="${t.dataset.cr}" data-f="area" placeholder="שם הנקודה החדשה" value="">`;const x=n.querySelector('[data-f="area"]');if(x)x.focus();return}c[f]=t.value;return}
     if(t.dataset.i===undefined)return;const s=draft.suppliers[+t.dataset.i];
-    if(t.type==="checkbox")s[f]=t.checked?1:0;else if(f==="cd")s[f]=t.value===""?null:+t.value;else s[f]=t.value;
+    if(t.type==="checkbox")s[f]=t.checked?1:0;else if(f==="cd"||f==="fq")s[f]=t.value===""?null:+t.value;else s[f]=t.value;
     if(f==="stt"){s.o=t.value==="on"?1:0;s.nx=t.value==="next"?1:0}
     if(["n","o","stt","cd","ct"].includes(f)){const sm=t.closest("details").querySelector("summary");sm.querySelector("b").textContent=s.n||"ספק חדש";sm.querySelector(".dot").classList.toggle("on",!!s.o);sm.querySelector(".hint").textContent=s.o?(s.cd!==null?"יום "+DAYN[s.cd]+" "+(s.ct||""):"מגיע השבוע"):s.nx?"מגיע בשבוע הבא":"מוסתר"}});
   let delArm=null;
