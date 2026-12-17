@@ -541,6 +541,7 @@ function render() {
   document.title = c.title + " – רכישות כדאיות";
   document.documentElement.style.setProperty("--c", F.color);
   if (F.theme) document.body.classList.add("theme-" + F.theme);
+  applyColors();
   if (F.theme === "italy") { const fl = el("div", { class: "flagline" }); fl.append(el("i", { "aria-hidden": "true" }), el("span", {}, "Pizza Napoletana · אמיתית מנאפולי")); $("title").after(fl); }
   if (F.illu) { $("illu").src = F.illu; $("illu").hidden = false; } else $("emoji").textContent = F.emoji;
   if (F.logo) { $("logo").src = F.logo; $("logo").alt = "הלוגו של " + (F.logoName || ""); $("logo").hidden = false; }
@@ -773,6 +774,18 @@ function likeBtn(p) {
 function likesLoad() {
   fetch(LIKE_DB + encodeURIComponent(FID) + ".json", { credentials: "omit" }).then(r => r.ok ? r.json() : null)
     .then(d => { LIKES = d && typeof d === "object" ? d : {}; Object.keys(LIKES).forEach(likePaint); }).catch(() => {});
+}
+/* 🎨 צבעי הטופס שנבחרו בדשבורד (site5/formCats/<טופס>/theme) */
+function applyColors() {
+  const T = CFG.formCats && CFG.formCats.theme; if (!T) return;
+  const ok = v => /^#[0-9A-Fa-f]{6}$/.test(String(v || ""));
+  const mix = (a, b, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, "0")).join("");
+  const st = document.body.style;
+  if (ok(T.main)) { st.setProperty("--c", T.main); st.setProperty("--leaf", T.main); st.setProperty("--leaf-deep", mix(T.main, "#000000", .18)); st.setProperty("--leaf-soft", mix(T.main, "#ffffff", .85)); F.color = T.main; }
+  if (ok(T.bg)) st.setProperty("--bg", T.bg);
+  if (ok(T.surface)) st.setProperty("--surface", T.surface);
+  if (ok(T.ink)) st.setProperty("--ink", T.ink);
+  if (ok(T.accent)) { st.setProperty("--heart", T.accent); st.setProperty("--heart-soft", mix(T.accent, "#ffffff", .88)); }
 }
 function renderProds() {
   const box = $("prods"); box.innerHTML = "";

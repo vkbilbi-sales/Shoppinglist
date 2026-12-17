@@ -182,6 +182,11 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-prod input[data-p="cat"]{flex:1;min-width:0}
   .of-catlab{font-size:.85rem;font-weight:700;color:#0E5A54;white-space:nowrap}
   .of-pmsg{font-size:.85rem;font-weight:700}
+  .of-colors{border:1.5px solid #C9D6D4;border-radius:10px;padding:.4rem .6rem;margin:.6rem 0;background:#FBFDFD}
+  .of-colors>summary{cursor:pointer;font-weight:800;color:#0E5A54;min-height:36px;display:flex;align-items:center}
+  .of-cols{display:grid;gap:.35rem}
+  .of-col{display:flex;align-items:center;gap:.5rem;font-size:.9rem}
+  .of-col input[type=color]{width:48px;height:36px;padding:0;border:1.5px solid #9FB9B7;border-radius:8px;background:#fff;cursor:pointer}
   .of-descrow{align-items:flex-start}
   .of-descrow textarea{flex:1;min-width:0;min-height:2.6rem;font:inherit;font-size:.9rem}
   .of-prod input[data-p="badge"]{flex:1;min-width:0}
@@ -717,10 +722,27 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         return m ? (new Function("return " + m[1]))() : {};
       } catch (e) { return {}; }
     }
+    let THEME = {};
+    const THEME_DEF = { bg: "#F2F8F6", surface: "#FFFFFF", ink: "#173436", accent: "#C9393B" };
+    function colorRow(key, label, val) {
+      return '<label class="of-col"><input type="color" data-col="' + key + '" value="' + esc(val) + '"> <span>' + label + '</span></label>';
+    }
+    function colorsEditor(f, cats) {
+      const main = /^#[0-9A-Fa-f]{6}$/.test(THEME.main || "") ? THEME.main : (/^#[0-9A-Fa-f]{6}$/.test(f.color || "") ? f.color : "#16868C");
+      const v = k => /^#[0-9A-Fa-f]{6}$/.test(THEME[k] || "") ? THEME[k] : THEME_DEF[k];
+      let h = '<details class="of-colors"' + (Object.keys(THEME).length ? " open" : "") + '><summary>🎨 צבעי הטופס</summary><p class="lk-p" style="margin:.3rem 0">בוחרים צבע ולוחצים 💾 שמירה. הטופס מתעדכן מיד.</p><div class="of-cols">' +
+        colorRow("main", "צבע ראשי – כותרות, כפתורים ומסגרות", main) + colorRow("accent", "צבע הדגשה – מחירים מוזלים, אזהרות ושגיאות", v("accent")) +
+        colorRow("bg", "רקע הדף", v("bg")) + colorRow("surface", "רקע הכרטיסים", v("surface")) + colorRow("ink", "צבע הטקסט", v("ink")) + '</div>';
+      if (cats.length) h += '<h5 style="margin:.6rem 0 .2rem">צבע לכל כותרת קטגוריה</h5><div class="of-cols">' + cats.map(c => '<label class="of-col"><input type="color" data-catcol="' + esc(c) + '" value="' + esc((CATCOLORS[c] && /^#[0-9A-Fa-f]{6}$/.test(CATCOLORS[c])) ? CATCOLORS[c] : main) + '"> <span>' + esc(c) + '</span></label>').join("") + '</div>';
+      h += '<button type="button" class="of-add" data-colreset>↩️ חזרה לצבעים המקוריים</button><span class="of-colmsg" aria-live="polite"></span></details>';
+      return h;
+    }
+    let CATCOLORS = {};
     async function loadCats(fid, products) {
       let fc = null;
       try { fc = await (await fetch(FBDB + "site5/formCats/" + fid + ".json", { cache: "no-store" })).json(); } catch (e) {}
       const colors = Object.assign({}, (fc && fc.c) || {}), B = (fc && fc.b) || {}, D = (fc && fc.d) || {};
+      THEME = Object.assign({}, (fc && fc.theme) || {});
       products.forEach(p => { p._badge = p.id in B ? B[p.id] : (p.badge || ""); p._desc = p.id in D ? D[p.id] : (p.desc || ""); });
       if (fc && fc.p) { products.forEach(p => { p._cat = fc.p[p.id] || ""; }); return colors; }
       const H = await regHeads(fid); let cur = "";
@@ -752,7 +774,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         ADV = !!c.addAnytime;
         CURIMGS = c.images || {};
         const fid = fidOf(f);
-        box._catColors = ADV && fid ? await loadCats(fid, c.products || []) : {};
+        THEME = {}; box._catColors = ADV && fid ? await loadCats(fid, c.products || []) : {}; CATCOLORS = box._catColors; box._colReset = false;
         box._fid = fid;
         let h = '<p class="lk-p" style="margin:0">השינויים מופיעים בטופס מיד אחרי השמירה.</p>';
         h += '<h4>שורה מתחת לכותרת</h4><input type="text" data-k="subtitle" value="' + esc(c.subtitle || "") + '">';
@@ -766,6 +788,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         if (c.pointsNote != null && !c.pointsFromSite) h += '<h4>הערה מתחת לנקודות</h4><input type="text" data-k="pointsNote" value="' + esc(c.pointsNote || "") + '">';
         if (c.locations) h += listEditor("מיקומים", "locations", c.locations, "מיקום");
         const canAdd = ADV || c.points;
+        if (ADV && fid) h += colorsEditor(f, [...new Set((c.products || []).map(p => p._cat).filter(Boolean))]);
         h += '<h4>מוצרים ומחירים</h4>' + (canAdd ? '<button type="button" class="of-add top" data-addprod>➕ מוצר חדש</button>' + (ADV ? "" : '<p class="lk-p" style="margin:0 0 .3rem">מוצר חדש אפשר להוסיף רק כשאין עדיין הזמנות לשבוע הנוכחי.</p>') : "") +
           '<p class="lk-p" style="margin:0 0 .3rem">הסדר כאן הוא הסדר בטופס: <b>גוררים מוצר ב-☰</b> למקום שרוצים, והסדר נשמר לבד. <b>📄 שכפול</b> יוצר עותק של המוצר מתחתיו – משנים רק את מה שצריך (למשל את השם) ולוחצים "💾 שמירת המוצר". <b>📂 קטגוריה</b>: מוצרים עם אותה קטגוריה מופיעים בטופס תחת כותרת אחת – כדאי לשים אותם אחד אחרי השני. <b>🏷️ תווית</b>: מבצע / חדש / מומלץ / בסט סלר, או כל תווית אחרת שכותבים. <b>📝 תיאור</b>: מופיע בטופס תחת "פרטים והוראות". מוצר שלא רוצים יותר – מסמנים "מוסתר" (אי אפשר למחוק, כדי לא לשבש הזמנות קיימות).' +
           (ADV ? ' <b>מלאי</b>: כמה יחידות יש למכירה – כשנגמר, המוצר מסומן "אזל" לבד. אפשר להגדיל את המלאי בכל רגע. ריק = בלי הגבלה. <b>אזל</b>: סוגר את המוצר מיד.' : '') + '</p>' +
@@ -811,6 +834,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           n.scrollIntoView({ behavior: "smooth", block: "center" }); if (nm) nm.focus();
         };
         box.addEventListener("click", ev => {
+          const cr = ev.target.closest("[data-colreset]");
+          if (cr) { box._colReset = true; box.querySelectorAll("[data-col],[data-catcol]").forEach(x => x.dataset.reset = "1"); const m = box.querySelector(".of-colmsg"); if (m) m.textContent = " הצבעים יחזרו למקור אחרי לחיצה על 💾 שמירה."; return; }
           const dup = ev.target.closest("[data-pdup]"), sv = ev.target.closest("[data-psave]");
           if (dup) {
             const row = dup.closest(".of-prod"); if (!row) return;
@@ -947,7 +972,13 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
             rows.forEach((r, k) => { if (!ids[k]) return; const v = q => { const e = r.querySelector('[data-p="' + q + '"]'); return e ? e.value.trim() : ""; };
               const cat = v("cat"); if (cat) { P[ids[k]] = cat; if (box._catColors && box._catColors[cat]) C[cat] = box._catColors[cat]; }
               B[ids[k]] = v("badge"); D[ids[k]] = v("desc"); });
-            await writeCats(box._fid, { p: P, c: C, b: B, d: D, at: Date.now() });
+            let TH = {};
+            if (!box._colReset) {
+              box.querySelectorAll("[data-col]").forEach(x => { TH[x.dataset.col] = x.value; });
+              box.querySelectorAll("[data-catcol]").forEach(x => { C[x.dataset.catcol] = x.value; });
+            } else { Object.keys(C).forEach(k => delete C[k]); }
+            const out = { p: P, c: C, b: B, d: D, at: Date.now() }; if (Object.keys(TH).length) out.theme = TH;
+            await writeCats(box._fid, out);
           } catch (e) { catErr = " (⚠️ הקטגוריות, התוויות והתיאורים לא נשמרו – בדקי שאת מחוברת לדשבורד ונסי שוב)"; }
         }
         msg.textContent = "נשמר ✅ הטופס עודכן" + catErr; toast("הטופס עודכן ✅");
