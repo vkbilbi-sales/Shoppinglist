@@ -504,7 +504,8 @@ function el(tag, attrs, text) {
 function richHTML(t) {
   return String(t == null ? "" : t)
     .replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))
-    .replace(/\*\*([^*\n]+?)\*\*/g, "<b>$1</b>");
+    .replace(/\*\*([^*\n]+?)\*\*/g, "<b>$1</b>")
+    .replace(/\*\*/g, "");
 }
 function rich(tag, attrs, text) {
   const e = el(tag, attrs);
