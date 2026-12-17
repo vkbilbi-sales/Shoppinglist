@@ -705,12 +705,27 @@ async function sitePay() {
 }
 const norm = s => String(s || "").replace(/שליחות/g, "").replace(/תקווה/g, "תקוה").replace(/\s+/g, " ").trim();
 const COURIER = "שליחות ";
+/* שיוך נקודת איסוף לשליח שמביא אליה (לפי שם האזור) – סדר הרשימה בטופס: נקודה ואז השליח שלה */
+const POINT_COURIER = [
+  [/רמת השרון/, /רמת השרון/],
+  [/רעננה/, /רעננה/],
+  [/גני תקוה/, /גלי(ל)? ים|הרצליה/],
+];
 function pointOptions() {
   if (CFG.pointsFromSite && (SITE_OK || !(CFG.points && CFG.points.length))) {
     /* pointsOnly: ספק שמגיע רק לחלק מהנקודות (למשל חנוך – גני תקוה בלבד). שליחים רק מאותם אזורים */
     const only = Array.isArray(CFG.pointsOnly) && CFG.pointsOnly.length ? CFG.pointsOnly.map(norm) : null;
     const ok = n => !only || only.some(o => norm(n).includes(o) || o.includes(norm(n)));
-    return SITE_POINTS.filter(p => ok(p.n)).map(p => String(p.n).trim()).concat(SITE_COURIERS.filter(c => ok(c.area)).map(c => COURIER + String(c.area).trim()));
+    /* כל נקודת איסוף מופיעה מיד לפני השליח שלה (לפי POINT_COURIER); שליחים שלא שויכו – בסוף */
+    const out = [], used = new Set();
+    SITE_POINTS.filter(p => ok(p.n)).forEach(p => {
+      out.push(String(p.n).trim());
+      const rule = POINT_COURIER.find(([pt]) => pt.test(norm(p.n)));
+      if (!rule) return;
+      SITE_COURIERS.filter(c => ok(c.area) && rule[1].test(norm(c.area)) && !used.has(c)).forEach(c => { used.add(c); out.push(COURIER + String(c.area).trim()); });
+    });
+    SITE_COURIERS.filter(c => ok(c.area) && !used.has(c)).forEach(c => out.push(COURIER + String(c.area).trim()));
+    return out;
   }
   return CFG.points || [];
 }
