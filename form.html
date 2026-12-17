@@ -683,7 +683,7 @@ async function loadSite() {
 // לינק פייבוקס מהדשבורד (כרטיס הספק באתר) גובר על הלינק שבטופס
 async function sitePay() {
   /* קטגוריות המוצרים שנקבעו בדשבורד (גוברות על הכותרות שבקוד הטופס) */
-  const fcP = fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/formCats/" + FID + ".json", { credentials: "omit" }).then(r => r.json()).then(fc => { if (fc && fc.p && Object.keys(fc.p).length) CFG.formCats = fc; }).catch(() => {});
+  const fcP = fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/formCats/" + FID + ".json", { credentials: "omit" }).then(r => r.json()).then(fc => { if (fc && (fc.p || fc.b || fc.d)) CFG.formCats = fc; }).catch(() => {});
   try {
     const d = await fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/suppliers.json", { credentials: "omit" }).then(r => r.json());
     const re = new RegExp("[?&]f=" + FID + "(&|$)");
@@ -742,7 +742,9 @@ function choice(name, value) {
 function renderProds() {
   const box = $("prods"); box.innerHTML = "";
   const imgs = CFG.images || {};
-  const FC = CFG.formCats && CFG.formCats.p ? CFG.formCats : null;
+  const OV = CFG.formCats || null;   /* תוויות ותיאורים שנקבעו בדשבורד גוברים על מה שבטופס */
+  if (OV) CFG.products.forEach(p => { if (OV.b && p.id in OV.b) p.badge = OV.b[p.id]; if (OV.d && p.id in OV.d) p.desc = OV.d[p.id]; });
+  const FC = OV && OV.p && Object.keys(OV.p).length ? OV : null;
   let prevCat = null;
   CFG.products.forEach(p => {
     if (FC) {   /* קטגוריות מהדשבורד: כותרת בכל פעם שהקטגוריה מתחלפת */
