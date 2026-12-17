@@ -636,7 +636,12 @@ function render() {
   const pts = pointOptions();
   if (pts.length) {
     $("pointsWrap").hidden = false;
-    pts.forEach(pt => { const ch = choice("point", pt); if (pt.indexOf(COURIER) === 0) ch.classList.add("courier"); $("points").appendChild(ch); });
+    pts.forEach(pt => {
+      const ch = choice("point", pt);
+      /* שליח – מציגים לידו את העלות (40 ₪ לשליחות, משולם לשליח); הערך שנשלח נשאר בלי המחיר */
+      if (pt.indexOf(COURIER) === 0) { ch.classList.add("courier"); ch.querySelector("span").textContent = pt + " · 40 ₪"; }
+      $("points").appendChild(ch);
+    });
     $("pointsNote").textContent = c.pointsFromSite ? "" : (c.pointsNote || "");
     $("points").addEventListener("change", showPointInfo);
   }
