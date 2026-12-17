@@ -500,6 +500,18 @@ function el(tag, attrs, text) {
   return e;
 }
 
+/* טקסט עם כותרות מודגשות: **כותרת** הופך לבולד. שאר הטקסט נשאר כפי שהוא. */
+function richHTML(t) {
+  return String(t == null ? "" : t)
+    .replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))
+    .replace(/\*\*([^*\n]+?)\*\*/g, "<b>$1</b>");
+}
+function rich(tag, attrs, text) {
+  const e = el(tag, attrs);
+  e.innerHTML = richHTML(text);
+  return e;
+}
+
 function niceClose(s) {
   const m = String(s || "").match(/\d{4}-(\d{2})-(\d{2}) (\d{1,2}:\d{2})/);
   if (!m) return "";
@@ -541,12 +553,12 @@ function render() {
   if (c.packImg && imgs[c.packImg]) { $("packImg").src = imgs[c.packImg]; $("packImg").hidden = false; $("packImg").onclick = () => zoom($("packImg").src, ""); }
   if (c.recommend) { $("rec").hidden = false; $("rec").textContent = "👈 " + c.recommend; }
   if (c.gift) { $("gift").hidden = false; $("gift").textContent = "🎁 " + c.gift; }
-  $("desc").textContent = c.description || "";
+  $("desc").innerHTML = richHTML(c.description || "");
   (c.sections || []).forEach((sc, i) => {
     const d = el("details", { class: "sec" });
     if (sc.open) d.open = true;
     d.append(el("summary", {}, sc.title || ""));
-    if (sc.text) d.append(el("div", { class: "stext" }, sc.text));
+    if (sc.text) d.append(rich("div", { class: "stext" }, sc.text));
     if (sc.imgs && sc.imgs.length) {
       const g = el("div", { class: "sgal" });
       sc.imgs.forEach((u, k) => { const im = el("img", { src: u, alt: (sc.title || "") + " " + (k + 1), loading: "lazy", tabindex: "0", role: "button" }); im.onclick = () => zoom(u, sc.title); im.onkeydown = e => { if (e.key === "Enter") zoom(u, sc.title); }; g.append(im); });
@@ -755,7 +767,7 @@ function renderProds() {
     t.append(el("div", { class: "pname" }, p.name));
     if (p.note) t.append(el("div", { class: "pnote" }, p.note));
     if (Number(p.min) > 1) t.append(el("div", { class: "pnote" }, "מינימום " + p.min + " יחידות"));
-    if (p.desc) { const dd = el("details", { class: "pdesc" }); dd.append(el("summary", {}, "פרטים והוראות"), el("div", {}, p.desc)); t.append(dd); }
+    if (p.desc) { const dd = el("details", { class: "pdesc" }); dd.append(el("summary", {}, "פרטים והוראות"), rich("div", {}, p.desc)); t.append(dd); }
     if (p.locked) t.append(el("div", { class: "plock" }, p.lockNote || "ההזמנה למוצר הזה נסגרה"));
     const pr = el("div", { class: "pprice" }, p.price + " ₪");
     if (Array.isArray(p.tiers) && p.tiers.length) t.append(el("div", { class: "pnote tiers" }, "💰 " + p.tiers.map(x => "מ-" + x[0] + (p.group ? " " + p.group : "") + ": " + x[1] + " ₪ ליחידה").join(" · ") + (p.group ? " (אפשר לשלב סוגים)" : "")));
