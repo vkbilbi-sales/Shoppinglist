@@ -743,6 +743,7 @@ function showPointInfo() {
   if (v.indexOf(COURIER) === 0) {
     const c = SITE_COURIERS.find(x => norm(x.area) === norm(v));
     box.append(el("div", {}, "🛵 שליח מביא את ההזמנה עד הבית, באזור " + norm(v) + (c && c.name ? " (" + c.name + ")" : "") + "."));
+    box.append(el("div", {}, "💰 עלות השליחות: 40 ₪ (משולם לשליח)"));
     if (c && c.note) box.append(el("div", {}, c.note));
     else if (CFG.pointsNote) box.append(el("div", {}, CFG.pointsNote));
     return;
