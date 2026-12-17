@@ -553,25 +553,10 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         '</tbody><tfoot><tr><td>סה"כ</td><td>' + nb(N, "all", false, "כל ההזמנות") + '</td><td>' + nb(TD, "all", true, "כל ההזמנות של היום") + '</td><td>' + fmt(Math.round(T)) + '</td><td></td></tr></tfoot></table></div>';
       el.hidden = false;
       el.querySelectorAll("[data-det]").forEach(b => b.onclick = () => showDet(b.getAttribute("data-det"), b.hasAttribute("data-today")));
-      // לחיצה על שם הטופס פותחת את "קישור ועריכה לטופס ההזמנה" של הספק שלו, ואת תיבת העריכה של הטופס
+      // לחיצה על שם הטופס: מודיעים לכרטיס הספקים לפתוח את הספק ואת עריכת הטופס
       el.querySelectorAll("[data-goform]").forEach(b => b.onclick = () => {
-        const fid = b.getAttribute("data-goform"), fi = b.getAttribute("data-fi"), url = b.getAttribute("data-gourl") || "";
-        const A = (DATA && DATA.suppliers) || [];
-        const si = A.findIndex(x => { const K = fKind(x); return (fid && K.k === "site" && K.id === fid) || (url && uNorm(x.url) === uNorm(url)); });
-        if (si >= 0) {
-          const sp = A[si];
-          SUPOPEN.add(sp.h); supsRender(); ofPlace();
-          const slot = document.getElementById("ofs-" + sp.h);
-          if (slot) { slot.hidden = false; slot.open = true; OFOPEN.add(sp.h); }
-          const btn = document.querySelector('[data-fed="' + sp.h + '"]'); if (btn) { btn.setAttribute("aria-expanded", "true"); }
-          const row = document.querySelector('.sup-row[data-h="' + sp.h + '"]') || slot;
-          if (row) row.scrollIntoView({ behavior: "smooth", block: "start" });
-          const box = $("of-ed" + fi); if (box && box.hidden && fi !== null) openEditor(+fi);
-          return;
-        }
-        const box = $("of-ed" + fi);
-        if (box) { (box.closest(".of-form") || box).scrollIntoView({ behavior: "smooth", block: "start" }); if (box.hidden) openEditor(+fi); return; }
-        if (url) window.open(url, "_blank", "noopener");
+        document.dispatchEvent(new CustomEvent("rk-open-form", { detail: {
+          fid: b.getAttribute("data-goform") || "", url: b.getAttribute("data-gourl") || "", i: b.getAttribute("data-fi") } }));
       });
       // איפוס ויזואלי של טופס אחד מתוך הטבלה – לא נוגע בהזמנות ובגיליונות
       el.querySelectorAll("[data-frsum]").forEach(b => b.onclick = async () => {
@@ -2056,6 +2041,15 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   const ed=slot&&!slot.hidden&&slot.querySelector(".of-form");
   if(!ed){if(b.dataset.furl)window.open(b.dataset.furl,"_blank","noopener");dMsg("פתחתי את הטופס. כדי לערוך אותו מכאן צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\".");return}
   slot.open=!slot.open;if(slot.open){OFOPEN.add(b.dataset.fed);const eb=slot.querySelector("[data-ed]"),box=eb&&eb.nextElementSibling;if(eb&&box&&box.hidden)eb.click();slot.scrollIntoView({behavior:"smooth",block:"nearest"})}else OFOPEN.delete(b.dataset.fed);b.setAttribute("aria-expanded",slot.open);b.textContent=b.textContent.replace(/[▲▼]\s*$/,slot.open?"▲":"▼")});
+// פתיחת ספק + עריכת הטופס שלו, בעקבות לחיצה על שם הטופס בטבלת "טפסי הזמנה"
+document.addEventListener("rk-open-form",e=>{const d=e.detail||{},A=(DATA&&DATA.suppliers)||[];
+  const s=A.find(x=>{const K=fKind(x);return (d.fid&&K.k==="site"&&K.id===d.fid)||(d.url&&uNorm(x.url)===uNorm(d.url))});
+  if(!s){if(d.url)window.open(d.url,"_blank","noopener");return}
+  SUPOPEN.add(s.h);OFOPEN.add(s.h);supsRender();ofPlace();
+  const slot=document.getElementById("ofs-"+s.h);
+  if(slot){slot.hidden=false;slot.open=true;const eb=slot.querySelector("[data-ed]"),box=eb&&eb.nextElementSibling;if(eb&&box&&box.hidden)eb.click()}
+  const row=document.querySelector('.sup-row[data-h="'+s.h+'"]')||slot;
+  if(row)row.scrollIntoView({behavior:"smooth",block:"start"})});
 function ofSlot(s){return `<details class="ofslot" id="ofs-${s.h}" data-h="${s.h}" hidden${OFOPEN.has(s.h)?" open":""}><summary>📋 הזמנות, לינקים ועריכת הטופס</summary><div class="ofslot-in"></div></details>`}
 function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("sup-q").value,A=DATA.suppliers||[];
   // אותו סדר כמו בדף הבית: פתוחים קודם (📌 ראשונים לפי הסדר שלך, ואחריהם לפי שעת סגירה), אחר כך מגיעים עם טופס סגור, ובסוף מי שלא מגיע
