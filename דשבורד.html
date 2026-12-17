@@ -1032,6 +1032,7 @@ async function load(){
   }catch(e){$("dr-list").innerHTML='<p class="lk-p">לא הצלחתי לטעון את ההזמנות שלא הושלמו. אם זו הפעם הראשונה, צריך להוסיף הרשאה ב-Firebase (Claude יעזור).</p>';return}
   const now=Date.now(),groups=[];let n=0;
   for(const [f,ds] of Object.entries(ALL)){
+    if(SUPS.length&&!supOf(f))continue;   // רק טפסים שיש להם כרטיס ספק באתר הבית
     const rows=[];
     for(const [id,x] of Object.entries(ds||{})){
       if(!x||typeof x!=="object")continue;
