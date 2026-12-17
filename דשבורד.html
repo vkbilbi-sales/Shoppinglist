@@ -174,6 +174,14 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-li input[type=text]{flex:1}.of-li input[type=number]{width:90px;flex:none}
   .of-x{background:#FDE6E5;color:#C9393B;border:0;border-radius:8px;padding:.45rem .6rem;cursor:pointer;font-weight:800}
   .of-add{background:#DDF0EF;color:#126F74;border:0;border-radius:8px;padding:.45rem .8rem;cursor:pointer;font-weight:700}
+  .of-add.top{background:#126F74;color:#fff;font-size:1rem;padding:.6rem 1rem;margin:.2rem 0 .6rem;min-height:44px}
+  .of-acts{display:flex;gap:.35rem;flex-wrap:wrap;margin:.1rem 0 .3rem}
+  .of-acts button{min-height:40px;border-radius:9px;border:1.5px solid #126F74;background:#fff;color:#0E5A54;font-weight:700;cursor:pointer;padding:0 .6rem;font:inherit;font-weight:700;font-size:.88rem}
+  .of-acts button.of-psave{background:#2F7D32;border-color:#2F7D32;color:#fff}
+  .of-prod.of-new{background:#FFF8E6;border:2px solid #E0A84A;border-radius:10px;padding:.45rem}
+  .of-prod input[data-p="cat"]{flex:1;min-width:0}
+  .of-catlab{font-size:.85rem;font-weight:700;color:#0E5A54;white-space:nowrap}
+  .of-pmsg{font-size:.85rem;font-weight:700}
   .of-hid{font-size:.8rem;display:flex;gap:.2rem;align-items:center;white-space:nowrap}
   .of-prod{border-bottom:1px solid var(--border);padding:.35rem 0 .15rem;margin-bottom:.3rem;background:#fff}
   [data-prods] .sort-ghost{opacity:.4;background:#E0F7F4}
@@ -674,7 +682,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       if (ADV) {
         const left = p.left != null ? " (נשארו " + p.left + ")" : "";
         const pic = prodPic(p), fb = /^fb:[A-Za-z0-9_-]+$/.test(String(p.img || "")) ? p.img : "";
-        return '<div class="of-prod" data-pid="' + esc(p.id || "") + '">' +
+        const isNew = !p.id;
+        return '<div class="of-prod' + (isNew ? ' of-new' : '') + '" data-pid="' + esc(p.id || "") + '" data-src="' + esc(JSON.stringify({ img: p.img || "", desc: p.desc || "", badge: p.badge || "", units: p.units || "" })) + '">' +
           '<div class="of-li of-picrow"><span class="of-grip" title="גררי כדי לשנות את הסדר" aria-hidden="true">☰</span><img class="of-pic" alt="" src="' + esc(pic) + '"' + (fb ? ' data-fb="' + esc(fb) + '"' : '') + (pic || fb ? '' : ' hidden') + '>' +
           '<label class="of-picbtn">📷 ' + (pic || fb ? 'החלפת תמונה' : 'הוספת תמונה') + '<input type="file" accept="image/*,application/octet-stream" data-p="file" hidden></label>' +
           '<input type="hidden" data-p="img" value=""><span class="of-picmsg"></span></div>' +
@@ -683,11 +692,40 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           '<div class="of-li"><input type="number" data-p="price" min="0" step="0.5" value="' + esc(p.price) + '" aria-label="מחיר"><span>₪</span>' +
           '<input type="number" data-p="stock" min="0" step="1" value="' + esc(p.stock == null ? "" : p.stock) + '" placeholder="מלאי" aria-label="כמות במלאי (ריק = בלי הגבלה)" title="כמות במלאי – ריק = בלי הגבלה"><span class="of-left">' + esc(left) + '</span>' +
           '<label class="of-hid"><input type="checkbox" data-p="soldOut"' + ((p.soldOutSet != null ? p.soldOutSet : p.soldOut) ? " checked" : "") + '> אזל</label>' +
-          '<label class="of-hid"><input type="checkbox" data-p="hidden"' + (p.hidden ? " checked" : "") + '> מוסתר</label></div></div>';
+          '<label class="of-hid"><input type="checkbox" data-p="hidden"' + (p.hidden ? " checked" : "") + '> מוסתר</label></div>' +
+          '<div class="of-li"><span class="of-catlab">📂 קטגוריה</span><input type="text" data-p="cat" list="of-cats-dl" value="' + esc(p._cat || "") + '" placeholder="למשל: עוגות, עוגיות" aria-label="קטגוריה של המוצר"></div>' +
+          '<div class="of-acts"><button type="button" data-pmv="-1" aria-label="להזיז למעלה">⬆ למעלה</button><button type="button" data-pmv="1" aria-label="להזיז למטה">⬇ למטה</button><button type="button" data-pdup>📄 שכפול</button>' +
+          (isNew ? '<button type="button" class="of-psave" data-psave>💾 שמירת המוצר</button>' : '') + '<span class="of-pmsg" aria-live="polite"></span></div></div>';
       }
       return '<div class="of-li" data-pid="' + esc(p.id || "") + '"><span class="of-grip" title="גררי כדי לשנות את הסדר" aria-hidden="true">☰</span><input type="text" value="' + esc(p.name) + '" placeholder="שם המוצר" aria-label="שם המוצר">' +
         '<input type="number" min="0" step="0.5" value="' + esc(p.price) + '" aria-label="מחיר"><span>₪</span>' +
-        '<label class="of-hid"><input type="checkbox"' + (p.hidden ? " checked" : "") + '> מוסתר</label></div>';
+        '<label class="of-hid"><input type="checkbox"' + (p.hidden ? " checked" : "") + '> מוסתר</label><button type="button" class="of-add" data-pmv="-1" aria-label="להזיז למעלה">⬆</button><button type="button" class="of-add" data-pmv="1" aria-label="להזיז למטה">⬇</button></div>';
+    }
+    // קטגוריות המוצרים בטופס: נשמרות באתר (site5/formCats/<טופס>), והטופס מציג כותרת בכל פעם שהקטגוריה מתחלפת
+    const fidOf = f => ((String(f.formUrl || "").match(/[?&]f=([\w-]+)/) || [])[1] || "");
+    let FORMHTML = null;
+    async function regHeads(fid) {   // כותרות ישנות שמוגדרות בקוד הטופס (FORMS[...].heads)
+      try {
+        if (FORMHTML == null) FORMHTML = await (await fetch("form.html", { cache: "no-store" })).text();
+        const m = FORMHTML.match(new RegExp("\\n  " + fid + ": \\{ api: \"[^\"]+\",\\s*heads: (\\{[^}]*\\})"));
+        return m ? (new Function("return " + m[1]))() : {};
+      } catch (e) { return {}; }
+    }
+    async function loadCats(fid, products) {
+      let fc = null;
+      try { fc = await (await fetch(FBDB + "site5/formCats/" + fid + ".json", { cache: "no-store" })).json(); } catch (e) {}
+      const colors = Object.assign({}, (fc && fc.c) || {});
+      if (fc && fc.p) { products.forEach(p => { p._cat = fc.p[p.id] || ""; }); return colors; }
+      const H = await regHeads(fid); let cur = "";
+      products.forEach(p => { const h = p.head || H[p.id]; if (h) { cur = h; if (p.headColor && !colors[h]) colors[h] = p.headColor; } p._cat = cur; });
+      return colors;
+    }
+    async function writeCats(fid, val) {
+      await window.__authReady;
+      const { getApps } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+      const { getDatabase, ref, update } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+      const u = {}; u["site5/formCats/" + fid] = val; u["site5/ver"] = Date.now();
+      await update(ref(getDatabase(getApps()[0])), u);
     }
     function flavRow(f) {
       return '<div class="of-li" data-fid="' + esc(f.id || "") + '"><input type="text" data-f="name" value="' + esc(f.name) + '" placeholder="שם הטעם" aria-label="שם הטעם">' +
@@ -706,6 +744,9 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const c = j.data;
         ADV = !!c.addAnytime;
         CURIMGS = c.images || {};
+        const fid = fidOf(f);
+        box._catColors = ADV && fid ? await loadCats(fid, c.products || []) : {};
+        box._fid = fid;
         let h = '<p class="lk-p" style="margin:0">השינויים מופיעים בטופס מיד אחרי השמירה.</p>';
         h += '<h4>שורה מתחת לכותרת</h4><input type="text" data-k="subtitle" value="' + esc(c.subtitle || "") + '">';
         h += '<h4>תיאור</h4><textarea data-k="description">' + esc(c.description || "") + '</textarea>';
@@ -717,10 +758,12 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         else if (c.points) h += listEditor("נקודות איסוף", "points", c.points, "שם הנקודה");
         if (c.pointsNote != null && !c.pointsFromSite) h += '<h4>הערה מתחת לנקודות</h4><input type="text" data-k="pointsNote" value="' + esc(c.pointsNote || "") + '">';
         if (c.locations) h += listEditor("מיקומים", "locations", c.locations, "מיקום");
-        h += '<h4>מוצרים ומחירים</h4><p class="lk-p" style="margin:0 0 .3rem">☰ גוררים מוצר כדי לשנות את הסדר בטופס. מוצר שלא רוצים יותר – מסמנים "מוסתר" (אי אפשר למחוק, כדי לא לשבש הזמנות קיימות).' +
-          (ADV ? ' <b>מלאי</b>: כמה יחידות יש למכירה – כשנגמר, המוצר מסומן "אזל" לבד. אפשר להגדיל את המלאי בכל רגע. ריק = בלי הגבלה. <b>אזל</b>: סוגר את המוצר מיד.' : '') + '</p><div data-prods>' + c.products.map(prodRow).join("") + "</div>";
-        if (ADV) h += '<button type="button" class="of-add" data-addprod>+ מוצר חדש</button><p class="lk-p" style="margin:.2rem 0 0">אפשר להוסיף מוצר גם באמצע השבוע.</p>';
-        else if (c.points) h += '<button type="button" class="of-add" data-addprod>+ מוצר חדש</button><p class="lk-p" style="margin:.2rem 0 0">מוצר חדש אפשר להוסיף רק כשאין עדיין הזמנות לשבוע הנוכחי.</p>';
+        const canAdd = ADV || c.points;
+        h += '<h4>מוצרים ומחירים</h4>' + (canAdd ? '<button type="button" class="of-add top" data-addprod>➕ מוצר חדש</button>' + (ADV ? "" : '<p class="lk-p" style="margin:0 0 .3rem">מוצר חדש אפשר להוסיף רק כשאין עדיין הזמנות לשבוע הנוכחי.</p>') : "") +
+          '<p class="lk-p" style="margin:0 0 .3rem">הסדר כאן הוא הסדר בטופס: מזיזים עם ⬆ ⬇ או גוררים ב-☰. <b>📄 שכפול</b> יוצר עותק של המוצר מתחתיו – משנים רק את מה שצריך (למשל את השם) ולוחצים "💾 שמירת המוצר". <b>📂 קטגוריה</b>: מוצרים עם אותה קטגוריה מופיעים בטופס תחת כותרת אחת – כדאי לשים אותם אחד אחרי השני. מוצר שלא רוצים יותר – מסמנים "מוסתר" (אי אפשר למחוק, כדי לא לשבש הזמנות קיימות).' +
+          (ADV ? ' <b>מלאי</b>: כמה יחידות יש למכירה – כשנגמר, המוצר מסומן "אזל" לבד. אפשר להגדיל את המלאי בכל רגע. ריק = בלי הגבלה. <b>אזל</b>: סוגר את המוצר מיד.' : '') + '</p>' +
+          '<datalist id="of-cats-dl">' + [...new Set((c.products || []).map(p => p._cat).filter(Boolean))].map(x => '<option value="' + esc(x) + '">').join("") + '</datalist>' +
+          '<div data-prods>' + c.products.map(prodRow).join("") + "</div>";
         if (c.flavors) {
           h += '<h4>טעמים</h4><p class="lk-p" style="margin:0 0 .3rem">הלקוחות בוחרים כמה מכל טעם. <b>אזל</b> סוגר את הטעם מיד, <b>מלאי</b> מגביל כמות (ריק = בלי הגבלה), <b>מוסתר</b> מוריד אותו מהטופס.</p><div data-flavs>' + c.flavors.map(flavRow).join("") + '</div>';
           h += '<button type="button" class="of-add" data-addflav>+ טעם חדש</button>';
@@ -753,10 +796,47 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const ap = box.querySelector("[data-addprod]");
         const af = box.querySelector("[data-addflav]");
         if (af) af.onclick = () => { box.querySelector("[data-flavs]").insertAdjacentHTML("beforeend", flavRow({ name: "" })); };
-        if (ap) ap.onclick = () => { box.querySelector("[data-prods]").insertAdjacentHTML("beforeend", prodRow({ name: "", price: "" })); };
+        if (ap) ap.onclick = () => {
+          const L = box.querySelector("[data-prods]");
+          L.insertAdjacentHTML("afterbegin", prodRow({ name: "", price: "", _cat: "" }));
+          const n = L.firstElementChild, nm = n.querySelector('[data-p="name"]') || n.querySelector('input[type="text"]');
+          n.scrollIntoView({ behavior: "smooth", block: "center" }); if (nm) nm.focus();
+        };
+        box.addEventListener("click", ev => {
+          const mv = ev.target.closest("[data-pmv]"), dup = ev.target.closest("[data-pdup]"), sv = ev.target.closest("[data-psave]");
+          if (mv) {
+            const row = mv.closest(".of-prod") || mv.closest("[data-prods] > .of-li"); if (!row) return;
+            const sib = mv.dataset.pmv === "-1" ? row.previousElementSibling : row.nextElementSibling; if (!sib) return;
+            if (mv.dataset.pmv === "-1") row.parentNode.insertBefore(row, sib); else row.parentNode.insertBefore(sib, row);
+            const again = row.querySelector('[data-pmv="' + mv.dataset.pmv + '"]'); if (again) again.focus();
+            const m = box.querySelector(".of-msg"); if (m) { m.style.color = "#B5651D"; m.textContent = "הסדר השתנה – לוחצים 💾 שמירה למטה."; }
+            return;
+          }
+          if (dup) {
+            const row = dup.closest(".of-prod"); if (!row) return;
+            const g = k => row.querySelector('[data-p="' + k + '"]');
+            let src = {}; try { src = JSON.parse(row.getAttribute("data-src") || "{}"); } catch (e) {}
+            const img = (g("img") && g("img").value) || src.img || "";
+            const copy = { name: g("name").value, note: g("note").value, price: g("price").value, stock: g("stock").value, hidden: g("hidden").checked, _cat: g("cat") ? g("cat").value : "", img: img, desc: src.desc, badge: src.badge, units: src.units };
+            row.insertAdjacentHTML("afterend", prodRow(copy));
+            const n = row.nextElementSibling, im = n.querySelector("img.of-pic"), old = row.querySelector("img.of-pic");
+            if (old && !old.hidden && old.src) { im.src = old.src; im.hidden = false; }
+            n.querySelector('[data-p="img"]').value = img;
+            const nm = n.querySelector('[data-p="name"]'); nm.focus(); nm.select();
+            n.querySelector(".of-pmsg").textContent = "עותק – משנים את מה שצריך ולוחצים 💾 שמירת המוצר";
+            return;
+          }
+          if (sv) {
+            const row = sv.closest(".of-prod"), pm = row.querySelector(".of-pmsg");
+            if (!row.querySelector('[data-p="name"]').value.trim()) { pm.style.color = "#C9393B"; pm.textContent = "צריך לכתוב שם למוצר"; return; }
+            if (row.querySelector('[data-p="price"]').value === "") { pm.style.color = "#C9393B"; pm.textContent = "צריך לכתוב מחיר"; return; }
+            pm.style.color = "#126F74"; pm.textContent = "שומרת…";
+            saveCfg(f, box, true);
+          }
+        });
         if (window.Sortable) Sortable.create(box.querySelector("[data-prods]"), { handle: ".of-grip", forceFallback: true, fallbackTolerance: 3, animation: 150, ghostClass: "sort-ghost", dragClass: "sort-drag" });
         box.querySelector("[data-cancel]").onclick = () => { box.hidden = true; };
-        box.querySelector("[data-savecfg]").onclick = () => saveCfg(f, box);
+        box.querySelector("[data-savecfg]").onclick = () => saveCfg(f, box, true);
       } catch (e) { box.innerHTML = '<p class="of-err">לא הצלחנו לטעון את הטופס לעריכה.</p>'; }
     }
     // ---- עדכונים חד-פעמיים שקלוד הכין לטפסים: רצים לבד בפתיחת הדשבורד (פעם אחת, דרך עורך הטופס הרגיל) ----
@@ -826,7 +906,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         }
       }
     }
-    async function saveCfg(f, box) {
+    async function saveCfg(f, box, reopen) {
       const msg = box.querySelector(".of-msg");
       const cfg = {};
       box.querySelectorAll("[data-k]").forEach(el => cfg[el.getAttribute("data-k")] = el.value);
@@ -837,6 +917,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
             const o = { id: r.getAttribute("data-pid") || "", name: g("name").value.trim(), note: g("note").value.trim(), price: Number(g("price").value),
               stock: g("stock").value.trim(), soldOut: g("soldOut").checked, hidden: g("hidden").checked };
             if (g("img") && g("img").value) o.img = g("img").value;
+            if (!o.id) { let src = {}; try { src = JSON.parse(r.getAttribute("data-src") || "{}"); } catch (e) {}
+              if (src.desc) o.desc = src.desc; if (src.badge) o.badge = src.badge; if (src.units) o.units = src.units; }
             return o;
           }).filter(p => p.id || p.name)
         : [...box.querySelectorAll("[data-prods] .of-li")].map(r => {
@@ -852,8 +934,27 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const r = await fetch(f.api, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "saveConfig", key: getKey(), cfg: cfg }) });
         const j = await r.json();
         if (!j.ok) throw new Error(j.error || "שגיאה");
-        msg.textContent = "נשמר ✅ הטופס עודכן"; toast("הטופס עודכן ✅");
-      } catch (e) { msg.style.color = "#C9393B"; msg.textContent = "לא נשמר: " + e.message; }
+        let catErr = "";
+        if (box._fid && box.querySelector('[data-prods] [data-p="cat"]')) {
+          try {
+            const rows = [...box.querySelectorAll("[data-prods] .of-prod")];
+            let ids = rows.map(r => r.getAttribute("data-pid") || "");
+            if (ids.some(x => !x)) {   // מוצרים חדשים מקבלים מזהה רק בשמירה – קוראים את הטופס שוב ומתאימים לפי השם
+              const j2 = await (await fetch(f.api + "?api=config", { credentials: "omit" })).json();
+              const known = new Set(ids.filter(Boolean)), fresh = ((j2.data && j2.data.products) || []).filter(p => !known.has(p.id));
+              ids = ids.map((x, k) => { if (x) return x; const nm = rows[k].querySelector('[data-p="name"]').value.trim(); const i2 = fresh.findIndex(p => String(p.name).trim() === nm); return i2 < 0 ? "" : fresh.splice(i2, 1)[0].id; });
+            }
+            const P = {}, C = {};
+            rows.forEach((r, k) => { const cat = r.querySelector('[data-p="cat"]').value.trim(); if (ids[k] && cat) { P[ids[k]] = cat; if (box._catColors && box._catColors[cat]) C[cat] = box._catColors[cat]; } });
+            await writeCats(box._fid, { p: P, c: C, at: Date.now() });
+          } catch (e) { catErr = " (⚠️ הקטגוריות לא נשמרו – בדקי שאת מחוברת לדשבורד ונסי שוב)"; }
+        }
+        msg.textContent = "נשמר ✅ הטופס עודכן" + catErr; toast("הטופס עודכן ✅");
+        if (reopen) {
+          const i = DATA.forms.indexOf(f), y = window.scrollY;
+          if (i >= 0) { box.hidden = true; await openEditor(i); window.scrollTo(0, y); const m2 = box.querySelector(".of-msg"); if (m2) m2.textContent = "נשמר ✅ הטופס עודכן" + catErr; }
+        }
+      } catch (e) { msg.style.color = "#C9393B"; msg.textContent = "לא נשמר: " + e.message; const pm = box.querySelector(".of-pmsg"); if (pm && pm.textContent === "שומרת…") pm.textContent = "לא נשמר"; }
     }
 
     $("of-save").onclick = () => { const k = $("of-key").value.trim(); if (k) { setKey(k); cloudKey(k).catch(() => {}); $("of-key").value = ""; load(); } };

@@ -682,6 +682,8 @@ async function loadSite() {
 }
 // לינק פייבוקס מהדשבורד (כרטיס הספק באתר) גובר על הלינק שבטופס
 async function sitePay() {
+  /* קטגוריות המוצרים שנקבעו בדשבורד (גוברות על הכותרות שבקוד הטופס) */
+  const fcP = fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/formCats/" + FID + ".json", { credentials: "omit" }).then(r => r.json()).then(fc => { if (fc && fc.p && Object.keys(fc.p).length) CFG.formCats = fc; }).catch(() => {});
   try {
     const d = await fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/suppliers.json", { credentials: "omit" }).then(r => r.json());
     const re = new RegExp("[?&]f=" + FID + "(&|$)");
@@ -699,6 +701,7 @@ async function sitePay() {
     /* נקודות האיסוף של הספק נקבעות בדשבורד (בכרטיס הספק). אין סימון = כל הנקודות */
     if (s) CFG.pointsOnly = Array.isArray(s.pts) ? s.pts.filter(Boolean) : (s.pts && typeof s.pts === "object" ? Object.values(s.pts).filter(Boolean) : []);
   } catch (e) {}
+  await fcP;
 }
 const norm = s => String(s || "").replace(/שליחות/g, "").replace(/תקווה/g, "תקוה").replace(/\s+/g, " ").trim();
 const COURIER = "שליחות ";
@@ -739,9 +742,20 @@ function choice(name, value) {
 function renderProds() {
   const box = $("prods"); box.innerHTML = "";
   const imgs = CFG.images || {};
+  const FC = CFG.formCats && CFG.formCats.p ? CFG.formCats : null;
+  let prevCat = null;
   CFG.products.forEach(p => {
-    const fHead = !p.head && F.heads && F.heads[p.id];   /* כותרות שמוגדרות ב-FORMS, בצבע של הטופס */
-    if (p.head || fHead) {   /* כותרת לקבוצת מוצרים (למשל "תבלינים"), עם צבע משלה */
+    if (FC) {   /* קטגוריות מהדשבורד: כותרת בכל פעם שהקטגוריה מתחלפת */
+      const cat = FC.p[p.id] || "";
+      if (cat && cat !== prevCat) {
+        const h = el("h3", { class: "phead" }, cat), hc = (FC.c && FC.c[cat]) || F.color;
+        if (/^#[0-9A-Fa-f]{6}$/.test(String(hc || ""))) h.style.background = hc;
+        box.appendChild(h);
+      }
+      prevCat = cat;
+    }
+    const fHead = !FC && !p.head && F.heads && F.heads[p.id];   /* כותרות שמוגדרות ב-FORMS, בצבע של הטופס */
+    if (!FC && (p.head || fHead)) {   /* כותרת לקבוצת מוצרים (למשל "תבלינים"), עם צבע משלה */
       const h = el("h3", { class: "phead" }, p.head || fHead);
       const hc = p.head ? p.headColor : F.color;
       if (/^#[0-9A-Fa-f]{6}$/.test(String(hc || ""))) h.style.background = hc;

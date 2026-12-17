@@ -2542,7 +2542,7 @@ function edBind(){
       edSups(bi);const d=document.querySelectorAll("#ed-sups details.ed-sup")[bi];if(d){d.scrollIntoView({behavior:"smooth",block:"center"});const f=d.querySelector(String(bad.n||"").trim()?'[data-f="url"]':'[data-f="n"]');if(f)setTimeout(()=>f.focus(),300)}return}
     $("ed-save").disabled=true;$("ed-msg").textContent="שומרת…";
     if(!(await adminAuth())){$("ed-msg").textContent="כדי לשמור צריך קודם להיכנס לדשבורד עם המייל והסיסמה, באותו דפדפן.";$("ed-save").disabled=false;return}
-    try{if(DATA.theme)draft.theme=DATA.theme;if(DATA.tabOrder)draft.tabOrder=DATA.tabOrder;draft.ver=Date.now();await set(ref(db,SITE),JSON.parse(JSON.stringify(draft)));APPROVED.forEach(id=>set(ref(db,SUBS+"/"+id),null));APPROVED=[];$("ed-msg").textContent="נשמר ✓ הלקוחות כבר רואים את השינוי.";$("ed-save").disabled=false;setTimeout(edClose,900)}
+    try{if(DATA.theme)draft.theme=DATA.theme;if(DATA.tabOrder)draft.tabOrder=DATA.tabOrder;{const fc=(await get(ref(db,SITE+"/formCats"))).val();if(fc)draft.formCats=fc;else delete draft.formCats}draft.ver=Date.now();await set(ref(db,SITE),JSON.parse(JSON.stringify(draft)));APPROVED.forEach(id=>set(ref(db,SUBS+"/"+id),null));APPROVED=[];$("ed-msg").textContent="נשמר ✓ הלקוחות כבר רואים את השינוי.";$("ed-save").disabled=false;setTimeout(edClose,900)}
     catch(err){$("ed-msg").textContent="השמירה לא הצליחה. בדקי את החיבור ונסי שוב.";$("ed-save").disabled=false}
   });
 }
