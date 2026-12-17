@@ -2042,7 +2042,8 @@ function ofPlace(){const A=DATA&&DATA.suppliers||[];const pk=ofPark();
   [...document.querySelectorAll("#of-list .of-form, #of-park .of-form")].forEach(n=>{const fid=n.dataset.fid,fu=uNorm(n.dataset.furl);
     const s=A.find(x=>{const K=fKind(x);return (fid&&K.k==="site"&&K.id===fid)||(fu&&uNorm(x.url)===fu)});
     const slot=s&&document.getElementById("ofs-"+s.h);
-    if(slot){slot.querySelector(".ofslot-in").appendChild(n);slot.hidden=false}else if(s){pk.appendChild(n)}else if(n.parentNode===pk){const L=document.getElementById("of-list");if(L)L.appendChild(n)}})}
+    const L=document.getElementById("of-list");
+    if(slot){slot.querySelector(".ofslot-in").appendChild(n);slot.hidden=false}else if(L){L.appendChild(n)}else{pk.appendChild(n)}})}
 document.addEventListener("rk-forms-rendered",()=>{document.querySelectorAll(".ofslot .of-form, #of-park .of-form").forEach(n=>n.remove());ofPlace()});
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("ofslot"))return;const h=d.dataset.h;if(d.open)OFOPEN.add(h);else OFOPEN.delete(h)},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fed]");if(!b)return;const slot=document.getElementById("ofs-"+b.dataset.fed);
