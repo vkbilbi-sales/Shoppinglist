@@ -553,16 +553,14 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         '</tbody><tfoot><tr><td>סה"כ</td><td>' + nb(N, "all", false, "כל ההזמנות") + '</td><td>' + nb(TD, "all", true, "כל ההזמנות של היום") + '</td><td>' + fmt(Math.round(T)) + '</td><td></td></tr></tfoot></table></div>';
       el.hidden = false;
       el.querySelectorAll("[data-det]").forEach(b => b.onclick = () => showDet(b.getAttribute("data-det"), b.hasAttribute("data-today")));
-      // לחיצה על שם הטופס פותחת את העריכה שלו: הכרטיס שלו (בכרטיס הספק אם הוא שם, אחרת ברשימה) ותיבת העריכה
+      // לחיצה על שם הטופס פותחת את תיבת העריכה שלו (יש לכל טופס עם מערכת הזמנות). לטופס בלי תיבה – פותחת את הטופס
       el.querySelectorAll("[data-goform]").forEach(b => b.onclick = () => {
-        const fid = b.getAttribute("data-goform"), fi = b.getAttribute("data-fi");
-        const n = fid && document.querySelector('.of-form[data-fid="' + fid + '"]');
-        if (!n) { if (b.getAttribute("data-gourl")) window.open(b.getAttribute("data-gourl"), "_blank", "noopener"); return; }
-        const slot = n.closest(".ofslot");
+        const fi = b.getAttribute("data-fi"), box = $("of-ed" + fi);
+        if (!box) { if (b.getAttribute("data-gourl")) window.open(b.getAttribute("data-gourl"), "_blank", "noopener"); return; }
+        const card = box.closest(".of-form"), slot = card && card.closest(".ofslot");
         if (slot) { slot.hidden = false; slot.open = true; OFOPEN.add(slot.dataset.h); }
-        n.scrollIntoView({ behavior: "smooth", block: "start" });
-        const box = $("of-ed" + fi);
-        if (box && box.hidden) openEditor(+fi);
+        (card || box).scrollIntoView({ behavior: "smooth", block: "start" });
+        if (box.hidden) openEditor(+fi);
       });
       // איפוס ויזואלי של טופס אחד מתוך הטבלה – לא נוגע בהזמנות ובגיליונות
       el.querySelectorAll("[data-frsum]").forEach(b => b.onclick = async () => {
