@@ -92,6 +92,7 @@ legend{font-weight:700;padding:0;margin-bottom:6px}
 .choice input{width:20px;height:20px;accent-color:var(--leaf-deep);margin:0}
 .choice:has(input:checked){border-color:var(--leaf-deep);background:var(--leaf-soft);font-weight:700}
 .choice.courier{background:#f0f7ff;border-color:#9DB8D9}
+.siteLink{word-break:break-all;unicode-bidi:isolate}
 .choice.courier:has(input:checked){border-color:#2F5F9E;background:#dbeafe}
 .pinfo-box{background:var(--leaf-soft);border-radius:12px;padding:12px 14px;margin-top:8px;font-size:19px;line-height:1.75;font-weight:700}
 .pinfo-box a{font-weight:700}
@@ -711,6 +712,8 @@ async function sitePay() {
 }
 const norm = s => String(s || "").replace(/שליחות/g, "").replace(/תקווה/g, "תקוה").replace(/\s+/g, " ").trim();
 const COURIER = "שליחות ";
+/* אתר הבית – נפתח ישירות בלשונית השליחים */
+const SITE_URL = "https://vkbilbi-sales.github.io/Shoppinglist/#couriers";
 /* שיוך נקודת איסוף לשליח שמביא אליה (לפי שם האזור) – סדר הרשימה בטופס: נקודה ואז השליח שלה */
 const POINT_COURIER = [
   [/רמת השרון/, /רמת השרון/],
@@ -744,7 +747,9 @@ function showPointInfo() {
     /* הטקסט זהה לכל השליחים */
     box.append(el("div", {}, "💰 עלות השליחות: 40 ₪ (משולם לשליח)"));
     box.append(el("div", {}, "שאוסף עבורכם מכל הספקים שהזמנתם עד פתח הבית ."));
-    box.append(el("div", {}, "כדי להזמין את השליח יש צורך לפנות אליו דרך אתר הבית ואז לשים את הלינק עם השיוך ישירות ללשונית של השליחים"));
+    const cLine = el("div", {}, "כדי להזמין את השליח יש צורך לפנות אליו דרך אתר הבית ");
+    cLine.append(el("a", { href: SITE_URL, target: "_blank", rel: "noopener", dir: "ltr", class: "siteLink" }, SITE_URL));
+    box.append(cLine);
     return;
   }
   const sp = SITE_POINTS.find(p => norm(p.n) === norm(v)) || SITE_POINTS.find(p => norm(v).includes(norm(p.n)) || norm(p.n).includes(norm(v)));
