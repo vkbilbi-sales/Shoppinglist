@@ -188,11 +188,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   [data-prods] .of-grip{font-size:1.7rem;padding:.1rem .45rem;border:1.5px solid #126F74;border-radius:9px;background:#EEF9F7;color:#126F74}
   .of-hid{font-size:.8rem;display:flex;gap:.2rem;align-items:center;white-space:nowrap}
   .of-prod{border-bottom:1px solid var(--border);padding:.35rem 0 .15rem;margin-bottom:.3rem;background:#fff}
-  [data-prods]{counter-reset:ofp}
-  .of-prod{counter-increment:ofp;border:2px solid #126F74;border-radius:14px;overflow:hidden;padding:0 .6rem .6rem;margin-bottom:1.4rem}
-  .of-prod::before{content:"מוצר " counter(ofp);display:block;background:#126F74;color:#fff;font-weight:700;font-size:.9rem;padding:.3rem .7rem;margin:0 -.6rem .6rem}
+  .of-prod{border:2px solid #126F74;border-radius:14px;padding:.6rem;margin-bottom:1.4rem}
   .of-prod.of-new{border-color:#E0A84A}
-  .of-prod.of-new::before{background:#E0A84A;color:#412402}
   [data-prods] .sort-ghost{opacity:.4;background:#E0F7F4}
   [data-prods] .sort-drag{box-shadow:0 6px 16px rgba(0,0,0,.18)}
   .of-grip{cursor:grab;font-size:1.25rem;padding:0 .3rem;color:#4A6E6B;touch-action:none;user-select:none;flex:none}
