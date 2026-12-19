@@ -149,6 +149,12 @@ body.bigimg .prod{flex-direction:column;align-items:stretch;gap:8px}
 body.bigimg .pinfo{flex-direction:column;align-items:stretch;gap:10px}
 body.bigimg .pimg{width:100%;height:auto;max-height:440px;object-fit:contain;background:#f6f6f2;border-radius:14px}
 body.bigimg .prod>.qty{justify-content:center}
+.pgal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:14px;width:100%}
+.pgal::-webkit-scrollbar{display:none}
+.pgal .pimg{flex:0 0 100%;width:100%;scroll-snap-align:center}
+.pdots{display:flex;justify-content:center;gap:6px;margin-top:-2px}
+.pdots i{width:8px;height:8px;border-radius:50%;background:#C9D3D1}
+.pdots i.on{background:var(--c)}
 body.bigimg .prod{border:2px solid var(--c);border-radius:16px;padding:12px;margin:0 0 14px;background:#fff}
 body.bigimg .prod:last-child{border:2px solid var(--c)}
 /* פרטים והוראות הכנה של מוצר */
@@ -710,7 +716,7 @@ async function loadSite() {
 // לינק פייבוקס מהדשבורד (כרטיס הספק באתר) גובר על הלינק שבטופס
 async function sitePay() {
   /* קטגוריות המוצרים שנקבעו בדשבורד (גוברות על הכותרות שבקוד הטופס) */
-  const fcP = fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/formCats/" + FID + ".json", { credentials: "omit" }).then(r => r.json()).then(fc => { if (fc && (fc.p || fc.b || fc.d || fc.m || fc.c)) CFG.formCats = fc; }).catch(() => {});
+  const fcP = fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/formCats/" + FID + ".json", { credentials: "omit" }).then(r => r.json()).then(fc => { if (fc && (fc.p || fc.b || fc.d || fc.m || fc.c || fc.x)) CFG.formCats = fc; }).catch(() => {});
   try {
     const d = await fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/suppliers.json", { credentials: "omit" }).then(r => r.json());
     const re = new RegExp("[?&]f=" + FID + "(&|$)");
@@ -817,9 +823,26 @@ function renderProds() {
     if (pSrc || fbId) {
       const im = el("img", { class: "pimg", src: pSrc || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", alt: "הגדלת התמונה: " + p.name, tabindex: "0", role: "button" });
       if (fbId) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + fbId[1] + ".json").then(r => r.json()).then(u => { if (u) im.src = u; }).catch(() => {});
-      im.onclick = () => zoom(im.src, p.name);
-      im.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(im.src, p.name); } };
-      info.appendChild(im);
+      /* תמונות נוספות למוצר (נקבעות בדשבורד): מדפדפים ביד בין כולן, בלי תנועה אוטומטית */
+      const xs = ((OV && OV.x && OV.x[p.id]) || []).filter(u => /^(fb:[A-Za-z0-9_-]+|https:\/\/.+)$/.test(String(u))).slice(0, 4);
+      const grp = [im];
+      im.onclick = () => zoom(im.src, p.name, grp.length > 1 ? grp : undefined);
+      im.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(im.src, p.name, grp.length > 1 ? grp : undefined); } };
+      if (xs.length) {
+        const gal = el("div", { class: "pgal" }), dots = el("div", { class: "pdots" });
+        gal.append(im);
+        xs.forEach((u, k) => {
+          const m = /^fb:([A-Za-z0-9_-]+)$/.exec(u);
+          const x = el("img", { class: "pimg", alt: p.name + " – תמונה " + (k + 2), tabindex: "0", role: "button", src: m ? "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" : u });
+          if (m) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + m[1] + ".json").then(r => r.json()).then(v => { if (v) x.src = v; }).catch(() => {});
+          x.onclick = () => zoom(x.src, p.name, grp);
+          x.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(x.src, p.name, grp); } };
+          grp.push(x); gal.append(x);
+        });
+        for (let k = 0; k <= xs.length; k++) dots.append(el("i", k === 0 ? { class: "on" } : {}));
+        gal.addEventListener("scroll", () => { const w = gal.clientWidth || 1, i = Math.round(Math.abs(gal.scrollLeft) / w); [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i)); }, { passive: true });
+        info.appendChild(gal); info.appendChild(dots);
+      } else info.appendChild(im);
     }
     const t = el("div");
     if (p.badge || (p.was && p.was > p.price)) {

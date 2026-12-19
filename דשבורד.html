@@ -83,6 +83,12 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 .of-cattab{margin:0 0 .5rem;padding:.3rem .7rem;border-radius:10px;color:#fff;font-weight:800;font-size:.95rem;background:#126F74}
 .of-prod.of-catfirst{margin-top:2.2rem;box-shadow:0 -14px 0 -10px #173436}
 .of-colsave{margin-top:.4rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.of-xrow{flex-wrap:wrap;align-items:center;gap:.4rem}
+.of-xthumbs{display:inline-flex;gap:.4rem;flex-wrap:wrap}
+.of-xt{position:relative;display:inline-block}
+.of-xt img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:2px solid #9FB3B0;background:#f3f3ef}
+.of-xdel{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#C9393B;color:#fff;font-size:12px;line-height:22px;padding:0;cursor:pointer}
+.of-xmsg{font-size:.85rem;color:#126F74}
 </style>
 </head>
 <body>
@@ -691,6 +697,22 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       if (/^(https:\/\/|img\/)/.test(v)) return v;
       return "";
     }
+    const XIMG = {};   // תמונות נוספות שנטענו מ-img5 (לתצוגה בעורך)
+    const XMAX = 4;    // תמונה ראשית + עד 4 נוספות
+    function xsGet(row) { try { const v = JSON.parse(row.querySelector('[data-p="xs"]').value || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+    function xsSet(row, a) { row.querySelector('[data-p="xs"]').value = JSON.stringify(a); renderX(row); }
+    function renderX(row) {
+      const box = row.querySelector("[data-xthumbs]"); if (!box) return;
+      const a = xsGet(row); box.innerHTML = "";
+      a.forEach((u, k) => {
+        const w = document.createElement("span"); w.className = "of-xt";
+        const im = document.createElement("img"); im.alt = ""; const m = /^fb:([A-Za-z0-9_-]+)$/.exec(u);
+        if (m) { if (XIMG[m[1]]) im.src = XIMG[m[1]]; else fetch(FBDB + "img5/" + m[1] + ".json").then(r => r.json()).then(v => { if (v) { XIMG[m[1]] = v; im.src = v; } }).catch(() => {}); } else if (/^https:\/\//.test(u)) im.src = u;
+        const x = document.createElement("button"); x.type = "button"; x.className = "of-xdel"; x.setAttribute("data-xdel", k); x.setAttribute("aria-label", "מחיקת התמונה"); x.textContent = "✕";
+        w.append(im, x); box.append(w);
+      });
+      const lab = row.querySelector(".of-xrow .of-picbtn"); if (lab) lab.style.display = a.length >= XMAX ? "none" : "";
+    }
     function prodRow(p, i, arr) {
       if (ADV) {
         const prevCat = i > 0 && arr ? (arr[i - 1]._cat || "") : null, catFirst = i === 0 || prevCat !== (p._cat || "");
@@ -703,6 +725,9 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           '<div class="of-li of-picrow"><span class="of-grip" title="גררי כדי לשנות את הסדר" aria-hidden="true">☰</span><img class="of-pic" alt="" src="' + esc(pic) + '"' + (fb ? ' data-fb="' + esc(fb) + '"' : '') + (pic || fb ? '' : ' hidden') + '>' +
           '<label class="of-picbtn">📷 ' + (pic || fb ? 'החלפת תמונה' : 'הוספת תמונה') + '<input type="file" accept="image/*,application/octet-stream" data-p="file" hidden></label>' +
           '<input type="hidden" data-p="img" value=""><span class="of-picmsg"></span></div>' +
+          '<div class="of-li of-xrow"><span class="of-catlab">🖼️ תמונות נוספות (הלקוח מדפדף)</span><span class="of-xthumbs" data-xthumbs></span>' +
+          '<label class="of-picbtn">➕ תמונה נוספת<input type="file" accept="image/*,application/octet-stream" data-p="xfile" hidden></label>' +
+          '<input type="hidden" data-p="xs" value="' + esc(JSON.stringify(p._xs || [])) + '"><span class="of-xmsg"></span></div>' +
           '<div class="of-li"><input type="text" data-p="name" value="' + esc(p.name) + '" placeholder="שם המוצר" aria-label="שם המוצר">' +
           '<input type="text" data-p="note" value="' + esc(p.baseNote != null ? p.baseNote : (p.note || "")) + '" placeholder="למשל 2 ק&quot;ג" aria-label="כמות או הערה" style="max-width:110px"></div>' +
           '<div class="of-li"><input type="number" data-p="price" min="0" step="0.5" value="' + esc(p.price) + '" aria-label="מחיר"><span>₪</span>' +
@@ -748,6 +773,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       const colors = Object.assign({}, (fc && fc.c) || {}), B = (fc && fc.b) || {}, D = (fc && fc.d) || {};
       window.__fcM = (fc && fc.m) || "";
       products.forEach(p => { p._badge = p.id in B ? B[p.id] : (p.badge || ""); p._desc = p.id in D ? D[p.id] : (p.desc || ""); });
+      { const X = (fc && fc.x) || {}; products.forEach(p => { p._xs = Array.isArray(X[p.id]) ? X[p.id].filter(Boolean) : []; }); }
       if (fc && fc.p) { products.forEach(p => { p._cat = fc.p[p.id] || ""; }); return colors; }
       const H = await regHeads(fid); let cur = "";
       products.forEach(p => { const h = p.head || H[p.id]; if (h) { cur = h; if (p.headColor && !colors[h]) colors[h] = p.headColor; } p._cat = cur; });
@@ -841,6 +867,23 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         box.querySelectorAll("img.of-pic[data-fb]").forEach(im => {   // תמונות שהועלו בעבר
           fetch(FBDB + "img5/" + im.dataset.fb.slice(3) + ".json").then(r => r.json()).then(u => { if (u) { im.src = u; im.hidden = false; } }).catch(() => {});
         });
+        box.querySelectorAll(".of-prod").forEach(renderX);
+        box.addEventListener("click", e => {   // מחיקת תמונה נוספת
+          const b = e.target.closest("[data-xdel]"); if (!b) return;
+          const row = b.closest(".of-prod"), a = xsGet(row); a.splice(Number(b.getAttribute("data-xdel")), 1); xsSet(row, a);
+          const m = row.querySelector(".of-xmsg"); if (m) m.textContent = "נמחקה – לחצי 💾 שמירת המוצר";
+        });
+        box.addEventListener("change", async e => {   // העלאת תמונה נוספת למוצר
+          const inp = e.target;
+          if (!inp.matches || !inp.matches('input[type="file"][data-p="xfile"]') || !inp.files[0]) return;
+          const row = inp.closest(".of-prod"), m = row.querySelector(".of-xmsg");
+          if (!window.rkUpload) { m.textContent = "צריך להיות מחוברת לדשבורד כדי להעלות תמונה"; return; }
+          if (xsGet(row).length >= XMAX) { m.textContent = "אפשר עד " + (XMAX + 1) + " תמונות למוצר"; inp.value = ""; return; }
+          m.textContent = "מעלה…";
+          try { const ref = await window.rkUpload(inp.files[0]); const a = xsGet(row); a.push(ref); xsSet(row, a); m.textContent = "✓ הועלתה – לחצי 💾 שמירת המוצר"; }
+          catch (err) { m.textContent = String(err && err.message) === "big" ? "התמונה גדולה מדי – נסי תמונה אחרת" : "ההעלאה לא הצליחה – נסי שוב"; }
+          inp.value = "";
+        });
         box.onchange = async e => {   // העלאת תמונה למוצר
           const inp = e.target;
           if (!inp.matches || !inp.matches('input[type="file"][data-p="file"]') || !inp.files[0]) return;
@@ -861,7 +904,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         if (ap) ap.onclick = () => {
           const L = box.querySelector("[data-prods]");
           L.insertAdjacentHTML("afterbegin", prodRow({ name: "", price: "", _cat: "" }));
-          const n = L.firstElementChild, nm = n.querySelector('[data-p="name"]') || n.querySelector('input[type="text"]');
+          const n = L.firstElementChild, _x = renderX(n), nm = n.querySelector('[data-p="name"]') || n.querySelector('input[type="text"]');
           n.scrollIntoView({ behavior: "smooth", block: "center" }); if (nm) nm.focus();
         };
         box.addEventListener("click", ev => {
@@ -871,11 +914,12 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
             const g = k => row.querySelector('[data-p="' + k + '"]');
             let src = {}; try { src = JSON.parse(row.getAttribute("data-src") || "{}"); } catch (e) {}
             const img = (g("img") && g("img").value) || src.img || "";
-            const copy = { name: g("name").value, note: g("note").value, price: g("price").value, stock: g("stock").value, hidden: g("hidden").checked, _cat: g("cat") ? g("cat").value : "", _badge: g("badge") ? g("badge").value : "", _desc: g("desc") ? g("desc").value : "", img: img };
+            const copy = { name: g("name").value, note: g("note").value, price: g("price").value, stock: g("stock").value, hidden: g("hidden").checked, _cat: g("cat") ? g("cat").value : "", _badge: g("badge") ? g("badge").value : "", _desc: g("desc") ? g("desc").value : "", img: img, _xs: xsGet(row) };
             row.insertAdjacentHTML("afterend", prodRow(copy));
             const n = row.nextElementSibling, im = n.querySelector("img.of-pic"), old = row.querySelector("img.of-pic");
             if (old && !old.hidden && old.src) { im.src = old.src; im.hidden = false; }
             n.querySelector('[data-p="img"]').value = img;
+            renderX(n);
             const nm = n.querySelector('[data-p="name"]'); nm.focus(); nm.select();
             n.querySelector(".of-pmsg").textContent = "עותק – משנים את מה שצריך ולוחצים 💾 שמירת המוצר";
             return;
@@ -997,11 +1041,11 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
               const known = new Set(ids.filter(Boolean)), fresh = ((j2.data && j2.data.products) || []).filter(p => !known.has(p.id));
               ids = ids.map((x, k) => { if (x) return x; const nm = rows[k].querySelector('[data-p="name"]').value.trim(); const i2 = fresh.findIndex(p => String(p.name).trim() === nm); return i2 < 0 ? "" : fresh.splice(i2, 1)[0].id; });
             }
-            const P = {}, C = {}, B = {}, D = {};
+            const P = {}, C = {}, B = {}, D = {}, X = {};
             rows.forEach((r, k) => { if (!ids[k]) return; const v = q => { const e = r.querySelector('[data-p="' + q + '"]'); return e ? e.value.trim() : ""; };
               const cat = v("cat"); if (cat) { P[ids[k]] = cat; if (box._catColors && box._catColors[cat]) C[cat] = box._catColors[cat]; }
-              B[ids[k]] = v("badge"); D[ids[k]] = v("desc"); });
-            await writeCats(box._fid, { p: P, c: C, b: B, d: D, m: box._mainColor || "", at: Date.now() });
+              B[ids[k]] = v("badge"); D[ids[k]] = v("desc"); const xa = xsGet(r).filter(Boolean).slice(0, XMAX); if (xa.length) X[ids[k]] = xa; });
+            await writeCats(box._fid, { p: P, c: C, b: B, d: D, x: X, m: box._mainColor || "", at: Date.now() });
           } catch (e) { catErr = " (⚠️ הקטגוריות, התוויות והתיאורים לא נשמרו – בדקי שאת מחוברת לדשבורד ונסי שוב)"; }
         }
         msg.textContent = "נשמר ✅ הטופס עודכן" + catErr; toast("הטופס עודכן ✅");
