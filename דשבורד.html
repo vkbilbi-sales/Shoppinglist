@@ -89,8 +89,10 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 .of-xt img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:2px solid #9FB3B0;background:#f3f3ef}
 .of-xdel{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#C9393B;color:#fff;font-size:12px;line-height:22px;padding:0;cursor:pointer}
 .of-xmsg{font-size:.85rem;color:#126F74}
-.of-xstar,.of-xleft{position:absolute;bottom:-6px;width:24px;height:24px;border-radius:50%;border:1px solid #9FB3B0;background:#fff;font-size:12px;line-height:22px;padding:0;cursor:pointer}
-.of-xstar{right:-6px}.of-xleft{left:-6px}
+.of-xt{margin-bottom:.9rem}
+.of-xn{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:50%;background:#126F74;color:#fff;font-size:12px;line-height:22px;text-align:center}
+.of-xmv{position:absolute;bottom:-14px;width:26px;height:22px;border-radius:8px;border:1px solid #9FB3B0;background:#fff;font-size:13px;line-height:20px;padding:0;cursor:pointer}
+.of-xfwd{right:0}.of-xback{left:0}
 </style>
 </head>
 <body>
@@ -702,22 +704,34 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     const XIMG = {};   // תמונות נוספות שנטענו מ-img5 (לתצוגה בעורך)
     const XMAX = 4;    // תמונה ראשית + עד 4 נוספות
     function xsGet(row) { try { const v = JSON.parse(row.querySelector('[data-p="xs"]').value || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+    function mainRef(row) { let src = {}; try { src = JSON.parse(row.getAttribute("data-src") || "{}"); } catch (e) {} const i = row.querySelector('[data-p="img"]'); return (i && i.value) || src.img || ""; }
+    function allImgs(row) { const m = mainRef(row); return (m ? [m] : []).concat(xsGet(row)); }
+    function setImgs(row, list) {   // list[0] = התמונה הראשית, השאר נוספות
+      const i = row.querySelector('[data-p="img"]'); if (list.length) i.value = list[0];
+      row.querySelector('[data-p="xs"]').value = JSON.stringify(list.slice(1)); renderX(row);
+      const big = row.querySelector("img.of-pic"); if (big && list.length) fillImg(big, list[0], true);
+    }
+    function fillImg(im, u, unhide) {
+      const m = /^fb:([A-Za-z0-9_-]+)$/.exec(u);
+      const set = s => { if (s) { im.src = s; if (unhide) im.hidden = false; } };
+      if (m) { if (XIMG[m[1]]) set(XIMG[m[1]]); else fetch(FBDB + "img5/" + m[1] + ".json").then(r => r.json()).then(v => { if (v) { XIMG[m[1]] = v; set(v); } }).catch(() => {}); }
+      else if (CURIMGS[u]) set(CURIMGS[u]); else if (/^(https:\/\/|img\/)/.test(u)) set(u);
+    }
     function xsSet(row, a) { row.querySelector('[data-p="xs"]').value = JSON.stringify(a); renderX(row); }
     function renderX(row) {
       const box = row.querySelector("[data-xthumbs]"); if (!box) return;
-      const a = xsGet(row); box.innerHTML = "";
-      a.forEach((u, k) => {
+      const all = allImgs(row); box.innerHTML = "";
+      all.forEach((u, k) => {
         const w = document.createElement("span"); w.className = "of-xt";
-        const im = document.createElement("img"); im.alt = ""; const m = /^fb:([A-Za-z0-9_-]+)$/.exec(u);
-        if (!m && CURIMGS[u]) im.src = CURIMGS[u]; else
-        if (m) { if (XIMG[m[1]]) im.src = XIMG[m[1]]; else fetch(FBDB + "img5/" + m[1] + ".json").then(r => r.json()).then(v => { if (v) { XIMG[m[1]] = v; im.src = v; } }).catch(() => {}); } else if (/^https:\/\//.test(u)) im.src = u;
-        const x = document.createElement("button"); x.type = "button"; x.className = "of-xdel"; x.setAttribute("data-xdel", k); x.setAttribute("aria-label", "מחיקת התמונה"); x.textContent = "✕";
-        const st = document.createElement("button"); st.type = "button"; st.className = "of-xstar"; st.setAttribute("data-xstar", k); st.title = "להפוך לתמונה הראשונה"; st.setAttribute("aria-label", "להפוך לתמונה הראשונה"); st.textContent = "⭐";
-        w.append(im, x, st);
-        if (k > 0) { const lf = document.createElement("button"); lf.type = "button"; lf.className = "of-xleft"; lf.setAttribute("data-xleft", k); lf.title = "להזיז קדימה"; lf.setAttribute("aria-label", "להזיז קדימה"); lf.textContent = "→"; w.append(lf); }
+        const im = document.createElement("img"); im.alt = ""; fillImg(im, u, false);
+        const n = document.createElement("b"); n.className = "of-xn"; n.textContent = k + 1; n.title = k === 0 ? "התמונה הראשונה" : "תמונה " + (k + 1);
+        w.append(im, n);
+        if (k > 0) { const x = document.createElement("button"); x.type = "button"; x.className = "of-xdel"; x.setAttribute("data-xdel", k - 1); x.setAttribute("aria-label", "מחיקת התמונה"); x.textContent = "✕"; w.append(x); }
+        if (k > 0) { const r = document.createElement("button"); r.type = "button"; r.className = "of-xmv of-xfwd"; r.setAttribute("data-xmv", k + ":-1"); r.title = "להזיז קדימה"; r.setAttribute("aria-label", "להזיז קדימה"); r.textContent = "→"; w.append(r); }
+        if (k < all.length - 1) { const l = document.createElement("button"); l.type = "button"; l.className = "of-xmv of-xback"; l.setAttribute("data-xmv", k + ":1"); l.title = "להזיז אחורה"; l.setAttribute("aria-label", "להזיז אחורה"); l.textContent = "←"; w.append(l); }
         box.append(w);
       });
-      const lab = row.querySelector(".of-xrow .of-picbtn"); if (lab) lab.style.display = a.length >= XMAX ? "none" : "";
+      const lab = row.querySelector(".of-xrow .of-picbtn"); if (lab) lab.style.display = xsGet(row).length >= XMAX ? "none" : "";
     }
     function prodRow(p, i, arr) {
       if (ADV) {
@@ -731,7 +745,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           '<div class="of-li of-picrow"><span class="of-grip" title="גררי כדי לשנות את הסדר" aria-hidden="true">☰</span><img class="of-pic" alt="" src="' + esc(pic) + '"' + (fb ? ' data-fb="' + esc(fb) + '"' : '') + (pic || fb ? '' : ' hidden') + '>' +
           '<label class="of-picbtn">📷 ' + (pic || fb ? 'החלפת תמונה' : 'הוספת תמונה') + '<input type="file" accept="image/*,application/octet-stream" data-p="file" hidden></label>' +
           '<input type="hidden" data-p="img" value=""><span class="of-picmsg"></span></div>' +
-          '<div class="of-li of-xrow"><span class="of-catlab">🖼️ תמונות נוספות (הלקוח מדפדף)</span><span class="of-xthumbs" data-xthumbs></span>' +
+          '<div class="of-li of-xrow"><span class="of-catlab">🖼️ סדר התמונות (1 = הראשונה שהלקוח רואה)</span><span class="of-xthumbs" data-xthumbs></span>' +
           '<label class="of-picbtn">➕ תמונה נוספת<input type="file" accept="image/*,application/octet-stream" data-p="xfile" hidden></label>' +
           '<input type="hidden" data-p="xs" value="' + esc(JSON.stringify(p._xs || [])) + '"><span class="of-xmsg"></span></div>' +
           '<div class="of-li"><input type="text" data-p="name" value="' + esc(p.name) + '" placeholder="שם המוצר" aria-label="שם המוצר">' +
@@ -874,19 +888,12 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           fetch(FBDB + "img5/" + im.dataset.fb.slice(3) + ".json").then(r => r.json()).then(u => { if (u) { im.src = u; im.hidden = false; } }).catch(() => {});
         });
         box.querySelectorAll(".of-prod").forEach(renderX);
-        box.addEventListener("click", e => {   // סידור התמונות: להפוך נוספת לראשית / להזיז קדימה
-          const sb = e.target.closest("[data-xstar]"), lb = e.target.closest("[data-xleft]");
-          if (!sb && !lb) return;
-          const row = (sb || lb).closest(".of-prod"), a = xsGet(row), m = row.querySelector(".of-xmsg");
-          if (lb) { const k = Number(lb.getAttribute("data-xleft")); if (k > 0) { [a[k - 1], a[k]] = [a[k], a[k - 1]]; xsSet(row, a); if (m) m.textContent = "הסדר השתנה – לחצי 💾 שמירת המוצר"; } return; }
-          const k = Number(sb.getAttribute("data-xstar")), img = row.querySelector('[data-p="img"]');
-          let src = {}; try { src = JSON.parse(row.getAttribute("data-src") || "{}"); } catch (er) {}
-          const oldMain = (img && img.value) || src.img || "";
-          const nu = a[k]; a.splice(k, 1); if (oldMain) a.unshift(oldMain);
-          img.value = nu; xsSet(row, a);
-          const big = row.querySelector("img.of-pic"), mm = /^fb:([A-Za-z0-9_-]+)$/.exec(nu);
-          if (big) { const s0 = mm ? (XIMG[mm[1]] || "") : (CURIMGS[nu] || (/^https:\/\//.test(nu) ? nu : "")); if (s0) { big.src = s0; big.hidden = false; } else if (mm) fetch(FBDB + "img5/" + mm[1] + ".json").then(r => r.json()).then(v => { if (v) { XIMG[mm[1]] = v; big.src = v; big.hidden = false; } }).catch(() => {}); }
-          if (m) m.textContent = "התמונה הזו תהיה הראשונה – לחצי 💾 שמירת המוצר";
+        box.addEventListener("click", e => {   // הזזת תמונה בסדר: ראשונה, שנייה וכן הלאה
+          const mb = e.target.closest("[data-xmv]"); if (!mb) return;
+          const row = mb.closest(".of-prod"), [k, dir] = mb.getAttribute("data-xmv").split(":").map(Number), list = allImgs(row), t = k + dir;
+          if (t < 0 || t >= list.length) return;
+          [list[k], list[t]] = [list[t], list[k]]; setImgs(row, list);
+          const m = row.querySelector(".of-xmsg"); if (m) m.textContent = "הסדר השתנה – לחצי 💾 שמירת המוצר";
         });
         box.addEventListener("click", e => {   // מחיקת תמונה נוספת
           const b = e.target.closest("[data-xdel]"); if (!b) return;
