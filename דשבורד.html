@@ -262,8 +262,9 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         render(j.data);
         runPending().catch(() => {});
       } catch (e) {
-        $("of-list").innerHTML = '<p class="of-err">לא הצלחנו לטעון את ההזמנות. נסי לרענן.</p>';
-        pendBar("⚠️ עדכון חנוך: לא הצלחנו לטעון את רשימת הטפסים – נסי לרענן.", "#C9393B");
+        const why = String(e && e.message || e || "").slice(0, 160);
+        $("of-list").innerHTML = '<p class="of-err">לא הצלחנו לטעון את ההזמנות. נסי לרענן.' + (why ? '<br><small dir="ltr">' + esc(why) + '</small>' : '') + '</p>';
+        pendBar("⚠️ לא הצלחנו לטעון את רשימת הטפסים – נסי לרענן." + (why ? ' <small dir="ltr">(' + esc(why) + ')</small>' : ''), "#C9393B");
       }
     }
 
