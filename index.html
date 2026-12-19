@@ -1818,7 +1818,11 @@ function computeTimes(){
   $("dist-date").textContent=`${dd.getUTCDate()}.${dd.getUTCMonth()+1}`;
 }
 function closeAt(s){
-  if(s&&(s.fo==="open"||s.fo==="closed"))return null; // פתיחה/סגירה ידנית מהדשבורד – בלי ספירה לאחור
+  if(s&&s.fo==="closed")return null; // סגירה ידנית – אין ספירה
+  if(s&&s.fo==="open"){const t=closeAt0(s);return t&&t>Date.now()?t:null} // פתיחה ידנית: הספירה לזמן הסגירה המתוכנן, כל עוד הוא עתידי
+  return closeAt0(s);
+}
+function closeAt0(s){
   if(s.o&&/^\d{4}-\d{2}-\d{2}$/.test(s.ud||"")){const[y,m,d]=s.ud.split("-").map(Number),[h2,m2]=(s.ct||"23:59").split(":").map(Number);return ilDate(y,m-1,d,h2,m2||0)}
   if(!s.o||s.cd===null||s.cd===undefined||s.cd==="")return null;
   const [hh,mm]=(s.ct||"00:00").split(":").map(Number), off=(+s.cd)-(DIST.wd??3);
