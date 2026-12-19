@@ -66,6 +66,10 @@ ul.learn{margin:0;padding:0 20px 0 0;line-height:1.9}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;cursor:zoom-out}
 .zoom img{max-width:100%;max-height:90vh;border-radius:14px}
 .zoom button{position:absolute;top:12px;left:12px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;font-size:26px;font-weight:800;cursor:pointer}
+.zoom .znav{top:50%;transform:translateY(-50%);width:52px;height:52px;font-size:34px;line-height:1;padding:0 0 4px;opacity:.9}
+.zoom .zprev{left:8px}.zoom .znext{right:8px;left:auto}
+.zoom .zcnt{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:17px;pointer-events:none}
+.zoom img{touch-action:pan-y}
 .hero{cursor:zoom-in}
 .pname{font-weight:700}
 .pnote{color:var(--muted);font-size:14px}
@@ -546,6 +550,7 @@ function render() {
   const c = CFG, imgs = c.images || {};
   renameAll(c);
   document.title = c.title + " – רכישות כדאיות";
+  { const m = CFG.formCats && CFG.formCats.m; if (/^#[0-9A-Fa-f]{6}$/.test(String(m || ""))) F.color = m; }   /* צבע הטופס שנבחר בדשבורד */
   document.documentElement.style.setProperty("--c", F.color);
   if (F.theme) document.body.classList.add("theme-" + F.theme);
   if (F.theme === "italy") { const fl = el("div", { class: "flagline" }); fl.append(el("i", { "aria-hidden": "true" }), el("span", {}, "Pizza Napoletana · אמיתית מנאפולי")); $("title").after(fl); }
@@ -573,18 +578,20 @@ function render() {
     if (sc.text) d.append(rich("div", { class: "stext" }, sc.text));
     if (sc.imgs && sc.imgs.length) {
       const g = el("div", { class: "sgal" });
-      sc.imgs.forEach((u, k) => { const im = el("img", { src: u, alt: (sc.title || "") + " " + (k + 1), loading: "lazy", tabindex: "0", role: "button" }); im.onclick = () => zoom(u, sc.title); im.onkeydown = e => { if (e.key === "Enter") zoom(u, sc.title); }; g.append(im); });
+      const grpS = []; sc.imgs.forEach((u, k) => { const im = el("img", { src: u, alt: (sc.title || "") + " " + (k + 1), loading: "lazy", tabindex: "0", role: "button" }); grpS.push(im); im.onclick = () => zoom(u, sc.title, grpS); im.onkeydown = e => { if (e.key === "Enter") zoom(u, sc.title, grpS); }; g.append(im); });
       d.append(g);
     }
     $("sections").append(d);
   });
   /* תמונה מהאתר (fb:… נטענת מ-img5) */
-  const siteImg = (u, alt) => {
+  const recAll = [], rcpAll = [];
+  const siteImg = (u, alt, grp) => {
     const fb = /^fb:([A-Za-z0-9_-]+)$/.exec(String(u || ""));
     if (!fb && !/^https:\/\//.test(String(u || ""))) return null;
     const im = el("img", { alt, loading: "lazy", tabindex: "0", role: "button", src: fb ? "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" : u });
     if (fb) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + fb[1] + ".json").then(x => x.json()).then(v => { if (v) im.src = v; }).catch(() => {});
-    im.onclick = () => zoom(im.src, ""); im.onkeydown = e => { if (e.key === "Enter") zoom(im.src, ""); };
+    if (grp) grp.push(im);
+    im.onclick = () => zoom(im.src, "", grp); im.onkeydown = e => { if (e.key === "Enter") zoom(im.src, "", grp); };
     return im;
   };
   const postImgs = r => (Array.isArray(r.imgs) && r.imgs.filter(Boolean).length ? r.imgs.filter(Boolean) : (r.img ? [r.img] : []));
@@ -593,7 +600,7 @@ function render() {
     d.append(el("summary", {}, "🍳 מתכונים עם המוצרים (" + c.siteRecipes.length + ")"));
     c.siteRecipes.forEach(r => {
       const a = el("div", { class: "revi reci" });
-      const I = postImgs(r).map((u, k) => siteImg(u, "תמונה " + (k + 1) + " מהמתכון")).filter(Boolean);
+      const I = postImgs(r).map((u, k) => siteImg(u, "תמונה " + (k + 1) + " מהמתכון", rcpAll)).filter(Boolean);
       if (I.length) { const g = el("div", { class: "sgal" }); I.forEach(im => g.append(im)); a.append(g); }
       const t = el("div");
       if (r.t) t.append(el("b", {}, r.t));
@@ -609,7 +616,7 @@ function render() {
     d.append(el("summary", {}, "💬 לקוחות ממליצים (" + c.siteRevs.length + ")"));
     c.siteRevs.forEach(r => {
       const a = el("div", { class: "revi" });
-      const I = postImgs(r).map((u, k) => siteImg(u, "תמונה מההמלצה")).filter(Boolean);
+      const I = postImgs(r).map((u, k) => siteImg(u, "תמונה מההמלצה", recAll)).filter(Boolean);
       if (I.length === 1) a.append(I[0]);
       else if (I.length) { a.classList.add("reci"); const g = el("div", { class: "sgal" }); I.forEach(im => g.append(im)); a.append(g); }
       const t = el("div");
@@ -698,7 +705,7 @@ async function loadSite() {
 // לינק פייבוקס מהדשבורד (כרטיס הספק באתר) גובר על הלינק שבטופס
 async function sitePay() {
   /* קטגוריות המוצרים שנקבעו בדשבורד (גוברות על הכותרות שבקוד הטופס) */
-  const fcP = fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/formCats/" + FID + ".json", { credentials: "omit" }).then(r => r.json()).then(fc => { if (fc && (fc.p || fc.b || fc.d)) CFG.formCats = fc; }).catch(() => {});
+  const fcP = fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/formCats/" + FID + ".json", { credentials: "omit" }).then(r => r.json()).then(fc => { if (fc && (fc.p || fc.b || fc.d || fc.m || fc.c)) CFG.formCats = fc; }).catch(() => {});
   try {
     const d = await fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/suppliers.json", { credentials: "omit" }).then(r => r.json());
     const re = new RegExp("[?&]f=" + FID + "(&|$)");
@@ -1077,14 +1084,39 @@ function renderFlavors() {
 }
 
 /* לחיצה על תמונה – פתיחה בגדול */
-function zoom(src, label) {
+function zoom(src, label, list) {
+  /* list = כל התמונות באותה קבוצה (למשל כל ההמלצות): מדפדפים ביד, בהחלקה לצדדים או בחצים */
   const back = document.activeElement;
+  list = (list || []).filter(i => i && i.src);
+  let idx = list.findIndex(i => i.src === src);
+  if (idx < 0) list = [];
+  const multi = list.length > 1;
   const z = el("div", { class: "zoom", role: "dialog", "aria-modal": "true", "aria-label": label || "תמונה" });
   const x = el("button", { type: "button", "aria-label": "סגירה" }, "×");
-  z.append(x, el("img", { src: src, alt: label || "" }));
+  const im = el("img", { src: src, alt: label || "" });
+  z.append(x, im);
+  let cnt = null, prev = null, next = null;
+  const show = i => { idx = (i + list.length) % list.length; im.src = list[idx].src; im.alt = list[idx].alt || ""; if (cnt) cnt.textContent = (idx + 1) + " / " + list.length; };
+  if (multi) {
+    cnt = el("div", { class: "zcnt", "aria-live": "polite" }, "");
+    prev = el("button", { type: "button", class: "znav zprev", "aria-label": "התמונה הקודמת" }, "‹");
+    next = el("button", { type: "button", class: "znav znext", "aria-label": "התמונה הבאה" }, "›");
+    prev.onclick = e => { e.stopPropagation(); show(idx - 1); };
+    next.onclick = e => { e.stopPropagation(); show(idx + 1); };
+    z.append(prev, next, cnt);
+    show(idx);
+    let x0 = null, y0 = null;
+    z.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    z.addEventListener("touchend", e => {
+      if (x0 == null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { z.dataset.sw = "1"; setTimeout(() => { delete z.dataset.sw; }, 350); show(dx < 0 ? idx + 1 : idx - 1); }
+    }, { passive: true });
+  }
   const close = () => { z.remove(); document.removeEventListener("keydown", esc); if (back) back.focus(); };
-  const esc = e => { if (e.key === "Escape") close(); };
-  z.onclick = close; document.addEventListener("keydown", esc);
+  const esc = e => { if (e.key === "Escape") close(); else if (multi && e.key === "ArrowLeft") show(idx + 1); else if (multi && e.key === "ArrowRight") show(idx - 1); };
+  z.onclick = () => { if (!z.dataset.sw) close(); }; x.onclick = e => { e.stopPropagation(); close(); };
+  document.addEventListener("keydown", esc);
   document.body.appendChild(z); x.focus();
 }
 $("hero").onclick = () => zoom($("hero").src, CFG && CFG.title);
@@ -1415,5 +1447,6 @@ $("cancelYes").onclick = async () => {
   }
 })();
 </script>
+<script src="i18n.js" defer></script>
 </body>
 </html>
