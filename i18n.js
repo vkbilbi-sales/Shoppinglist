@@ -521,15 +521,21 @@
     if (document.getElementById("rk-lang")) return;
     var w = document.createElement("div");
     w.id = "rk-lang"; w.setAttribute("data-notr", "1"); w.setAttribute("role", "group"); w.setAttribute("aria-label", "שפה / Language");
-    w.style.cssText = "position:fixed;top:10px;left:10px;z-index:9999;display:flex;direction:ltr;border:2px solid #126F74;border-radius:999px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);font:700 15px/1.2 system-ui,Arial,sans-serif";
+    w.style.cssText = "display:inline-flex;direction:ltr;border:1px solid #9FB3B0;border-radius:999px;overflow:hidden;background:#fff;font:600 12.5px/1.2 system-ui,Arial,sans-serif;vertical-align:middle";
     [["he", "עברית"], ["en", "English"]].forEach(function (x) {
       var b = document.createElement("button");
       b.type = "button"; b.setAttribute("data-l", x[0]); b.textContent = x[1];
-      b.style.cssText = "border:0;padding:8px 14px;min-height:40px;min-width:64px;cursor:pointer;font:inherit;background:#fff;color:#126F74";
+      b.style.cssText = "border:0;padding:4px 10px;min-height:28px;cursor:pointer;font:inherit;background:#fff;color:#4F6B6C";
       b.onclick = function () { setLang(x[0], true); };
       w.appendChild(b);
     });
-    document.body.appendChild(w);
+    /* שורה קטנה מעל תוכן הדף (לא צפה, לא מכסה את הכותרת) */
+    var row = document.createElement("div");
+    row.setAttribute("data-notr", "1");
+    row.style.cssText = "display:flex;justify-content:flex-start;direction:ltr;max-width:640px;margin:6px auto 0;padding:0 14px";
+    row.appendChild(w);
+    var main = document.getElementById("main");
+    if (main && main.parentNode) main.parentNode.insertBefore(row, main); else document.body.insertBefore(row, document.body.firstChild);
     paint();
   }
   function paint() {
@@ -537,7 +543,7 @@
     Array.prototype.forEach.call(w.querySelectorAll("button"), function (b) {
       var on = b.getAttribute("data-l") === lang;
       b.setAttribute("aria-pressed", on ? "true" : "false");
-      b.style.background = on ? "#126F74" : "#fff"; b.style.color = on ? "#fff" : "#126F74";
+      b.style.background = on ? "#4F6B6C" : "#fff"; b.style.color = on ? "#fff" : "#4F6B6C";
     });
   }
   function init() {

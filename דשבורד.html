@@ -79,6 +79,10 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 @media(max-width:480px){.g2{grid-template-columns:1fr;}.hdr h1{font-size:1.2rem;}}
 .ks-wrap{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}.ks-wrap select,.ks-wrap input{width:100%;box-sizing:border-box}.ks-wrap input[hidden]{display:none}
 .of-colrow{border:2px solid var(--line,#D3E4E2);border-radius:14px;padding:10px 12px;margin:0 0 10px;background:#fff}.of-colrow b{display:block;margin-bottom:6px}.of-pal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.of-sw{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #8aa;cursor:pointer;padding:0}.of-sw[aria-pressed="true"]{box-shadow:0 0 0 3px #173436}.of-cust{display:inline-flex;align-items:center;gap:6px;font-weight:700}.of-cust input{width:44px;height:40px;padding:0;border:0;background:none}
+@media(max-width:600px){.dual{grid-template-columns:minmax(0,1fr)}.dbox{align-items:stretch}.dbox .btn,.dbox button,.dbox a{max-width:100%;box-sizing:border-box}.dbox .seg{max-width:100%}.sup-list{overflow-x:hidden}.sup-row{max-width:100%;box-sizing:border-box}}
+.of-cattab{margin:0 0 .5rem;padding:.3rem .7rem;border-radius:10px;color:#fff;font-weight:800;font-size:.95rem;background:#126F74}
+.of-prod.of-catfirst{margin-top:2.2rem;box-shadow:0 -14px 0 -10px #173436}
+.of-colsave{margin-top:.4rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -686,12 +690,15 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       if (/^(https:\/\/|img\/)/.test(v)) return v;
       return "";
     }
-    function prodRow(p) {
+    function prodRow(p, i, arr) {
       if (ADV) {
+        const prevCat = i > 0 && arr ? (arr[i - 1]._cat || "") : null, catFirst = i === 0 || prevCat !== (p._cat || "");
+        const cc = (window.__catCol || {})[p._cat] || window.__mainCol || "#126F74";
         const left = p.left != null ? " (נשארו " + p.left + ")" : "";
         const pic = prodPic(p), fb = /^fb:[A-Za-z0-9_-]+$/.test(String(p.img || "")) ? p.img : "";
         const isNew = !p.id;
-        return '<div class="of-prod' + (isNew ? ' of-new' : '') + '" data-pid="' + esc(p.id || "") + '" data-src="' + esc(JSON.stringify({ img: p.img || "" })) + '">' +
+        return '<div class="of-prod' + (isNew ? ' of-new' : '') + (catFirst && i > 0 ? ' of-catfirst' : '') + '" data-pid="' + esc(p.id || "") + '" data-src="' + esc(JSON.stringify({ img: p.img || "" })) + '">' +
+          '<div class="of-cattab" data-cattab style="background:' + esc(cc) + '">📂 ' + esc(p._cat || "ללא קטגוריה") + '</div>' +
           '<div class="of-li of-picrow"><span class="of-grip" title="גררי כדי לשנות את הסדר" aria-hidden="true">☰</span><img class="of-pic" alt="" src="' + esc(pic) + '"' + (fb ? ' data-fb="' + esc(fb) + '"' : '') + (pic || fb ? '' : ' hidden') + '>' +
           '<label class="of-picbtn">📷 ' + (pic || fb ? 'החלפת תמונה' : 'הוספת תמונה') + '<input type="file" accept="image/*,application/octet-stream" data-p="file" hidden></label>' +
           '<input type="hidden" data-p="img" value=""><span class="of-picmsg"></span></div>' +
@@ -773,6 +780,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         box._catColors = ADV && fid ? await loadCats(fid, c.products || []) : {};
         box._fid = fid;
         box._mainColor = (ADV && fid) ? (window.__fcM || await regColor(fid) || OF_PAL[0]) : "";
+        window.__catCol = box._catColors; window.__mainCol = box._mainColor;
         let h = '<p class="lk-p" style="margin:0">השינויים מופיעים בטופס מיד אחרי השמירה.</p>';
         h += '<h4>שורה מתחת לכותרת</h4><input type="text" data-k="subtitle" value="' + esc(c.subtitle || "") + '">';
         h += '<h4>תיאור</h4><textarea data-k="description">' + esc(c.description || "") + '</textarea>';
@@ -781,7 +789,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           h += '<h4>🎨 צבעים</h4><p class="lk-p" style="margin:0 0 .3rem">בוחרים גוון מהפלטה או "אחר" לבחירה חופשית. הצבע מופיע בטופס אחרי לחיצה על שמירה.</p>' +
             '<div class="of-colrow"><b>צבע הטופס (כותרת, כפתורי + ו־−, מחירים, מסגרות)</b>' + palRow('data-colfor="main"', box._mainColor) + '</div>' +
             cats.map(k => '<div class="of-colrow"><b>קטגוריה: ' + esc(k) + '</b>' + palRow('data-colfor="cat" data-cat="' + esc(k) + '"', box._catColors[k] || box._mainColor) + '</div>').join("") +
-            (cats.length ? "" : '<p class="lk-p" style="margin:0">כשתהיה קטגוריה למוצרים, יופיע כאן צבע גם לה.</p>');
+            (cats.length ? "" : '<p class="lk-p" style="margin:0">כשתהיה קטגוריה למוצרים, יופיע כאן צבע גם לה.</p>') +
+            '<div class="of-colsave"><button type="button" class="btn bt" data-savecolors>💾 שמירת הצבעים</button><span class="lk-p" data-colmsg aria-live="polite" style="margin:0"></span></div>';
         }
         // ההודעה האדומה בראש הטופס ובסופו: מחיקת הטקסט מורידה את התיבה לגמרי
         h += '<h4>הודעה אדומה בראש הטופס</h4><p class="lk-p" style="margin:0 0 .3rem">כדי להוריד את התיבה האדומה מהטופס – מוחקים את הטקסט כאן ולוחצים שמירה.</p>' +
@@ -808,7 +817,16 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           pal.querySelectorAll(".of-sw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c.toLowerCase() === hex.toLowerCase())));
           const ci = pal.querySelector('input[type="color"]'); if (ci) ci.value = hex;
           if (pal.dataset.colfor === "main") box._mainColor = hex; else box._catColors[pal.dataset.cat] = hex;
+          window.__catCol = box._catColors; window.__mainCol = box._mainColor;
+          box.querySelectorAll(".of-prod").forEach(r => { const inp = r.querySelector('[data-p="cat"]'), tab = r.querySelector("[data-cattab]"); if (inp && tab) tab.style.background = box._catColors[inp.value.trim()] || box._mainColor || "#126F74"; });
         };
+        const csv = box.querySelector("[data-savecolors]");
+        if (csv) csv.onclick = () => { const m = box.querySelector("[data-colmsg]"); if (m) m.textContent = "שומרת…"; const sb = box.querySelector("[data-savecfg]"); if (sb) sb.click(); setTimeout(() => { if (m) m.textContent = "הצבעים נשמרו ✅ (אם מופיעה שגיאה, היא מוצגת למטה)"; }, 2500); };
+        box.addEventListener("input", e => {   // שם הקטגוריה בכותרת של כל מוצר מתעדכן תוך כדי הקלדה
+          const t = e.target; if (!t.matches || !t.matches('[data-p="cat"]')) return;
+          const tab = t.closest(".of-prod").querySelector("[data-cattab]"), v = t.value.trim();
+          if (tab) { tab.textContent = "📂 " + (v || "ללא קטגוריה"); tab.style.background = (box._catColors && box._catColors[v]) || box._mainColor || "#126F74"; }
+        });
         box.querySelectorAll(".of-pal").forEach(pal => {
           pal.querySelectorAll(".of-sw").forEach(b => b.onclick = () => setCol(pal, b.dataset.c));
           const ci = pal.querySelector('input[type="color"]'); if (ci) ci.oninput = () => setCol(pal, ci.value);
