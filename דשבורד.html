@@ -876,7 +876,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           h += '<button type="button" class="of-add" data-addflav>+ טעם חדש</button>';
         }
         h += imgSec("bot", "🖼️ תמונה בסוף הטופס (אחרי המוצרים)", "מופיעה אחרי המוצרים, לפני אישור ההזמנה.");
-        h += '<div class="of-edbtns"><button type="button" class="btn bt" data-savecfg>💾 שמירה</button><button type="button" class="btn of-lb" data-cancel>ביטול</button></div><div class="of-msg" aria-live="polite"></div>';
+        h += '<div class="of-edbtns"><button type="button" class="btn bt" data-savecfg>💾 שמירה</button><button type="button" class="btn of-lb" data-cancel>סגירה</button></div><div class="of-msg" aria-live="polite"></div>';
         box.innerHTML = h;
         const setCol = (pal, hex) => {
           pal.querySelectorAll(".of-sw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c.toLowerCase() === hex.toLowerCase())));
