@@ -824,7 +824,7 @@ function renderProds() {
       const im = el("img", { class: "pimg", src: pSrc || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", alt: "הגדלת התמונה: " + p.name, tabindex: "0", role: "button" });
       if (fbId) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + fbId[1] + ".json").then(r => r.json()).then(u => { if (u) im.src = u; }).catch(() => {});
       /* תמונות נוספות למוצר (נקבעות בדשבורד): מדפדפים ביד בין כולן, בלי תנועה אוטומטית */
-      const xs = ((OV && OV.x && OV.x[p.id]) || []).filter(u => /^(fb:[A-Za-z0-9_-]+|https:\/\/.+)$/.test(String(u))).slice(0, 4);
+      const xs = ((OV && OV.x && OV.x[p.id]) || []).filter(u => /^(fb:[A-Za-z0-9_-]+|https:\/\/.+)$/.test(String(u)) || imgs[u]).slice(0, 4);
       const grp = [im];
       im.onclick = () => zoom(im.src, p.name, grp.length > 1 ? grp : undefined);
       im.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(im.src, p.name, grp.length > 1 ? grp : undefined); } };
@@ -833,7 +833,7 @@ function renderProds() {
         gal.append(im);
         xs.forEach((u, k) => {
           const m = /^fb:([A-Za-z0-9_-]+)$/.exec(u);
-          const x = el("img", { class: "pimg", alt: p.name + " – תמונה " + (k + 2), tabindex: "0", role: "button", src: m ? "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" : u });
+          const x = el("img", { class: "pimg", alt: p.name + " – תמונה " + (k + 2), tabindex: "0", role: "button", src: m ? "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" : (imgs[u] || u) });
           if (m) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + m[1] + ".json").then(r => r.json()).then(v => { if (v) x.src = v; }).catch(() => {});
           x.onclick = () => zoom(x.src, p.name, grp);
           x.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(x.src, p.name, grp); } };

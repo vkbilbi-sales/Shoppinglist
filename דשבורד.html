@@ -89,6 +89,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 .of-xt img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:2px solid #9FB3B0;background:#f3f3ef}
 .of-xdel{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#C9393B;color:#fff;font-size:12px;line-height:22px;padding:0;cursor:pointer}
 .of-xmsg{font-size:.85rem;color:#126F74}
+.of-xstar,.of-xleft{position:absolute;bottom:-6px;width:24px;height:24px;border-radius:50%;border:1px solid #9FB3B0;background:#fff;font-size:12px;line-height:22px;padding:0;cursor:pointer}
+.of-xstar{right:-6px}.of-xleft{left:-6px}
 </style>
 </head>
 <body>
@@ -707,9 +709,13 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       a.forEach((u, k) => {
         const w = document.createElement("span"); w.className = "of-xt";
         const im = document.createElement("img"); im.alt = ""; const m = /^fb:([A-Za-z0-9_-]+)$/.exec(u);
+        if (!m && CURIMGS[u]) im.src = CURIMGS[u]; else
         if (m) { if (XIMG[m[1]]) im.src = XIMG[m[1]]; else fetch(FBDB + "img5/" + m[1] + ".json").then(r => r.json()).then(v => { if (v) { XIMG[m[1]] = v; im.src = v; } }).catch(() => {}); } else if (/^https:\/\//.test(u)) im.src = u;
         const x = document.createElement("button"); x.type = "button"; x.className = "of-xdel"; x.setAttribute("data-xdel", k); x.setAttribute("aria-label", "מחיקת התמונה"); x.textContent = "✕";
-        w.append(im, x); box.append(w);
+        const st = document.createElement("button"); st.type = "button"; st.className = "of-xstar"; st.setAttribute("data-xstar", k); st.title = "להפוך לתמונה הראשונה"; st.setAttribute("aria-label", "להפוך לתמונה הראשונה"); st.textContent = "⭐";
+        w.append(im, x, st);
+        if (k > 0) { const lf = document.createElement("button"); lf.type = "button"; lf.className = "of-xleft"; lf.setAttribute("data-xleft", k); lf.title = "להזיז קדימה"; lf.setAttribute("aria-label", "להזיז קדימה"); lf.textContent = "→"; w.append(lf); }
+        box.append(w);
       });
       const lab = row.querySelector(".of-xrow .of-picbtn"); if (lab) lab.style.display = a.length >= XMAX ? "none" : "";
     }
@@ -868,6 +874,20 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           fetch(FBDB + "img5/" + im.dataset.fb.slice(3) + ".json").then(r => r.json()).then(u => { if (u) { im.src = u; im.hidden = false; } }).catch(() => {});
         });
         box.querySelectorAll(".of-prod").forEach(renderX);
+        box.addEventListener("click", e => {   // סידור התמונות: להפוך נוספת לראשית / להזיז קדימה
+          const sb = e.target.closest("[data-xstar]"), lb = e.target.closest("[data-xleft]");
+          if (!sb && !lb) return;
+          const row = (sb || lb).closest(".of-prod"), a = xsGet(row), m = row.querySelector(".of-xmsg");
+          if (lb) { const k = Number(lb.getAttribute("data-xleft")); if (k > 0) { [a[k - 1], a[k]] = [a[k], a[k - 1]]; xsSet(row, a); if (m) m.textContent = "הסדר השתנה – לחצי 💾 שמירת המוצר"; } return; }
+          const k = Number(sb.getAttribute("data-xstar")), img = row.querySelector('[data-p="img"]');
+          let src = {}; try { src = JSON.parse(row.getAttribute("data-src") || "{}"); } catch (er) {}
+          const oldMain = (img && img.value) || src.img || "";
+          const nu = a[k]; a.splice(k, 1); if (oldMain) a.unshift(oldMain);
+          img.value = nu; xsSet(row, a);
+          const big = row.querySelector("img.of-pic"), mm = /^fb:([A-Za-z0-9_-]+)$/.exec(nu);
+          if (big) { const s0 = mm ? (XIMG[mm[1]] || "") : (CURIMGS[nu] || (/^https:\/\//.test(nu) ? nu : "")); if (s0) { big.src = s0; big.hidden = false; } else if (mm) fetch(FBDB + "img5/" + mm[1] + ".json").then(r => r.json()).then(v => { if (v) { XIMG[mm[1]] = v; big.src = v; big.hidden = false; } }).catch(() => {}); }
+          if (m) m.textContent = "התמונה הזו תהיה הראשונה – לחצי 💾 שמירת המוצר";
+        });
         box.addEventListener("click", e => {   // מחיקת תמונה נוספת
           const b = e.target.closest("[data-xdel]"); if (!b) return;
           const row = b.closest(".of-prod"), a = xsGet(row); a.splice(Number(b.getAttribute("data-xdel")), 1); xsSet(row, a);
