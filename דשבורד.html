@@ -212,6 +212,11 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-picsave{font-size:.85rem;font-weight:700;border:0;border-radius:10px;padding:.35rem .6rem;cursor:pointer;background:#126F74;color:#fff}
   .of-picbtn{display:inline-flex;align-items:center;gap:.25rem;font-size:.85rem;font-weight:700;border:1.5px dashed var(--border);border-radius:10px;padding:.35rem .6rem;cursor:pointer;background:#fff}
   .of-picbtn:focus-within{outline:3px solid #126F74}
+  .of-imgsec{border:2px solid #126F74;border-radius:14px;padding:.6rem;margin:.6rem 0}
+  .of-imgsec .of-imgs{display:flex;flex-wrap:wrap;gap:.6rem;margin:.4rem 0}
+  .of-imgsec .of-imgs>div{position:relative}
+  .of-imgsec .of-imgs img{width:160px;height:160px;border-radius:12px;object-fit:cover;display:block}
+  .of-imgsec .of-imgs button{position:absolute;top:4px;inset-inline-start:4px;border:0;border-radius:8px;background:#C9393B;color:#fff;cursor:pointer;font-weight:700}
   .of-picmsg{font-size:.8rem;color:#4A6E6B}
   .of-prod .of-li input[data-p="stock"]{width:80px}
   .of-left{font-size:.8rem;color:#4A6E6B;white-space:nowrap}
@@ -806,6 +811,13 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       const u = {}; u["site5/formCats/" + fid] = val; u["site5/ver"] = Date.now();
       await update(ref(getDatabase(getApps()[0])), u);
     }
+    async function writeFormImgs(fid, imgs) {
+      await window.__authReady;
+      const { getApps } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+      const { getDatabase, ref, update } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+      const u = {}; u["site5/formCats/" + fid + "/top"] = imgs.top.length ? imgs.top : null; u["site5/formCats/" + fid + "/bot"] = imgs.bot.length ? imgs.bot : null; u["site5/ver"] = Date.now();
+      await update(ref(getDatabase(getApps()[0])), u);
+    }
     function flavRow(f) {
       return '<div class="of-li" data-fid="' + esc(f.id || "") + '"><input type="text" data-f="name" value="' + esc(f.name) + '" placeholder="שם הטעם" aria-label="שם הטעם">' +
         '<input type="number" data-f="stock" min="0" step="1" value="' + esc(f.stock == null ? "" : f.stock) + '" placeholder="מלאי" aria-label="מלאי לטעם (ריק = בלי הגבלה)" style="max-width:80px">' +
@@ -828,7 +840,12 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         box._fid = fid;
         box._mainColor = (ADV && fid) ? (window.__fcM || await regColor(fid) || OF_PAL[0]) : "";
         window.__catCol = box._catColors; window.__mainCol = box._mainColor;
+        box._imgs = { top: [], bot: [] };
+        if (fid) { try { const fc0 = await (await fetch(FBDB + "site5/formCats/" + fid + ".json", { cache: "no-store" })).json(); ["top", "bot"].forEach(k => { const v = fc0 && fc0[k]; box._imgs[k] = Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === "object" ? Object.values(v).filter(Boolean) : []); }); } catch (e) {} }
+        const imgSec = (k, title, hint) => fid ? '<div class="of-imgsec" data-imgsec="' + k + '"><h4 style="margin:0">' + title + '</h4><p class="lk-p" style="margin:0">' + hint + '</p><div class="of-imgs" data-imgs></div>' +
+          '<label class="of-picbtn">📷 הוספת תמונה<input type="file" accept="image/*,application/octet-stream" data-imgup hidden></label> <button type="button" class="of-picsave" data-imgsave>💾 שמירה</button> <span class="of-picmsg"></span></div>' : "";
         let h = '<p class="lk-p" style="margin:0">השינויים מופיעים בטופס מיד אחרי השמירה.</p>';
+        h += imgSec("top", "🖼️ תמונת נושא (בראש הטופס)", "מופיעה בראש הטופס, לפני הפרטים.");
         h += '<h4>שורה מתחת לכותרת</h4><input type="text" data-k="subtitle" value="' + esc(c.subtitle || "") + '">';
         h += '<h4>תיאור</h4><textarea data-k="description">' + esc(c.description || "") + '</textarea>';
         if (ADV && fid) {   // 🎨 פלטת צבעים לטופס: צבע ראשי + צבע לכל קטגוריה
@@ -858,6 +875,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           h += '<h4>טעמים</h4><p class="lk-p" style="margin:0 0 .3rem">הלקוחות בוחרים כמה מכל טעם. <b>אזל</b> סוגר את הטעם מיד, <b>מלאי</b> מגביל כמות (ריק = בלי הגבלה), <b>מוסתר</b> מוריד אותו מהטופס.</p><div data-flavs>' + c.flavors.map(flavRow).join("") + '</div>';
           h += '<button type="button" class="of-add" data-addflav>+ טעם חדש</button>';
         }
+        h += imgSec("bot", "🖼️ תמונה בסוף הטופס (אחרי המוצרים)", "מופיעה אחרי המוצרים, לפני אישור ההזמנה.");
         h += '<div class="of-edbtns"><button type="button" class="btn bt" data-savecfg>💾 שמירה</button><button type="button" class="btn of-lb" data-cancel>ביטול</button></div><div class="of-msg" aria-live="polite"></div>';
         box.innerHTML = h;
         const setCol = (pal, hex) => {
@@ -925,6 +943,32 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           } catch (err) { m.textContent = String(err && err.message) === "big" ? "התמונה גדולה מדי – נסי תמונה אחרת" : "ההעלאה לא הצליחה – נסי שוב"; }
           inp.value = "";
         };
+        const drawImgs = () => box.querySelectorAll("[data-imgsec]").forEach(sec => {
+          const k = sec.dataset.imgsec, L = sec.querySelector("[data-imgs]"); L.innerHTML = "";
+          box._imgs[k].forEach((v, i) => {
+            const d = document.createElement("div"), im = document.createElement("img"); im.alt = "";
+            const fb = /^fb:([A-Za-z0-9_-]+)$/.exec(v);
+            if (fb) fetch(FBDB + "img5/" + fb[1] + ".json").then(r => r.json()).then(u => { if (u) im.src = u; }).catch(() => {}); else im.src = v;
+            const x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.title = "הסרה"; x.onclick = () => { box._imgs[k].splice(i, 1); drawImgs(); sec.querySelector(".of-picmsg").textContent = "הוסרה – לחצי 💾 שמירה"; };
+            d.append(im, x); L.append(d);
+          });
+        });
+        drawImgs();
+        box.querySelectorAll("[data-imgsec]").forEach(sec => {
+          const k = sec.dataset.imgsec, m = sec.querySelector(".of-picmsg");
+          sec.querySelector("[data-imgup]").onchange = async e => {
+            const inp = e.target; if (!inp.files[0]) return;
+            if (!window.rkUpload) { m.textContent = "צריך להיות מחוברת לדשבורד כדי להעלות תמונה"; return; }
+            m.textContent = "מעלה…";
+            try { box._imgs[k].push(await window.rkUpload(inp.files[0])); drawImgs(); m.textContent = "✓ הועלתה – לחצי 💾 שמירה"; }
+            catch (err) { m.textContent = String(err && err.message) === "big" ? "התמונה גדולה מדי – נסי תמונה אחרת" : "ההעלאה לא הצליחה – נסי שוב"; }
+            inp.value = "";
+          };
+          sec.querySelector("[data-imgsave]").onclick = async () => {
+            m.style.color = "#126F74"; m.textContent = "שומרת…";
+            try { await writeFormImgs(box._fid, box._imgs); m.textContent = "✓ נשמר"; } catch (err) { m.style.color = "#C9393B"; m.textContent = "לא נשמר – בדקי שאת מחוברת לדשבורד"; }
+          };
+        });
         const ap = box.querySelector("[data-addprod]");
         const af = box.querySelector("[data-addflav]");
         if (af) af.onclick = () => { box.querySelector("[data-flavs]").insertAdjacentHTML("beforeend", flavRow({ name: "" })); };
@@ -1072,7 +1116,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
             rows.forEach((r, k) => { if (!ids[k]) return; const v = q => { const e = r.querySelector('[data-p="' + q + '"]'); return e ? e.value.trim() : ""; };
               const cat = v("cat"); if (cat) { P[ids[k]] = cat; if (box._catColors && box._catColors[cat]) C[cat] = box._catColors[cat]; }
               B[ids[k]] = v("badge"); D[ids[k]] = v("desc"); const xa = xsGet(r).filter(Boolean).slice(0, XMAX); if (xa.length) X[ids[k]] = xa; });
-            await writeCats(box._fid, { p: P, c: C, b: B, d: D, x: X, m: box._mainColor || "", at: Date.now() });
+            await writeCats(box._fid, { p: P, c: C, b: B, d: D, x: X, m: box._mainColor || "", top: (box._imgs && box._imgs.top.length) ? box._imgs.top : null, bot: (box._imgs && box._imgs.bot.length) ? box._imgs.bot : null, at: Date.now() });
           } catch (e) { catErr = " (⚠️ הקטגוריות, התוויות והתיאורים לא נשמרו – בדקי שאת מחוברת לדשבורד ונסי שוב)"; }
         }
         msg.textContent = "נשמר ✅ הטופס עודכן" + catErr; toast("הטופס עודכן ✅");

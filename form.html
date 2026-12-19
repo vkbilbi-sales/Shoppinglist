@@ -269,6 +269,7 @@ body.theme-italy .card h2{color:#0B6B39}
 
       <div class="alert" data-alert hidden role="note"></div>
       <img class="hero" id="hero" alt="" hidden>
+      <section class="card photos" id="topImgs" hidden aria-label="תמונת נושא"></section>
 
       <section class="card" id="introCard">
         <p class="rec" id="rec" hidden></p>
@@ -336,6 +337,8 @@ body.theme-italy .card h2{color:#0B6B39}
         <div class="counter" id="counter" aria-live="polite"></div>
         <div class="flav" id="flav"></div>
       </section>
+
+      <section class="card photos" id="botImgs" hidden aria-label="תמונה"></section>
 
       <section class="card" aria-labelledby="detTitle">
         <h2 id="detTitle">אישור ההזמנה</h2>
@@ -641,6 +644,18 @@ function render() {
     $("learnCard").hidden = false; $("learnTitle").textContent = c.learnTitle || "מה תקבלו?";
     c.learn.forEach(t => $("learn").appendChild(el("li", {}, t)));
   }
+  /* תמונות שהועלו בדשבורד: תמונת נושא בראש הטופס ותמונה אחרי המוצרים */
+  [["topImgs", "top"], ["botImgs", "bot"]].forEach(([box, key]) => {
+    const L = c.formCats && c.formCats[key]; const arr = Array.isArray(L) ? L : (L && typeof L === "object" ? Object.values(L) : []);
+    arr.forEach(v => {
+      const fb = /^fb:([A-Za-z0-9_-]+)$/.exec(String(v || ""));
+      if (!fb && !/^https:\/\//.test(String(v || ""))) return;
+      const im = el("img", { alt: "", loading: "lazy", tabindex: "0", role: "button", src: fb ? "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" : v });
+      if (fb) fetch("https://saleslist-vered-default-rtdb.firebaseio.com/img5/" + fb[1] + ".json").then(x => x.json()).then(u => { if (u) im.src = u; }).catch(() => {});
+      im.onclick = () => zoom(im.src, ""); im.onkeydown = e => { if (e.key === "Enter") zoom(im.src, ""); };
+      $(box).hidden = false; $(box).appendChild(im);
+    });
+  });
   (c.photos || []).filter(k => imgs[k]).forEach(k => { $("photos").hidden = false; $("photos").appendChild(el("img", { src: imgs[k], alt: "" })); });
 
   c.products = (c.products || []).filter(p => !p.hidden);
@@ -716,7 +731,7 @@ async function loadSite() {
 // לינק פייבוקס מהדשבורד (כרטיס הספק באתר) גובר על הלינק שבטופס
 async function sitePay() {
   /* קטגוריות המוצרים שנקבעו בדשבורד (גוברות על הכותרות שבקוד הטופס) */
-  const fcP = fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/formCats/" + FID + ".json", { credentials: "omit" }).then(r => r.json()).then(fc => { if (fc && (fc.p || fc.b || fc.d || fc.m || fc.c || fc.x)) CFG.formCats = fc; }).catch(() => {});
+  const fcP = fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/formCats/" + FID + ".json", { credentials: "omit" }).then(r => r.json()).then(fc => { if (fc && (fc.p || fc.b || fc.d || fc.m || fc.c || fc.x || fc.top || fc.bot)) CFG.formCats = fc; }).catch(() => {});
   try {
     const d = await fetch("https://saleslist-vered-default-rtdb.firebaseio.com/site5/suppliers.json", { credentials: "omit" }).then(r => r.json());
     const re = new RegExp("[?&]f=" + FID + "(&|$)");
