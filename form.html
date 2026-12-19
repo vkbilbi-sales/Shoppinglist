@@ -139,6 +139,11 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:8px}
 .counter.ok{background:#E3F4E6;color:#1F7A45}
 .counter.over{background:var(--heart-soft);color:var(--heart)}
 @media (max-width:420px){.choices{grid-template-columns:1fr}.pimg{width:80px;height:80px}}
+/* תמונות מוצר גדולות (סגנון ב) – רק בטפסים שברשימה */
+body.bigimg .prod{flex-direction:column;align-items:stretch;gap:8px}
+body.bigimg .pinfo{flex-direction:column;align-items:stretch;gap:10px}
+body.bigimg .pimg{width:100%;height:auto;aspect-ratio:4/3;max-height:300px;border-radius:14px}
+body.bigimg .prod>.qty{justify-content:center}
 /* פרטים והוראות הכנה של מוצר */
 details.pdesc{margin-top:4px;font-size:14.5px}
 details.pdesc summary{cursor:pointer;color:var(--leaf-deep);font-weight:700;list-style:none}
@@ -464,6 +469,7 @@ if (!PRE && P.get("r")) {
   PRE = { di: P.get("r"), q: P.get("q") ? unq(P.get("q")) : null, fl: unq(P.get("fl")), short: true };
 }
 const F = FORMS[FID];
+if (FID === "monka") document.body.classList.add("bigimg");
 const qty = {};
 const fqty = {};   // טעמים: כמה מכל טעם
 const FORIG = {};
