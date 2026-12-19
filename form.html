@@ -106,6 +106,7 @@ details.policy summary{cursor:pointer;color:var(--leaf-deep);font-weight:700}
 details.policy h3{margin:10px 0 2px;font-size:15px;color:var(--ink)}
 details.policy p{margin:0}
 .agree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:16px;font-weight:800;color:#B3261E;background:#FDECEA;border:2px solid #E9A4A0;border-radius:12px;padding:10px 12px}
+.agree .pbx{background:#FFE08A;color:#0B3D91;padding:0 5px;border-radius:6px;box-shadow:inset 0 -2px 0 #0B3D91}
 .agree input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--leaf-deep)}
 .err{color:var(--heart);font-weight:700;margin-top:10px;min-height:1em}
 .notice{background:#FFF4CF;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700}
@@ -670,7 +671,11 @@ function render() {
   $("draftNote").textContent = "💡 הפרטים נשמרים כבר בזמן המילוי, כדי שאוכל לחזור אליך אם ה" + F.noun + " לא תושלם. ורד";
   if (c.privacyNotice) $("privacyNotice").textContent += " שם וטלפון, ומה שנבחר בטופס, נשמרים כבר בזמן המילוי כדי שאפשר יהיה לחזור אליך אם ה" + F.noun + " לא תושלם; אחרי שליחת ה" + F.noun + " הטיוטה נמחקת, וטיוטות שלא הושלמו נמחקות אחרי שבועיים.";
   (c.privacyPolicy || []).forEach(([t, p]) => { $("policy").append(el("h3", {}, t), el("p", {}, p)); });
-  $("agreeText").textContent = c.agreeText || "אני מאשר/ת";
+  /* נוסח אישור אחיד לכל הטפסים (במקום כל נוסח אחר שמוגדר בטופס), עם "פייבוקס" מודגש */
+  { const t = $("agreeText"); t.textContent = "";
+    t.append("אני מבין/ה שכל הזמנה מחייבת תשלום ב");
+    t.append(el("span", { class: "pbx" }, "פייבוקס"));
+    t.append(" מיד עם השליחה, וקראתי את הודעת הפרטיות ומסכים/ה לאיסוף הפרטים ולשימוש בהם כמתואר"); }
   $("thanks").textContent = c.thanksText || "";
   $("foot").textContent = (c.businessName || "") + (c.phone ? " · " + c.phone : "");
   if (F.noun === "הרשמה") { $("send").textContent = "שליחת הרשמה"; $("prodTitle").textContent = "כמה משתתפים?"; }
