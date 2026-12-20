@@ -33,6 +33,12 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 #adash>.card.cc-closed>:not(.slabel){display:none!important}
 #adash>.card.cc-closed>.slabel{margin-bottom:-1.2rem;border-bottom:0;border-radius:14px}
 #adash>.card>.slabel[data-cc]:focus-visible{outline:3px solid #0E5A54;outline-offset:2px}
+.ofc-on>.of-h{cursor:pointer;position:relative;padding-inline-end:2.2rem}
+.ofc-on>.of-h::after{content:"▾";position:absolute;inset-inline-end:.8rem;transition:transform .15s}
+.ofc-on.ofc-closed>.of-h::after{transform:rotate(90deg)}
+.ofc-on.ofc-closed>:not(.of-h){display:none!important}
+.ofc-cnt{font-style:normal;white-space:nowrap;margin-inline-start:auto;font-size:.85rem;font-weight:700;background:rgba(255,255,255,.25);border-radius:999px;padding:.1rem .6rem}
+.ofc-bar{display:flex;gap:.5rem;margin:0 0 .8rem}.ofc-bar button{flex:1;padding:.45rem;border:1.5px solid var(--teal-dark);background:#fff;color:var(--teal-dark);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 .cc-bar{display:flex;gap:.5rem;margin:0 0 1rem}
 .cc-bar button{flex:1;padding:.55rem;border:1.5px solid var(--teal-dark);background:#fff;color:var(--teal-dark);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 .btn{border:none;border-radius:10px;font-family:'Heebo',sans-serif;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.35rem;justify-content:center;}
@@ -2541,6 +2547,39 @@ load();
   dash.insertBefore(bar,dash.firstChild);
   document.getElementById("cc-all-open").onclick=function(){cards.forEach(function(c){setOpen(c,true)})};
   document.getElementById("cc-all-close").onclick=function(){cards.forEach(function(c){setOpen(c,false)})};
+})();
+</script>
+<script>
+/* כל ספק בכרטיס "הזמנות השבוע": שורה אחת, נפתחת בלחיצה על הכותרת */
+(function(){
+  var L=document.getElementById("of-list");if(!L)return;
+  var OPENF={};
+  function apply(){
+    var bar=document.getElementById("ofc-bar");
+    L.querySelectorAll(":scope>.of-form").forEach(function(f){
+      var h=f.querySelector(":scope>.of-h");if(!h)return;
+      var id=f.getAttribute("data-fid")||f.getAttribute("data-furl")||"";
+      if(!f.classList.contains("ofc-on")){
+        f.classList.add("ofc-on");
+        if(!OPENF[id])f.classList.add("ofc-closed");
+        h.setAttribute("role","button");h.setAttribute("tabindex","0");
+        var b=f.querySelector(".of-fk>div>b");
+        if(b&&!h.querySelector(".ofc-cnt")){var c=document.createElement("i");c.className="ofc-cnt";c.textContent=b.textContent+" הזמנות";h.appendChild(c)}
+        var t=function(){f.classList.toggle("ofc-closed");if(f.classList.contains("ofc-closed"))delete OPENF[id];else OPENF[id]=1;h.setAttribute("aria-expanded",!f.classList.contains("ofc-closed"))};
+        h.addEventListener("click",t);
+        h.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}});
+      }
+    });
+    if(!bar&&L.querySelector(":scope>.of-form")){
+      bar=document.createElement("div");bar.id="ofc-bar";bar.className="ofc-bar";
+      bar.innerHTML='<button type="button" data-o="1">▼ פתיחת כל הספקים</button><button type="button" data-o="0">▲ סגירת כל הספקים</button>';
+      bar.addEventListener("click",function(e){var o=e.target.getAttribute&&e.target.getAttribute("data-o");if(o==null)return;
+        L.querySelectorAll(":scope>.of-form.ofc-on").forEach(function(f){var id=f.getAttribute("data-fid")||f.getAttribute("data-furl")||"";f.classList.toggle("ofc-closed",o!=="1");if(o==="1")OPENF[id]=1;else delete OPENF[id]})});
+      L.parentNode.insertBefore(bar,L);
+    }
+  }
+  new MutationObserver(apply).observe(L,{childList:true});
+  apply();
 })();
 </script>
 </body>
