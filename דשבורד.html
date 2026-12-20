@@ -25,6 +25,16 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .card{background:#fff;border:2px solid var(--teal-dark);border-radius:16px;padding:1.2rem 1.3rem;margin-bottom:1.8rem;box-shadow:0 3px 14px rgba(14,90,84,0.18);}
 .slabel{font-size:1rem;letter-spacing:.03em;color:var(--teal-dark);font-weight:800;margin:-1.2rem -1.3rem 1rem;padding:.75rem 1.3rem;background:var(--teal-light);border-bottom:2px solid var(--teal-dark);border-radius:14px 14px 0 0;display:flex;align-items:center;gap:.4rem;}
+
+/* ===== כרטיסים נפתחים ונסגרים: לחיצה על הכותרת ===== */
+#adash>.card>.slabel[data-cc]{cursor:pointer;user-select:none;-webkit-user-select:none;position:relative;padding-inline-end:3rem}
+#adash>.card>.slabel[data-cc]::after{content:"▼";position:absolute;inset-inline-end:1.1rem;top:50%;transform:translateY(-50%);font-size:.85rem;transition:transform .15s}
+#adash>.card.cc-open>.slabel[data-cc]::after{transform:translateY(-50%) rotate(180deg)}
+#adash>.card.cc-closed>:not(.slabel){display:none!important}
+#adash>.card.cc-closed>.slabel{margin-bottom:-1.2rem;border-bottom:0;border-radius:14px}
+#adash>.card>.slabel[data-cc]:focus-visible{outline:3px solid #0E5A54;outline-offset:2px}
+.cc-bar{display:flex;gap:.5rem;margin:0 0 1rem}
+.cc-bar button{flex:1;padding:.55rem;border:1.5px solid var(--teal-dark);background:#fff;color:var(--teal-dark);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 .btn{border:none;border-radius:10px;font-family:'Heebo',sans-serif;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.35rem;justify-content:center;}
 .bt{background:var(--teal);color:#fff;padding:.65rem 1.1rem;font-size:.92rem;}
 .bt:hover{background:var(--teal-dark);}
@@ -2511,6 +2521,26 @@ $("cr-save").addEventListener("click",async()=>{const bad=CR.filter(c=>!c.off&&(
     CRDIRTY=false;CRNEW.clear();CREDIT=-1;CR=JSON.parse(JSON.stringify(DATA.couriers));crRender();$("cr-msg").textContent="נשמר ✓ הלקוחות כבר רואים את השליחים של השבוע.";render();lookInit();supsRender()}
   catch(e){$("cr-msg").textContent="השמירה לא הצליחה ("+(e&&e.message?e.message:"שגיאה")+"). בדקי את החיבור ונסי שוב.";$("cr-save").disabled=false}});
 load();
+</script>
+<script>
+/* כל כרטיס בדשבורד נפתח ונסגר בלחיצה על הכותרת. פתוחים כברירת מחדל: הזמנות השבוע וממתין לאישור */
+(function(){
+  var dash=document.getElementById("adash");if(!dash)return;
+  var OPEN={"of-card":1,"pend-card":1};
+  var cards=[].slice.call(dash.querySelectorAll(":scope>.card")).filter(function(c){return c.querySelector(":scope>.slabel")});
+  function setOpen(c,o){c.classList.toggle("cc-open",o);c.classList.toggle("cc-closed",!o);var h=c.querySelector(":scope>.slabel");h.setAttribute("aria-expanded",o?"true":"false")}
+  cards.forEach(function(c){
+    var h=c.querySelector(":scope>.slabel");h.setAttribute("data-cc","1");h.setAttribute("role","button");h.setAttribute("tabindex","0");
+    setOpen(c,!!OPEN[c.id]);
+    h.addEventListener("click",function(){setOpen(c,c.classList.contains("cc-closed"))});
+    h.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();setOpen(c,c.classList.contains("cc-closed"))}});
+  });
+  var bar=document.createElement("div");bar.className="cc-bar";
+  bar.innerHTML='<button type="button" id="cc-all-open">▼ פתיחת הכל</button><button type="button" id="cc-all-close">▲ סגירת הכל</button>';
+  dash.insertBefore(bar,dash.firstChild);
+  document.getElementById("cc-all-open").onclick=function(){cards.forEach(function(c){setOpen(c,true)})};
+  document.getElementById("cc-all-close").onclick=function(){cards.forEach(function(c){setOpen(c,false)})};
+})();
 </script>
 </body>
 </html>
