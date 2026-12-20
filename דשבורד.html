@@ -2582,5 +2582,13 @@ load();
   apply();
 })();
 </script>
+<script>
+/* לחיצה על שם טופס בטבלת הסיכום פותחת גם את כרטיס "הספקים" (שסגור כברירת מחדל) כדי שעריכת הספק תיראה */
+document.addEventListener("rk-open-form",function(){
+  var c=document.getElementById("sups-card");
+  if(c&&c.classList.contains("cc-closed")){c.classList.remove("cc-closed");c.classList.add("cc-open");var h=c.querySelector(":scope>.slabel");if(h)h.setAttribute("aria-expanded","true")}
+  setTimeout(function(){var o=document.querySelector(".ofslot[open]:not([hidden])");var t=o||c;if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},150);
+});
+</script>
 </body>
 </html>
