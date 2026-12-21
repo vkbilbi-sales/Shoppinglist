@@ -562,7 +562,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     }
     function orderCard(f, r, showForm) {
       const g = re => { const k = colOf(f, re); return k >= 0 && r[k] != null ? String(r[k]).trim() : ""; };
-      const name = g(/שם/) || "ללא שם", ph = g(/טלפון|נייד/), pt = g(/נקוד|איסוף/), tot = g(/סה"?״?כ|סכום/), when = g(/תאריך|זמן|נשלח/), nw = g(/חדש/), note = g(/הער/);
+      const name = g(/שם/) || "ללא שם", ph = g(/טלפון|נייד/), pt = g(/נקוד|איסוף/), tot = g(/סה"?״?כ|סכום/), when = g(/תאריך|זמן|נשלח/), nw = g(/חדש|^\s*לקוח\s*$/), note = g(/הער/);
       const items = [];
       (f.head || []).forEach((h, k) => { if (META.test(h)) return; const v = String(r[k] == null ? "" : r[k]).trim(); if (!v || v === "0") return;
         const n = Number(v.replace(/[₪,\s]/g, "")); if (!isNaN(n) && n > 0) items.push(esc(h) + " <b>× " + esc(v) + "</b>"); });
@@ -597,7 +597,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     }
     function renderSum() {
       const d = DATA, el = $("of-sum"); if (!d || !d.forms) return;
-      const info = d.forms.map((f, i) => { const rows = sumRows(f), tr = todayRows(f), ni = colOf(f, /חדש/);
+      const info = d.forms.map((f, i) => { const rows = sumRows(f), tr = todayRows(f), ni = colOf(f, /חדש|^\s*לקוח\s*$/);
         return { f: f, i: i, n: rows.length, tot: rowsTotal(f, rows), td: tr.length, nw: ni >= 0 ? rows.filter(r => /חדש/.test(String(r[ni] || ""))).length : null }; })
         .sort((a, b) => (b.n - a.n) || (a.i - b.i));
       const nb = (n, w, t, lbl) => '<button type="button" class="of-nb" data-det="' + w + '"' + (t ? ' data-today="1"' : "") + (n ? "" : " disabled") + ' aria-label="' + esc(lbl) + '">' + fmt(n) + '</button>';
@@ -676,7 +676,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     /* מספרים בראש כל טופס: הזמנות, ממוצע הזמנה, לקוחות חדשים */
     function formKpis(f) {
       const rows = f.rows || [], n = f.count != null ? f.count : rows.length;
-      const ti = colOf(f, /סה"?״?כ|סכום/), ni = colOf(f, /חדש/);
+      const ti = colOf(f, /סה"?״?כ|סכום/), ni = colOf(f, /חדש|^\s*לקוח\s*$/);
       const tot = f.total != null ? Number(f.total) || 0 : (ti >= 0 ? rows.reduce((a, r) => a + money(r[ti]), 0) : 0);
       const nw = ni >= 0 ? rows.filter(r => /חדש/.test(String(r[ni] || ""))).length : null;
       return '<div class="of-fk"><div>הזמנות<b>' + fmt(n) + '</b></div><div>ממוצע הזמנה<b>' + (n ? fmt(Math.round(tot / n)) + " ₪" : "—") + '</b></div><div>לקוחות חדשים<b>' + (nw == null ? "—" : fmt(nw)) + '</b></div></div>';
