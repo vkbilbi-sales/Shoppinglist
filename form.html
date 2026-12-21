@@ -486,6 +486,7 @@ if (!PRE && P.get("r")) {
 }
 const F = FORMS[FID];
 document.body.classList.add("bigimg");
+const WANT = {}; // מוצרים שהלקוח ניסה להזמין מעל המלאי
 const qty = {};
 const fqty = {};   // טעמים: כמה מכל טעם
 const FORIG = {};
@@ -885,7 +886,7 @@ function renderProds() {
     plus.onclick = () => {
       const cap = p.left != null ? Math.min(CFG.maxQty || 10, p.left + (ORIG[p.id] || 0)) : (CFG.maxQty || 10);
       if (qty[p.id] < cap) { qty[p.id] = qty[p.id] ? qty[p.id] + 1 : Math.min(pmin, cap); out.textContent = qty[p.id]; total(); if (isPick(p)) renderPicks(p); if (hasOpts(p)) renderOpts(p); }
-      else if (p.left != null) { $("err").textContent = "מ" + p.name + " נשארו רק " + cap; }
+      else if (p.left != null) { $("err").textContent = "מ" + p.name + " נשארו רק " + cap; WANT[p.id] = { name: p.name, want: cap + 1, left: cap }; }
     };
     if (p.locked) { plus.disabled = true; minus.disabled = true; row.classList.add("locked"); }
     q.append(plus, out, minus);
@@ -1248,7 +1249,7 @@ $("send").onclick = async () => {
   const data = {
     token: CUR_TOKEN, name: $("name").value.trim().replace(/\s+/g, " "), phone: $("phone").value.trim(), email: $("email").value.trim(),
     point: radio("point"), city: $("city").value.trim(), location: radio("loc"), date: $("date").value,
-    notes: notesWithProducts(), qty: qty, flav: (syncPicks(), fqty), picks: inlinePick() ? picksForServer() : undefined, agree: true,
+    notes: notesWithProducts(), qty: qty, flav: (syncPicks(), fqty), picks: inlinePick() ? picksForServer() : undefined, wantMore: WANT, agree: true,
     siteUrl: location.origin + location.pathname + "?f=" + FID,
   };
   try {
