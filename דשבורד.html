@@ -439,7 +439,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           '<small style="display:block;color:#4A6E6B">פותחים/סוגרים בכרטיס "🌱 כל הספקים", ליד "מגיע השבוע".</small>';
         el.querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => {
           const v = b.getAttribute("data-sv");
-          if (v === "closed" && !confirm("לסגור עכשיו את הטופס של " + f.name + "?\nלקוחות לא יוכלו להזמין עד שתפתחי אותו או תחזירי לשעות הקבועות.")) return;
+          if (v === "closed" && !confirm("לסגור עכשיו את הטופס של " + f.name + "?\nלקוחות לא יוכלו להזמין עד שתפתחי אותו.")) return;
           el.querySelectorAll("button").forEach(x => x.disabled = true);
           try { const n = await stCall(f, v); stBox(el, f, n); toast(n.closed ? "הטופס של " + f.name + " נסגר 🔒" : "הטופס של " + f.name + " פתוח 🟢"); }
           catch (e) { toast("⚠️ לא הצלחנו לשנות – נסי שוב"); stBox(el, f, st); }
@@ -2294,7 +2294,7 @@ function rowFo(s,i){const K=fKind(s),x=FST[s.h];if(K.k==="site"&&!x)fLoad(s);
 function formBox(s,i){const K=fKind(s),x=FST[s.h],load=K.k==="site"&&(!x||x.loading);
   if(K.k==="site"&&!x)fLoad(s);
   const n=fNow(s),ca=qCloseAt(s);
-  const why=load?"":n.man?"שינוי ידני שלך – נשאר עד שתחזירי לשעות הקבועות":(ca?"לפי השעות הקבועות · נסגר "+qWhen(ca):(s.o?"אין שעת סגירה קבועה":"הספק לא מגיע השבוע"));
+  const why=load?"":n.man?"שינוי ידני שלך – נשאר עד שתשני":(ca?"לפי השעות הקבועות · נסגר "+qWhen(ca):(s.o?"אין שעת סגירה קבועה":"הספק לא מגיע השבוע"));
   const st=load?'<span class="fst">⏳ בודקת…</span>':`<span class="fst ${n.open?"op":"cl"}">${n.open?"🟢 פתוח להזמנות":"🔒 סגור להזמנות"}</span>`;
   const err=K.k==="site"&&x&&x.err?`<p class="dnote warn">${x.err==="nokey"?"⚠️ כדי לפתוח/לסגור את הטופס עצמו צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\". באתר השינוי כבר עובד.":"⚠️ לא הצלחתי לבדוק את הטופס עצמו. אפשר לנסות שוב."}</p>`:"";
   const u=esc(s.url||"");
@@ -2306,7 +2306,7 @@ function formBox(s,i){const K=fKind(s),x=FST[s.h],load=K.k==="site"&&(!x||x.load
     :view)+(K.k==="mypips"?'<p class="dnote">פתוח/סגור צריך לשנות גם במייפיפס.</p>':K.k==="gform"?'<p class="dnote">פתוח/סגור צריך לשנות גם בגוגל פורמס.</p>':"");
   return `<div class="dbox" id="fbx-${s.h}"><span class="dlab">📝 טופס הזמנות</span>${st}
     <div class="seg" role="group" aria-label="טופס הזמנות של ${esc(s.n)}"><button type="button" data-fo="${i}" data-v="open" aria-pressed="${!load&&n.open}"${load?" disabled":""}><span class="em" aria-hidden="true">🔓 </span>פתוח</button><button type="button" data-fo="${i}" data-v="closed" aria-pressed="${!load&&!n.open}"${load?" disabled":""}><span class="em" aria-hidden="true">🔒 </span>סגור</button></div>
-    <small class="dwhy">${esc(why)}</small>${n.man&&!load?`<button type="button" class="dlnk" data-fo="${i}" data-v="auto">↩️ חזרה לשעות הקבועות</button>`:""}${err}${extra}</div>`}
+    <small class="dwhy">${esc(why)}</small>${err}${extra}</div>`}
 function dualBox(s,i){const on=!!s.o;
   return `<div class="dual">
     <div class="dbox"><span class="dlab">🌱 באתר השבוע</span>
@@ -2328,7 +2328,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   try{applyFreqD();await quickSave(s,["o","nx","ov"]);dMsg(`נשמר ✓ ${s.n}: ${on?"מגיע השבוע – מופיע באתר":"לא מגיע השבוע – מוסתר מהלקוחות"}.`);render()}
   catch(err){Object.assign(s,prev);supsRender();dMsg(err&&err.message==="new"?"הספק עוד לא נשמר. נסי שוב בעוד רגע.":"השמירה לא הצליחה. בדקי את החיבור ונסי שוב.")}});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-fo]");if(!b)return;const s=DATA.suppliers[+b.dataset.fo];if(!s)return;const v=b.dataset.v;
-  if(v==="closed"&&!confirm("לסגור עכשיו את ההזמנות של "+s.n+"?\nזה נשאר סגור עד שתפתחי או תחזירי לשעות הקבועות."))return;
+  if(v==="closed"&&!confirm("לסגור עכשיו את ההזמנות של "+s.n+"?\nזה נשאר סגור עד שתפתחי."))return;
   const prevFo=s.fo;s.fo=v==="auto"?null:v;const K=fKind(s);
   document.querySelectorAll(`#fbx-${s.h} button`).forEach(x=>x.disabled=true);dMsg("שומרת…");
   let formOk=true;
