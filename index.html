@@ -465,6 +465,7 @@ footer b{font-family:var(--hand);font-weight:700;color:var(--sun);font-size:30px
 .perk-offer .btn{justify-self:start}
 
 .rows:not(:has(div)){display:none}
+.rows[hidden]{display:none!important}
 .badge.kosher{color:#1F6FB2;border-color:#1F6FB2}
 .badge.kosher-home{color:#6A5BB0;border-color:#6A5BB0}
 .more{font-size:15px;color:var(--muted);margin-top:-4px}
@@ -1922,15 +1923,15 @@ function renderGrid(){
   const np=ilParts(Date.now()),ct=s=>{if(np.wd!==2||!isOpen(s))return Infinity;const t=closeAt(s),p=ilParts(t);const hm=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(t));return(p.y===np.y&&p.mo===np.mo&&p.d===np.d)&&hm<="14:00"?t:Infinity};   // ביום שלישי מחצות: מי שנסגר היום עד 14:00 – ראשונים
   L.sort((a,b)=>(isOpen(b)-isOpen(a))||(srt==="mine"?((b.pin?1:0)-(a.pin?1:0))||(a.pin&&b.pin?S.indexOf(a)-S.indexOf(b):0)||(cA(a)-cA(b))||S.indexOf(a)-S.indexOf(b):0)||(srt==="close"&&isOpen(a)?closeAt(a)-closeAt(b):0)||a.n.localeCompare(b.n,"he"));
   $("grid").innerHTML=L.length?L.map(s=>{const C=CATS[s.c],inL=!!list[s.h];return `
-  <article class="card${isOpen(s)?"":" closed"}"${s.f?" data-fri":""}${s.w?" data-ws":""} style="--cc:${STALL[S.indexOf(s)%STALL.length]};--aw:${AWN[STALL[S.indexOf(s)%STALL.length]]||STALL[S.indexOf(s)%STALL.length]}">
+  <article class="card${isOpen(s)||(s.o&&s.fo!=="closed")?"":" closed"}"${s.f?" data-fri":""}${s.w?" data-ws":""} style="--cc:${STALL[S.indexOf(s)%STALL.length]};--aw:${AWN[STALL[S.indexOf(s)%STALL.length]]||STALL[S.indexOf(s)%STALL.length]}">
     <div class="mini-awning" aria-hidden="true"></div>
     ${blob(s.cov)?`<img class="cover" src="${esc(blob(s.cov))}" alt="" loading="lazy">`:""}
     <div class="top">${blob(s.img)?`<img class="mark logo-mark" src="${esc(blob(s.img))}" alt="" loading="lazy">`:`<div class="mark" aria-hidden="true">${initial(s.n)}</div>`}
       <div><div class="cat">${C.label}</div><h3>${esc(s.n)}</h3>
-      ${isOpen(s)?`<p class="c-status st-open"><i aria-hidden="true"></i>${closeAt(s)?"פתוח להזמנות עד "+closeShort(s):"פתוח להזמנות"}</p>`:s.o?'<p class="c-status st-closed"><i aria-hidden="true"></i>ההזמנות נסגרו לשבוע הזה</p>':nextLine(s)}${freqLine(s)}
+      ${isOpen(s)?`<p class="c-status st-open"><i aria-hidden="true"></i>${closeAt(s)?"פתוח להזמנות עד "+closeShort(s):"פתוח להזמנות"}</p>`:s.o?"":nextLine(s)}${freqLine(s)}
       <div class="badges">${ksBadge(s)}${String(s.tags||"").split(/[,،]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span class="badge tag">${esc(x)}</span>`).join("")}${s.f?'<span class="badge fri">🚚 יום שישי, משלוח עד הבית</span>':""}${s.dd?`<span class="badge fri">📦 יחולק ב${esc(s.dd)}</span>`:""}</div></div></div>${s.ksd?`<div class="ksd-panel" id="ksd-${esc(s.h)}" hidden><b>כשרות</b><p>${esc(s.ksd).replace(/\n/g,"<br>")}</p></div>`:""}
-    <dl class="rows">
-      ${closeAt(s)?`<div class="cdrow"><dt class="sr-only">זמן שנשאר להזמנה</dt><dd><span class="cd" data-cd="${s.h}"></span></dd></div>`:""}
+    <dl class="rows"${!isOpen(s)&&s.o?" hidden":""}>
+      ${isOpen(s)&&closeAt(s)?`<div class="cdrow"><dt class="sr-only">זמן שנשאר להזמנה</dt><dd><span class="cd" data-cd="${s.h}"></span></dd></div>`:""}
       ${s.ks?`<div><dt>כשרות</dt><dd class="ks">${esc(s.ks)}</dd></div>`:""}
     </dl>
     ${s.d||s.more?`<div class="desc-panel${((s.d||"")+(s.more||"")).length>70?" clamp":""}" id="d-${esc(s.h)}">${s.d?`<p>${esc(s.d)}</p>`:""}${s.more?`<p>${esc(s.more).replace(/\n/g,"<br>")}</p>`:""}</div>${((s.d||"")+(s.more||"")).length>70?`<button type="button" class="desc-more" data-desc="${esc(s.h)}" aria-expanded="false" aria-controls="d-${esc(s.h)}">קרא עוד<span class="sr-only"> על ${esc(s.n)}</span> ▾</button>`:""}`:""}${WEEKLY[s.h]?`<p class="wk-line"><b>🛒 השבוע בחנות:</b> ${esc(WEEKLY[s.h])}</p>`:""}
