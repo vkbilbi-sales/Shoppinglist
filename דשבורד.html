@@ -347,7 +347,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       erlich: "https://docs.google.com/spreadsheets/d/1-UJI_WeIboDpL2Ql4KVE_q6CGygIFNcEM9aNyJTVAoo/edit"
     };
     // טפסים שיש להם לחצני "שבוע חדש" ו"החזרת השבוע האחרון"
-    const WEEKF = ["napoli", "hummus", "monka", "rosenberg", "kamara", "protein", "hanoch", "noorz"];
+    const WEEKF = ["napoli", "hummus", "monka", "rosenberg", "kamara", "protein", "hanoch", "noorz", "barama", "lotus"];
     const formId = u => (String(u || "").match(/[?&]f=([\w-]+)/) || [])[1] || "";
     function render(d) {
       // טופס שהגיליון שלו לא נקרא (שדה error) מגיע בלי טבלאות – משלימים ריק כדי שטופס אחד לא יפיל את כל הרשימה
@@ -381,7 +381,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         "</div>" + (f.api ? '<button class="btn of-lb" type="button" style="width:100%;padding:.55rem" data-ed="' + i + '">✏️ עריכת הטופס – נקודות, מוצרים ומחירים</button><div class="of-ed" id="of-ed' + i + '" hidden></div>' : "") + 
         '<div class="of-frs">' + (fr ? '<span>🔄 הטופס אופס ב-' + esc(fmtDT(fr.at)) + ' – מוצגות רק הזמנות חדשות (בגיליון יש ' + fmt(f0.count) + ') · <button type="button" class="of-lnk" data-unfr="' + i + '">ביטול האיפוס</button></span>' : '') +
         '<button type="button" class="of-lnk" data-fr="' + i + '">🔄 איפוס הטופס</button></div>' +
-        (WEEKF.includes(formId(f.formUrl)) ? '<div class="of-wk"><span>📅 שבוע חדש מתחיל לבד ביום חמישי ב-12:00</span>' +
+        (WEEKF.includes(formId(f.formUrl)) ? '<div class="of-wk"><span>📅 שבוע חדש מתחיל רק כשלוחצים על הלחצן</span>' +
           '<button type="button" class="btn of-lb" data-nw="' + i + '">🆕 שבוע חדש עכשיו</button>' +
           '<button type="button" class="btn of-lb" data-uw="' + i + '">↩️ החזרת השבוע האחרון</button>' +
           '<span class="of-wkm" id="of-wkm' + i + '" aria-live="polite"></span></div>' : '') +
