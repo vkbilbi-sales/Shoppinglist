@@ -713,6 +713,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       return '<h4>' + title + '</h4><div data-list="' + key + '">' + items.map(v => '<div class="of-li"><input type="text" value="' + esc(v) + '" placeholder="' + ph + '"><button type="button" class="of-x" aria-label="מחיקה">✕</button></div>').join("") +
         '</div><button type="button" class="of-add" data-addli="' + key + '" data-ph="' + ph + '">+ הוספה</button>';
     }
+    let STOCKNOW = false;   // טופס ששדה המלאי שלו הוא "כמה יש עכשיו"
     let ADV = false;   // טפסים שתומכים במלאי, "אזל" והוספת מוצרים באמצע השבוע
     let CURIMGS = {};
     const FBDB = "https://saleslist-vered-default-rtdb.firebaseio.com/";
@@ -772,7 +773,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           '<div class="of-li"><input type="text" data-p="name" value="' + esc(p.name) + '" placeholder="שם המוצר" aria-label="שם המוצר">' +
           '<input type="text" data-p="note" value="' + esc(p.baseNote != null ? p.baseNote : (p.note || "")) + '" placeholder="למשל 2 ק&quot;ג" aria-label="כמות או הערה" style="max-width:110px"></div>' +
           '<div class="of-li"><input type="number" data-p="price" min="0" step="0.5" value="' + esc(p.price) + '" aria-label="מחיר"><span>₪</span>' +
-          '<input type="number" data-p="stock" min="0" step="1" value="' + esc(p.stock == null ? "" : p.stock) + '" placeholder="מלאי" aria-label="כמות במלאי (ריק = בלי הגבלה)" title="כמות במלאי – ריק = בלי הגבלה"><span class="of-left">' + esc(left) + '</span>' +
+          '<input type="number" data-p="stock" min="0" step="1" value="' + esc(STOCKNOW && p.id && p.left != null ? p.left : (p.stock == null ? "" : p.stock)) + '"' + (STOCKNOW ? ' placeholder="כמה יש עכשיו" aria-label="כמה יש עכשיו (ריק = בלי הגבלה)" title="כמה יש עכשיו – ריק = בלי הגבלה"><span class="of-left">כמה יש עכשיו</span>' : ' placeholder="מלאי" aria-label="כמות במלאי (ריק = בלי הגבלה)" title="כמות במלאי – ריק = בלי הגבלה"><span class="of-left">' + esc(left) + '</span>') +
           '<label class="of-hid"><input type="checkbox" data-p="soldOut"' + ((p.soldOutSet != null ? p.soldOutSet : p.soldOut) ? " checked" : "") + '> אזל</label>' +
           '<label class="of-hid"><input type="checkbox" data-p="hidden"' + (p.hidden ? " checked" : "") + '> מוסתר</label></div>' +
           '<div class="of-li"><span class="of-catlab">📂 קטגוריה</span><input type="text" data-p="cat" list="of-cats-dl" value="' + esc(p._cat || "") + '" placeholder="למשל: עוגות, עוגיות" aria-label="קטגוריה של המוצר"></div>' +
@@ -836,8 +837,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     }
     function flavRow(f) {
       return '<div class="of-li" data-fid="' + esc(f.id || "") + '"><input type="text" data-f="name" value="' + esc(f.name) + '" placeholder="שם הטעם" aria-label="שם הטעם">' +
-        '<input type="number" data-f="stock" min="0" step="1" value="' + esc(f.stock == null ? "" : f.stock) + '" placeholder="מלאי" aria-label="מלאי לטעם (ריק = בלי הגבלה)" style="max-width:80px">' +
-        (f.left != null ? '<span class="of-left">נשארו ' + f.left + '</span>' : '') +
+        '<input type="number" data-f="stock" min="0" step="1" value="' + esc(STOCKNOW && f.id && f.left != null ? f.left : (f.stock == null ? "" : f.stock)) + '" placeholder="' + (STOCKNOW ? 'כמה יש עכשיו' : 'מלאי') + '" aria-label="מלאי לטעם (ריק = בלי הגבלה)" style="max-width:80px">' +
+        (STOCKNOW ? '<span class="of-left">כמה יש עכשיו</span>' : f.left != null ? '<span class="of-left">נשארו ' + f.left + '</span>' : '') +
         '<label class="of-hid"><input type="checkbox" data-f="soldOut"' + ((f.soldOutSet != null ? f.soldOutSet : f.soldOut) ? " checked" : "") + '> אזל</label>' +
         '<label class="of-hid"><input type="checkbox" data-f="hidden"' + (f.hidden ? " checked" : "") + '> מוסתר</label></div>';
     }
@@ -850,6 +851,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         if (!j.ok) throw new Error(j.error);
         const c = j.data;
         ADV = !!c.addAnytime;
+        STOCKNOW = box._stockNow = !!c.stockNow;
+        box.addEventListener("input", ev => { if (ev.target.matches('[data-p="stock"],[data-f="stock"]')) ev.target.dataset.dirty = "1"; });
         CURIMGS = c.images || {};
         const fid = fidOf(f);
         box._catColors = ADV && fid ? await loadCats(fid, c.products || []) : {};
@@ -883,7 +886,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const canAdd = ADV || c.points;
         h += '<h4>מוצרים ומחירים</h4>' + (canAdd ? '<button type="button" class="of-add top" data-addprod>➕ מוצר חדש</button>' + (ADV ? "" : '<p class="lk-p" style="margin:0 0 .3rem">מוצר חדש אפשר להוסיף רק כשאין עדיין הזמנות לשבוע הנוכחי.</p>') : "") +
           '<p class="lk-p" style="margin:0 0 .3rem">הסדר כאן הוא הסדר בטופס: <b>גוררים מוצר ב-☰</b> למקום שרוצים, והסדר נשמר לבד. <b>📄 שכפול</b> יוצר עותק של המוצר מתחתיו – משנים רק את מה שצריך (למשל את השם) ולוחצים "💾 שמירת המוצר". <b>📂 קטגוריה</b>: מוצרים עם אותה קטגוריה מופיעים בטופס תחת כותרת אחת – כדאי לשים אותם אחד אחרי השני. <b>🏷️ תווית</b>: חדש / מומלץ / בסט סלר, או כל תווית אחרת שכותבים. <b>📝 תיאור</b>: מופיע בטופס תחת "פרטים והוראות". מוצר שלא רוצים יותר – מסמנים "מוסתר" (אי אפשר למחוק, כדי לא לשבש הזמנות קיימות).' +
-          (ADV ? ' <b>מלאי</b>: כמה יחידות יש למכירה – כשנגמר, המוצר מסומן "אזל" לבד. אפשר להגדיל את המלאי בכל רגע. ריק = בלי הגבלה. <b>אזל</b>: סוגר את המוצר מיד.' : '') + '</p>' +
+          (ADV ? (STOCKNOW ? ' <b>כמה יש עכשיו</b>: כמה יחידות זמינות ברגע זה, בלי קשר למה שכבר הוזמן. כשנגמר, המוצר מסומן "אזל" לבד. ריק = בלי הגבלה.' : ' <b>מלאי</b>: כמה יחידות יש למכירה – כשנגמר, המוצר מסומן "אזל" לבד. אפשר להגדיל את המלאי בכל רגע. ריק = בלי הגבלה.') + ' <b>אזל</b>: סוגר את המוצר מיד.' : '') + '</p>' +
           '<datalist id="of-cats-dl">' + [...new Set((c.products || []).map(p => p._cat).filter(Boolean))].map(x => '<option value="' + esc(x) + '">').join("") + '</datalist>' +
           '<datalist id="of-badges-dl">' + [...new Set(["חדש", "מומלץ", "בסט סלר"].concat((c.products || []).map(p => p._badge).filter(Boolean)))].map(x => '<option value="' + esc(x) + '">').join("") + '</datalist>' +
           '<div data-prods>' + c.products.map(prodRow).join("") + "</div>";
@@ -1097,11 +1100,13 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       const cfg = {};
       box.querySelectorAll("[data-k]").forEach(el => cfg[el.getAttribute("data-k")] = el.value);
       box.querySelectorAll("[data-list]").forEach(l => cfg[l.getAttribute("data-list")] = [...l.querySelectorAll("input")].map(x => x.value.trim()).filter(Boolean));
+      // בטופס "כמה יש עכשיו" שולחים מלאי רק לשדה שנגעו בו (או למוצר חדש)
+      const stk = (row, inp, idAttr) => !box._stockNow ? { stock: inp.value.trim() } : (inp.dataset.dirty || !row.getAttribute(idAttr)) ? { stockNow: inp.value.trim() } : {};
       cfg.products = box.querySelector("[data-prods] .of-prod")
         ? [...box.querySelectorAll("[data-prods] .of-prod")].map(r => {
             const g = k => r.querySelector('[data-p="' + k + '"]');
             const o = { id: r.getAttribute("data-pid") || "", name: g("name").value.trim(), note: g("note").value.trim(), price: Number(g("price").value),
-              stock: g("stock").value.trim(), soldOut: g("soldOut").checked, hidden: g("hidden").checked };
+              soldOut: g("soldOut").checked, hidden: g("hidden").checked, ...stk(r, g("stock"), "data-pid") };
             if (g("img") && g("img").value) o.img = g("img").value;
             return o;
           }).filter(p => p.id || p.name)
@@ -1111,13 +1116,14 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           }).filter(p => p.id || p.name);
       if (box.querySelector("[data-flavs]")) cfg.flavors = [...box.querySelectorAll("[data-flavs] .of-li")].map(r => {
         const g = k => r.querySelector('[data-f="' + k + '"]');
-        return { id: r.getAttribute("data-fid") || "", name: g("name").value.trim(), stock: g("stock").value.trim(), soldOut: g("soldOut").checked, hidden: g("hidden").checked };
+        return { id: r.getAttribute("data-fid") || "", name: g("name").value.trim(), soldOut: g("soldOut").checked, hidden: g("hidden").checked, ...stk(r, g("stock"), "data-fid") };
       }).filter(f => f.id || f.name);
       msg.style.color = "#126F74"; msg.textContent = "שומר…";
       try {
         const r = await fetch(f.api, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "saveConfig", key: getKey(), cfg: cfg }) });
         const j = await r.json();
         if (!j.ok) throw new Error(j.error || "שגיאה");
+        box.querySelectorAll('[data-p="stock"],[data-f="stock"]').forEach(x => delete x.dataset.dirty);
         let catErr = "";
         if (box._fid && box.querySelector('[data-prods] [data-p="cat"]')) {
           try {
