@@ -347,7 +347,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       erlich: "https://docs.google.com/spreadsheets/d/1-UJI_WeIboDpL2Ql4KVE_q6CGygIFNcEM9aNyJTVAoo/edit"
     };
     // טפסים שיש להם לחצני "שבוע חדש" ו"החזרת השבוע האחרון"
-    const WEEKF = ["napoli", "hummus", "monka", "rosenberg", "kamara", "protein", "hanoch", "noorz", "barama", "lotus"];
+    const WEEKF = ["napoli", "hummus", "monka", "rosenberg", "kamara", "protein", "hanoch", "noorz", "barama", "lotus", "eggs", "erlich"];
     const formId = u => (String(u || "").match(/[?&]f=([\w-]+)/) || [])[1] || "";
     function render(d) {
       // טופס שהגיליון שלו לא נקרא (שדה error) מגיע בלי טבלאות – משלימים ריק כדי שטופס אחד לא יפיל את כל הרשימה
@@ -395,7 +395,8 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       // שבוע חדש / החזרת השבוע האחרון – פועל ישירות על הגיליון של הטופס
       const wkCall = async (b, api, ask) => {
         const i = +b.getAttribute(api === "newweek" ? "data-nw" : "data-uw"), f = D0.forms[i], m = $("of-wkm" + i);
-        if (!confirm(ask.replace("{n}", f.name))) return;
+        const extra = api === "newweek" && formId(f.formUrl) === "erlich" ? "\nשימי לב: יישלח ליצרן וגם אלייך מייל \"ההזמנות נסגרו\"." : "";
+        if (!confirm(ask.replace("{n}", f.name) + extra)) return;
         b.disabled = true; m.style.color = "#126F74"; m.textContent = "⏳ רגע…";
         try {
           const r = await fetch(f.api + "?api=" + api + "&k=" + encodeURIComponent(getKey()), { credentials: "omit" });
