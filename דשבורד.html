@@ -1983,6 +1983,9 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .dbtn:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}.dnote.warn{color:#8A2F2F}
 .sup-close{font-weight:400;color:#4A6E6B;font-size:.8rem}
 .sup-row{flex-wrap:wrap}
+.sup-row .rowfo{flex:1 1 100%;font:inherit;font-weight:700;font-size:.85rem;min-height:44px;padding:.3rem .7rem;border-radius:10px;border:2px solid;cursor:pointer;background:#fff}
+.sup-row .rowfo.do-close{color:#8A2F2F;border-color:#8A2F2F}.sup-row .rowfo.do-open{color:#1E6B47;border-color:#1E6B47}
+.sup-row .rowfo:disabled{opacity:.6;cursor:default}
 .sup-row .sup-more{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.4rem;padding-top:.5rem;border-top:1px solid #E3ECEB}
 .sup-row .sup-more>.delbtn{order:-1}
 .sup-row.shut .fqtag,.sup-row.shut .pstag,.sup-row.shut .nxbtn{display:none}
@@ -2278,11 +2281,15 @@ async function fkeyGet(){if(FKEY)return FKEY;try{FKEY=localStorage.getItem("rk-f
 async function fState(s,v){const K=fKind(s);if(K.k!=="site")return null;const api=(await fapiLoad())[K.id],key=await fkeyGet();if(!api)throw new Error("noapi");if(!key)throw new Error("nokey");
   const j=await fetch(api+"?api=state&k="+encodeURIComponent(key)+(v?"&v="+v:""),{credentials:"omit"}).then(r=>r.json());if(!j.ok)throw new Error(j.error||"");return j.data}
 function fLoad(s){if(fKind(s).k!=="site"||FST[s.h])return;FST[s.h]={loading:1};
-  fState(s,"").then(st=>{FST[s.h]={st}},e=>{FST[s.h]={err:e&&e.message||"x"}}).then(()=>{const b=document.getElementById("fbx-"+s.h);if(b){const i=(DATA.suppliers||[]).indexOf(s);if(i>=0)b.outerHTML=formBox(s,i)}})}
+  fState(s,"").then(st=>{FST[s.h]={st}},e=>{FST[s.h]={err:e&&e.message||"x"}}).then(()=>{const b=document.getElementById("fbx-"+s.h);if(b){const i=(DATA.suppliers||[]).indexOf(s);if(i>=0)b.outerHTML=formBox(s,i)}const r=document.getElementById("rfo-"+s.h),n=(DATA.suppliers||[]).indexOf(s);if(r&&n>=0)r.outerHTML=rowFo(s,n)})}
 /* מצב הטופס כפי שהלקוחות רואים אותו */
 function fNow(s){const K=fKind(s),x=FST[s.h];
   if(K.k==="site"&&x&&x.st)return{open:!x.st.closed,man:!!(x.st.manual||s.fo)};
   if(s.fo==="open")return{open:true,man:true};if(s.fo==="closed")return{open:false,man:true};return{open:qAutoOpen(s),man:false}}
+/* כפתור פתיחה/סגירה ישירות על שורת הספק (רק למי שמגיע השבוע) */
+function rowFo(s,i){const K=fKind(s),x=FST[s.h];if(K.k==="site"&&!x)fLoad(s);
+  const load=K.k==="site"&&(!FST[s.h]||FST[s.h].loading),open=fNow(s).open;
+  return `<button type="button" id="rfo-${s.h}" class="rowfo ${open?"do-close":"do-open"}" data-fo="${i}" data-v="${open?"closed":"open"}" aria-label="${open?"סגירת":"פתיחת"} ההזמנות של ${esc(s.n)}"${load?" disabled":""}>${load?"⏳ בודקת…":open?"🔒 לסגור הזמנות":"🔓 לפתוח הזמנות"}</button>`}
 function formBox(s,i){const K=fKind(s),x=FST[s.h],load=K.k==="site"&&(!x||x.loading);
   if(K.k==="site"&&!x)fLoad(s);
   const n=fNow(s),ca=qCloseAt(s);
@@ -2373,6 +2380,7 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
       ${s.ps?`<span class="atag pstag" id="fqn-${i}">⏸ מושהה</span>`:freqNext(s)?(()=>{const r=freqNext(s);return ovOn(s)?`<span class="atag fqtag${s.o?" on":""}" id="fqn-${i}">✋ השבוע: ${s.o?"מגיע":"לא מגיע"} (שינוי חד־פעמי) · <button type="button" class="ovreset" data-ovreset="${i}">ביטול</button></span>`:`<span class="atag fqtag${r.now?" on":""}" id="fqn-${i}">🔁 ${fqTxt(s.fq)} · ${r.now?"מגיע השבוע":r.date?"הבא: "+dTxt(r.date):"⚠ צריך לקבוע תאריך הבא"}</span>`})():s.o?'':`<button type="button" class="nxbtn${s.nx?" on":""}" data-nx="${i}" aria-pressed="${s.nx?"true":"false"}">⏳ שבוע הבא</button>`}
       ${dr?`<span class="sarrs"><button type="button" class="arr" data-sup2="${i}" aria-label="להעלות באתר: ${esc(s.n)}">⬆<span>למעלה</span></button>${kd==="pin"?`<button type="button" class="arr" data-sdn2="${i}" aria-label="להוריד באתר: ${esc(s.n)}">⬇<span>למטה</span></button>`:""}</span>`:""}
       <button type="button" class="tgbtn" data-tg="${i}" aria-expanded="${op}" aria-label="${op?"סגירת":"פתיחת"} החלון של ${esc(s.n)}">${op?"▲ סגירה":"▼ פתיחה"}</button>
+      ${arrv(s)?rowFo(s,i):""}
       ${op?`<div class="sup-more">
       <button type="button" class="delbtn" data-edit="${i}" aria-expanded="${SUPEDIT===s.h}" aria-label="עריכת הגדרות הספק ${esc(s.n)}" title="שם, קטגוריה, שעות סגירה, תמונה ותגיות">✏️ הגדרות ספק</button>
       <button type="button" class="delbtn${SUPDELASK===s.h?" ask":""}" data-del="${i}" aria-label="מחיקת ${esc(s.n)}">${SUPDELASK===s.h?"למחוק? לחצי שוב":"🗑"}</button>
