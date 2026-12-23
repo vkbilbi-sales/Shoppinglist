@@ -53,7 +53,62 @@
     return { orders: orders, totals: Array.from(tot).filter(x => x[1]) };
   }
 
-  function draw(f) {
+  // תכולת המארזים הקבועים של חומוס הגיבור, לפי תיאור המוצר בטופס: [מה להכין, כמות במארז אחד]
+  const FIXED = {
+    "ערכת חומוס הגיבור": { sig: "חצי ק\"ג חומוס, רבע ק\"ג גרגרי חומוס, רבע ק\"ג טחינה, רבע ק\"ג פול, סלט ירקות, 4 פיתות", has: [["חומוס (בלי ציון סוג) – חצי קילו", 1], ["גרגרי חומוס – רבע קילו", 1], ["טחינה – רבע קילו", 1], ["פול – רבע קילו", 1], ["סלט ירקות (בערכה)", 1], ["פיתות", 4], ["ערכת חמוצים", 1]] },
+    "מארז משפחתי חומוס הגיבור": { sig: "1 ק\"ג חומוס, רבע ק\"ג גרגרי חומוס, רבע ק\"ג פול, רבע ק\"ג טחינה, 10 פיתות ו-2 ערכות חמוצים", has: [["חומוס (בלי ציון סוג) – 1 קילו", 1], ["גרגרי חומוס – רבע קילו", 1], ["פול – רבע קילו", 1], ["טחינה – רבע קילו", 1], ["פיתות", 10], ["ערכת חמוצים", 2]] },
+    "מארז סלט משפחתי הגיבור": { sig: "2 סלטי ירקות (400 גרם כל אחד), רבע ק\"ג חומוס נקי, רבע ק\"ג גרגרי חומוס, רבע ק\"ג טחינה, 2 ביצים קשות, 3 פיתות", has: [["סלט ירקות קצוץ", 2], ["חומוס נקי – רבע קילו", 1], ["גרגרי חומוס – רבע קילו", 1], ["טחינה – רבע קילו", 1], ["ביצה קשה", 2], ["פיתות", 3], ["ערכת חמוצים", 1]] }
+  };
+  // דיל/מארז עם בחירות: "... (טחינה 1, משאושה 2)" – המספרים הם הסך של כל השורה
+  const choices = name => {
+    if (!/לבחירה|מארז|דיל/.test(name)) return null;
+    const m = name.match(/\(([^()]*)\)\s*$/);
+    if (!m) return null;
+    const parts = m[1].split(",").map(x => x.trim().match(/^(.*\D)\s+(\d+)$/));
+    return parts.every(Boolean) ? parts.map(x => [x[1].trim(), +x[2]]) : null;
+  };
+  // פירוק הכמויות ל"מה להכין" ו"מה לארוז". בלי דילים ומארזים – null
+  function breakdown(totals, cfg) {
+    const prods = (cfg && cfg.products) || [];
+    const full = c => { const hit = prods.map(p => p.name).concat(totals.map(t => t[0])).find(n => n === c || n.startsWith(c + " – ")); return hit || c; };
+    const make = new Map(), pack = [], warn = [];
+    const add = (n, q, from) => { const e = make.get(n) || { n: 0, single: 0, deal: 0, fixed: 0 }; e.n += q; e[from] += q; make.set(n, e); };
+    totals.forEach(t => {
+      const name = t[0], q = t[1], ch = choices(name), fx = FIXED[name];
+      if (fx) {
+        pack.push(t);
+        const p = prods.find(x => x.name === name);
+        if (p && String(p.desc || "").indexOf(fx.sig) < 0) { warn.push("תכולת \"" + name + "\" השתנתה בטופס – לא נספרה ב\"מה להכין\""); return; }
+        fx.has.forEach(h => add(h[0], h[1] * q, "fixed"));
+        return;
+      }
+      const pit = name.match(/\+\s*(\d+) פיתות/);
+      if (ch || pit) {
+        pack.push(t);
+        if (ch) ch.forEach(c => add(full(c[0]), c[1], "deal"));
+        else warn.push("הבחירות ב\"" + name + "\" לא נספרו ב\"מה להכין\"");
+        if (pit) add("פיתות", +pit[1] * q, "deal");
+        return;
+      }
+      const five = name.match(/^מארז (\d+) פיתות$/);
+      if (five) add("פיתות", +five[1] * q, "single"); else add(name, q, "single");
+    });
+    if (!pack.length) return null;
+    const rows = Array.from(make).map(([n, e]) => {
+      const parts = [];
+      if (e.deal || e.fixed) {
+        if (e.single) parts.push(e.single + " בודדים");
+        if (e.deal) parts.push(e.deal + " בדילים");
+        if (e.fixed) parts.push(e.fixed + " במארזים");
+      }
+      return [n, e.n, parts.join(" + ")];
+    });
+    // אותו מוצר בגדלים שונים מופיע בשורות צמודות
+    rows.sort((a, b) => a[0].localeCompare(b[0], "he"));
+    return { make: rows, pack: pack, warn: warn };
+  }
+
+  function draw(f, cfg) {
     const data = parse(f), color = /^#[0-9a-f]{6}$/i.test(f.color || "") ? f.color : "#8E3B5E";
     const pages = [];
     let g, y;
@@ -157,8 +212,23 @@
     if (y + 40 > H - M) { newPage("ההזמנות (המשך)"); }
     text(data.orders.length + " הזמנות · סה\"כ " + fmt(sum) + " ₪", W - M, y + 12, 24, true);
 
-    // ---- כמויות (עמוד נפרד) ----
-    if (data.totals.length) {
+    const bd = breakdown(data.totals, cfg);
+    if (bd) {
+      const section = (title, spec, rows, cells) => {
+        const cols = table(spec);
+        newPage(title); header(cols);
+        rows.forEach(r => {
+          const v = cells(r), lines = v.map((x, k) => wrap(x[0], cols[k].w - 24, x[1], x[2]));
+          const h = Math.max.apply(null, lines.map((l, k) => l.length * (v[k][1] + 7))) + 18;
+          if (y + h > bottom) { newPage(title + " (המשך)"); header(cols); }
+          lines.forEach((ls, k) => ls.forEach((l, n) => text(l, k === 1 ? cols[k].left + cols[k].w / 2 : cols[k].right - 12, y + 10 + n * (v[k][1] + 7), v[k][1], v[k][2], k === 1 ? "center" : "right")));
+          frame(cols, h); y += h;
+        });
+      };
+      section("מה להכין", [["מוצר", .50], ["כמות", .14], ["פירוט", .36]], bd.make, r => [[r[0], 24, true], [fmt(r[1]), 30, true], [r[2], 20, false]]);
+      bd.warn.forEach(w => wrap("⚠️ " + w, W - 2 * M, 20, true).forEach(l => { if (y + 30 > H - M) newPage("מה להכין (המשך)"); text(l, W - M, y + 10, 20, true, "right", "#B00020"); y += 28; }));
+      section("מה לארוז – דילים ומארזים", [["דיל / מארז", .82], ["כמות", .18]], bd.pack, r => [[r[0], 24, true], [fmt(r[1]), 30, true]]);
+    } else if (data.totals.length) {
       const qc = table([["מוצר", .78], ["כמות", .22]]);
       newPage("כמויות להכנה"); header(qc);
       let units = 0;
@@ -183,11 +253,14 @@
     if (!(f.rows || []).length) throw new Error("אין הזמנות");
     await load();
     try { await Promise.all([document.fonts.load("400 20px Heebo", "אב"), document.fonts.load("700 20px Heebo", "אב")]); } catch (e) {}
+    // רשימת המוצרים מהטופס – לשמות המלאים של הבחירות בדילים
+    let cfg = null;
+    if (f.api) try { cfg = (await (await fetch(f.api + "?api=config", { credentials: "omit" })).json()).data; } catch (e) {}
     const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
-    draw(f).forEach((cv, i) => { if (i) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297); });
+    draw(f, cfg).forEach((cv, i) => { if (i) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297); });
     const d = new Date();
     const name = ("הזמנות " + f.name + " " + d.getDate() + "-" + (d.getMonth() + 1)).replace(/[\\/:*?"<>|]/g, "") + ".pdf";
     return new File([pdf.output("arraybuffer")], name, { type: "application/pdf" });
   }
-  window.ProducerPDF = { make: make, draw: draw, parse: parse };
+  window.ProducerPDF = { make: make, draw: draw, parse: parse, breakdown: breakdown };
 })();
