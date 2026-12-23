@@ -259,6 +259,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-new{background:#E9474A;color:#fff;border-radius:6px;padding:0 .35rem;font-size:.75rem;margin-inline-start:.3rem}
   .of-fg{font-weight:800;margin:.8rem 0 .2rem;color:#0E5A54}
   </style>
+  <script src="producer-pdf.js"></script>
   <script>
   (function () {
     const HUB = "https://script.google.com/macros/s/AKfycbwG-XpNjHPfmvc-kqcOmdKzwYnFMW9AzLDXil9lGQ5eDgwxwDNy1v0c5iJOjaBH_up3/exec";
@@ -376,6 +377,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         (f.supUrl ? '<button class="btn bg" type="button" data-supwa="' + i + '">💬 גיליון ליצרן בוואטסאפ</button>' : '') +
         (f.api ? '<button class="btn bg" type="button" data-sumwa="' + i + '">📋 סיכום כאקסל לוואטסאפ</button>' : '') +
         '<button class="btn of-lb" type="button" data-mail="' + i + '">📧 שליחת הגיליון החי למייל של היצרן</button>' +
+        '<button class="btn bg" type="button" data-pdf="' + i + '">📄 שליחת PDF ליצרן</button>' +
         (ARCH[formId(f.formUrl)] ? '<a class="btn of-lb" href="' + esc(ARCH[formId(f.formUrl)]) + '" target="_blank" rel="noopener">🗄️ ארכיון (רק לך)</a>' : "") +
         '<button class="btn bg" type="button" data-wa="' + esc(shareUrl(f.formUrl)) + '" data-n="' + esc(f.name) + '">💬 שליחה ללקוחות בוואטסאפ</button>' +
         "</div>" + (f.api ? '<button class="btn of-lb" type="button" style="width:100%;padding:.55rem" data-ed="' + i + '">✏️ עריכת הטופס – נקודות, מוצרים ומחירים</button><div class="of-ed" id="of-ed' + i + '" hidden></div>' : "") + 
@@ -507,6 +509,32 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
           } catch (e) {
             b.textContent = label;
             toast("⚠️ לא הצלחנו להכין את הסיכום של " + f.name + (e && e.message ? " (" + e.message + ")" : ""));
+          }
+          b.disabled = false;
+        };
+      });
+      /* 📄 PDF ליצרן (הזמנות + כמויות). לחיצה ראשונה מכינה, לחיצה שנייה פותחת שיתוף. בלי שיתוף קבצים – הקובץ יורד */
+      $("of-list").querySelectorAll("[data-pdf]").forEach(b => {
+        let ready = null;
+        const label = b.textContent;
+        b.onclick = async () => {
+          const f = D0.forms[+b.getAttribute("data-pdf")];
+          if (ready) {
+            const file = ready; ready = null; b.textContent = label;
+            try {
+              if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name }); return; }
+            } catch (e) { if (e && e.name === "AbortError") return; }
+            const u = URL.createObjectURL(file), a = document.createElement("a"); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+            toast("הקובץ " + file.name + " ירד למחשב 📥");
+            return;
+          }
+          b.disabled = true; b.textContent = "⏳ מכינה את ה-PDF…";
+          try {
+            ready = await ProducerPDF.make(f);
+            b.textContent = "📤 ה-PDF מוכן – לחצי לשליחה";
+          } catch (e) {
+            b.textContent = label;
+            toast("⚠️ לא הצלחנו להכין PDF ל" + f.name + (e && e.message ? " (" + e.message + ")" : ""));
           }
           b.disabled = false;
         };
