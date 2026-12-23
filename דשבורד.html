@@ -261,6 +261,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-fg{font-weight:800;margin:.8rem 0 .2rem;color:#0E5A54}
   </style>
   <script src="producer-pdf.js?v=6"></script>
+  <script src="dist-date.js?v=1"></script>
   <script>
   (function () {
     const HUB = "https://script.google.com/macros/s/AKfycbwG-XpNjHPfmvc-kqcOmdKzwYnFMW9AzLDXil9lGQ5eDgwxwDNy1v0c5iJOjaBH_up3/exec";
@@ -370,6 +371,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         '<div class="of-h"><span aria-hidden="true">' + esc(f.emoji) + "</span>" + esc(f.name) + "</div>" +
         '<div class="of-sub">' + esc(f.note) + (f.last ? " · הזמנה אחרונה " + esc(f.last) : "") + "</div>" +
         (f.api ? '<div class="of-state" data-st="' + i + '"><span class="of-stt">⏳ בודקת אם הטופס פתוח…</span></div>' : '') +
+        (f.api && formId(f.formUrl) === "hummus" ? '<div data-dist="' + i + '"></div>' : '') +
         formKpis(f) +
         '<div class="of-links">' +
         '<a class="btn bt" href="' + esc(f.formUrl) + '" target="_blank" rel="noopener">🔗 הטופס ללקוחות</a>' +
@@ -452,6 +454,16 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const r = await fetch(f.api + "?api=state&k=" + encodeURIComponent(getKey()) + (v ? "&v=" + v : ""), { credentials: "omit" });
         const j = await r.json(); if (!j.ok) throw new Error(j.error || ""); return j.data;
       };
+      /* 📅 תאריך חלוקה ומחזור (חומוס) – dist-date.js */
+      $("of-list").querySelectorAll("[data-dist]").forEach(el => {
+        const f = D0.forms[+el.getAttribute("data-dist")];
+        DistDate.mount(el, async p => {
+          const q = p ? "&date=" + p.date + "&every=" + encodeURIComponent(p.every) + "&once=" + p.once : "";
+          const j = await (await fetch(f.api + "?api=dist&k=" + encodeURIComponent(getKey()) + q, { credentials: "omit" })).json();
+          if (!j.ok || !j.data || !j.data.date) throw new Error(j.error || "");
+          return j.data;
+        });
+      });
       $("of-list").querySelectorAll("[data-st]").forEach(el => {
         const f = D0.forms[+el.getAttribute("data-st")];
         stCall(f, "").then(st => stBox(el, f, st), () => stBox(el, f, null));
