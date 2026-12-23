@@ -68,23 +68,26 @@
     return parts.every(Boolean) ? parts.map(x => [x[1].trim(), +x[2]]) : null;
   };
   // פירוק הכמויות ל"מה להכין" ו"מה לארוז". בלי דילים ומארזים – null
-  function breakdown(totals, cfg) {
+  function breakdown(orders, totals, cfg) {
     const prods = (cfg && cfg.products) || [];
     const full = c => { const hit = prods.map(p => p.name).concat(totals.map(t => t[0])).find(n => n === c || n.startsWith(c + " – ")); return hit || c; };
-    const make = new Map(), pack = [], warn = [];
+    const make = new Map(), packs = new Map(), warn = [];
     const add = (n, q, from) => { const e = make.get(n) || { n: 0, single: 0, deal: 0, fixed: 0 }; e.n += q; e[from] += q; make.set(n, e); };
-    totals.forEach(t => {
-      const name = t[0], q = t[1], ch = choices(name), fx = FIXED[name];
+    // עוברים שורה-שורה בהזמנות: הבחירות כתובות לכל שורה בנפרד, ושתי לקוחות עם אותו דיל נספרות פעמיים
+    const lines = [].concat.apply([], orders.map(o => o.items)).filter(it => it.qty !== "");
+    const toPack = (name, q) => { const label = q > 1 && choices(name) ? name + " – הבחירות הן ל-" + q + " יחד" : name; packs.set(label, (packs.get(label) || 0) + q); };
+    lines.forEach(it => {
+      const name = it.name, q = it.qty, ch = choices(name), fx = FIXED[name];
       if (fx) {
-        pack.push(t);
+        toPack(name, q);
         const p = prods.find(x => x.name === name);
-        if (p && String(p.desc || "").indexOf(fx.sig) < 0) { warn.push("תכולת \"" + name + "\" השתנתה בטופס – לא נספרה ב\"מה להכין\""); return; }
+        if (p && String(p.desc || "").indexOf(fx.sig) < 0) { const w = "תכולת \"" + name + "\" השתנתה בטופס – לא נספרה ב\"מה להכין\""; if (!warn.includes(w)) warn.push(w); return; }
         fx.has.forEach(h => add(h[0], h[1] * q, "fixed"));
         return;
       }
       const pit = name.match(/\+\s*(\d+) פיתות/);
       if (ch || pit) {
-        pack.push(t);
+        toPack(name, q);
         if (ch) ch.forEach(c => add(full(c[0]), c[1], "deal"));
         else warn.push("הבחירות ב\"" + name + "\" לא נספרו ב\"מה להכין\"");
         if (pit) add("פיתות", +pit[1] * q, "deal");
@@ -93,6 +96,7 @@
       const five = name.match(/^מארז (\d+) פיתות$/);
       if (five) add("פיתות", +five[1] * q, "single"); else add(name, q, "single");
     });
+    const pack = Array.from(packs);
     if (!pack.length) return null;
     const rows = Array.from(make).map(([n, e]) => {
       const parts = [];
@@ -212,7 +216,7 @@
     if (y + 40 > H - M) { newPage("ההזמנות (המשך)"); }
     text(data.orders.length + " הזמנות · סה\"כ " + fmt(sum) + " ₪", W - M, y + 12, 24, true);
 
-    const bd = breakdown(data.totals, cfg);
+    const bd = breakdown(data.orders, data.totals, cfg);
     if (bd) {
       const section = (title, spec, rows, cells) => {
         const cols = table(spec);
