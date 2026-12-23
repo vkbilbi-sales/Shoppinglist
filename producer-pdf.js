@@ -113,7 +113,7 @@
   }
 
   function draw(f, cfg) {
-    const data = parse(f), color = /^#[0-9a-f]{6}$/i.test(f.color || "") ? f.color : "#8E3B5E";
+    const data = parse(f), color = "#111";
     const pages = [];
     let g, y;
     const font = (size, bold) => { g.font = (bold ? "700 " : "400 ") + size + "px " + FONT; };
@@ -156,12 +156,12 @@
     const frame = (cols, h) => {
       g.strokeStyle = "#555"; g.lineWidth = 1;
       cols.forEach(c => g.strokeRect(c.left, y, c.w, h));
-      g.strokeStyle = "#222"; g.lineWidth = 3;
+      g.strokeStyle = "#555"; g.lineWidth = 2;
       g.strokeRect(cols[cols.length - 1].left, y, W - 2 * M, h);
     };
     const header = cols => {
-      g.fillStyle = color; g.fillRect(M, y, W - 2 * M, 40);
-      cols.forEach(c => text(c.title, c.left + c.w / 2, y + 9, 20, true, "center", "#fff"));
+      g.fillStyle = "#F3F3F3"; g.fillRect(M, y, W - 2 * M, 40);
+      cols.forEach(c => text(c.title, c.left + c.w / 2, y + 9, 19, true, "center", "#111"));
       frame(cols, 40); y += 40;
     };
     const bottom = H - M - 20;
@@ -169,9 +169,9 @@
     // ---- הזמנות ----
     // עמודת הערות מופיעה רק כשיש הערה
     const hasNotes = data.orders.some(o => o.notes);
-    const spec = [["מס'", .05], ["שם לקוח", .15], ["נקודת איסוף", .13], ["הזמנה אחרונה", .11], ["מוצרים וכמות", hasNotes ? .42 : .49], ["הערות", hasNotes ? .07 : 0], ["לתשלום", .07]];
+    const spec = [["מס'", .04], ["שם לקוח", .145], ["הזמנה אחרונה", .12], ["נקודת איסוף", .11], ["הערות", hasNotes ? .11 : 0], ["מוצרים", hasNotes ? .405 : .515], ["לתשלום", .07]];
     const all = table(spec), cols = all.filter(c => c.w);
-    const [cNum, cName, cPoint, cMark, cItems, cNotes, cTotal] = all;
+    const [cNum, cName, cMark, cPoint, cNotes, cItems, cTotal] = all;
     const S = 19, LH = 25;
     newPage("ההזמנות"); header(cols);
     let sum = 0;
@@ -179,7 +179,7 @@
       sum += o.total || 0;
       const name = wrap(o.name, cName.w - 14, S, true), mark = o.mark ? wrap(o.mark, cMark.w - 10, 17) : [], point = wrap(o.point, cPoint.w - 14, 17, true);
       const first = !i || data.orders[i - 1].point !== o.point, BAND = 36;
-      const items = o.items.map(it => ({ lines: wrap(it.name, cItems.w - 58, S, true), qty: it.qty }));
+      const items = o.items.map(it => ({ lines: wrap((it.qty !== "" ? it.qty + " יח׳  |  " : "") + it.name, cItems.w - 50, S, true), qty: it.qty }));
       if (o.bundles) items.push({ lines: wrap(o.bundles, cItems.w - 58, 17), qty: "", plain: true });
       const notes = o.notes ? wrap(o.notes, cNotes.w - 14, 17) : [];
       const itemsH = items.reduce((a, it) => a + it.lines.length * LH + 6, 0);
@@ -196,6 +196,7 @@
       }
       // הזמנה ארוכה מעמוד שלם: מוקטנת כדי שתיכנס
       const k = Math.min(1, (bottom - y) / h);
+      if (i % 2) { g.fillStyle = "#FAFAFA"; g.fillRect(M, y, W - 2 * M, h * k); }
       g.save(); g.translate(0, y * (1 - k)); g.scale(1, k);
       text(String(i + 1), cNum.left + cNum.w / 2, y + 6, S, false, "center");
       name.forEach((l, n) => text(l, cName.right - 7, y + 6 + n * LH, S, true));
@@ -204,9 +205,9 @@
       let iy = y + 6;
       items.forEach((it, n) => {
         if (n) { g.strokeStyle = "#aaa"; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(cItems.left + 4, iy - 4); g.lineTo(cItems.right - 4, iy - 4); g.stroke(); g.setLineDash([]); }
-        it.lines.forEach((l, j) => text(l, cItems.right - 7, iy + j * LH, it.plain ? 17 : S, !it.plain));
-        text(String(it.qty), cItems.left + 28, iy, 22, true, "center");
-        iy += it.lines.length * LH + 6;
+        if (!it.plain) { g.strokeStyle = "#111"; g.lineWidth = 2; g.strokeRect(cItems.right - 28, iy + 2, 17, 17); }
+        it.lines.forEach((l, j) => text(l, cItems.right - (it.plain ? 7 : 40), iy + j * LH, it.plain ? 17 : S, !it.plain));
+                iy += it.lines.length * LH + 6;
       });
       notes.forEach((l, n) => text(l, cNotes.right - 7, y + 6 + n * 23, 17));
       if (o.total !== "") text(fmt(o.total) + " ₪", cTotal.left + cTotal.w / 2, y + 6, S, false, "center");
