@@ -1,6 +1,6 @@
 /* PDF ליצרן: עמודי הזמנות (הזמנה לא נחתכת בין עמודים) ועמוד כמויות נפרד. בלי טלפונים ומיילים. */
 (function () {
-  const W = 1754, H = 1240, M = 48, FONT = "Heebo, 'DejaVu Sans', Arial, sans-serif";
+  const W = 1240, H = 1754, M = 48, FONT = "Heebo, 'DejaVu Sans', Arial, sans-serif";
   const col = (f, re) => (f.head || []).findIndex(h => re.test(String(h)));
   const txt = v => String(v == null ? "" : v).trim();
   const num = v => Number(txt(v).replace(/[₪,\s]/g, "")) || 0;
@@ -86,7 +86,7 @@
       g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
       pages.push(cv);
       text(f.name + " – " + title, W - M, M, 36, true, "right", color);
-      text("רכישות כדאיות · הופק ב-" + today, W - M, M + 48, 22);
+      text("רכישות כדאיות · הופק ב-" + today, W - M, M + 48, 20);
       y = M + 90;
     };
     // עמודות מימין לשמאל
@@ -102,64 +102,60 @@
     };
     const header = cols => {
       g.fillStyle = color; g.fillRect(M, y, W - 2 * M, 40);
-      cols.forEach(c => text(c.title, c.left + c.w / 2, y + 9, 21, true, "center", "#fff"));
+      cols.forEach(c => text(c.title, c.left + c.w / 2, y + 9, 20, true, "center", "#fff"));
       frame(cols, 40); y += 40;
     };
     const bottom = H - M - 20;
 
     // ---- הזמנות ----
-    // עמודת הערות מופיעה רק כשיש הערה, כדי להשאיר מקום למוצרים
+    // עמודת הערות מופיעה רק כשיש הערה
     const hasNotes = data.orders.some(o => o.notes);
-    const spec = [["num", "מס'", .04], ["name", "שם לקוח", .16], ["point", "נקודת איסוף", .13], ["mark", "הזמנה אחרונה", .11],
-      ["items", "מוצר", hasNotes ? .36 : .44], ["qty", "כמות", .06]].concat(hasNotes ? [["notes", "הערות", .08]] : [], [["total", "לתשלום", .06]]);
-    const sumW = spec.reduce((a, c) => a + c[2], 0);
-    const list = table(spec.map(c => [c[1], c[2] / sumW])), oc = {};
-    spec.forEach((c, i) => oc[c[0]] = list[i]);
-    const S = 24, LH = 31, P = 8;
-    newPage("ההזמנות"); header(list);
+    const spec = [["מס'", .05], ["שם לקוח", .15], ["נקודת איסוף", .13], ["הזמנה אחרונה", .11], ["מוצרים וכמות", hasNotes ? .42 : .49], ["הערות", hasNotes ? .07 : 0], ["לתשלום", .07]];
+    const all = table(spec), cols = all.filter(c => c.w);
+    const [cNum, cName, cPoint, cMark, cItems, cNotes, cTotal] = all;
+    const S = 19, LH = 25;
+    newPage("ההזמנות"); header(cols);
     let sum = 0;
     data.orders.forEach((o, i) => {
       sum += o.total || 0;
-      const name = wrap(o.name, oc.name.w - 16, S, true), point = wrap(o.point, oc.point.w - 16, 22, true);
-      const mark = o.mark ? wrap(o.mark, oc.mark.w - 12, 21) : [];
-      const items = o.items.map(it => ({ lines: wrap(it.name, oc.items.w - 16, S, true), qty: it.qty }));
-      if (o.bundles) items.push({ lines: wrap(o.bundles, oc.items.w - 16, 22), qty: "", plain: true });
-      const notes = hasNotes && o.notes ? wrap(o.notes, oc.notes.w - 12, 21) : [];
-      const itemsH = items.reduce((a, it) => a + it.lines.length * LH + P, 0);
-      const h = Math.max(name.length * LH, point.length * 29, mark.length * 28, itemsH, notes.length * 28, LH) + P + 4;
-      const first = !i || data.orders[i - 1].point !== o.point, BAND = 42;
+      const name = wrap(o.name, cName.w - 14, S, true), mark = o.mark ? wrap(o.mark, cMark.w - 10, 17) : [], point = wrap(o.point, cPoint.w - 14, 17, true);
+      const first = !i || data.orders[i - 1].point !== o.point, BAND = 36;
+      const items = o.items.map(it => ({ lines: wrap(it.name, cItems.w - 58, S, true), qty: it.qty }));
+      if (o.bundles) items.push({ lines: wrap(o.bundles, cItems.w - 58, 17), qty: "", plain: true });
+      const notes = o.notes ? wrap(o.notes, cNotes.w - 14, 17) : [];
+      const itemsH = items.reduce((a, it) => a + it.lines.length * LH + 6, 0);
+      const h = Math.max(name.length * LH, mark.length * 23, point.length * 23, itemsH, notes.length * 23, LH) + 9;
       // כותרת נקודה לא נשארת לבד בתחתית עמוד, וחוזרת בראש עמוד המשך
       let band = first;
-      if (y + h + (band ? BAND : 0) > bottom && y > M + 130) { newPage("ההזמנות (המשך)"); header(list); band = true; }
+      if (y + h + (band ? BAND : 0) > bottom && y > M + 130) { newPage("ההזמנות (המשך)"); header(cols); band = true; }
       if (band) {
         const n = data.orders.filter(x => x.point === o.point).length;
         g.fillStyle = "#e9e9e9"; g.fillRect(M, y, W - 2 * M, BAND);
         g.strokeStyle = "#222"; g.lineWidth = 3; g.strokeRect(M, y, W - 2 * M, BAND);
-        text("📍 " + o.point + (first ? " · " + (n === 1 ? "הזמנה אחת" : n + " הזמנות") : " (המשך)"), W - M - 12, y + 7, 26, true, "right", color);
+        text("📍 " + o.point + (first ? " · " + (n === 1 ? "הזמנה אחת" : n + " הזמנות") : " (המשך)"), W - M - 12, y + 6, 22, true, "right", color);
         y += BAND;
       }
       // הזמנה ארוכה מעמוד שלם: מוקטנת כדי שתיכנס
       const k = Math.min(1, (bottom - y) / h);
       g.save(); g.translate(0, y * (1 - k)); g.scale(1, k);
-      const mid = c => c.left + c.w / 2;
-      text(String(i + 1), mid(oc.num), y + P, 21, false, "center");
-      name.forEach((l, n) => text(l, oc.name.right - 8, y + P + n * LH, S, true));
-      point.forEach((l, n) => text(l, oc.point.right - 8, y + P + n * 29, 22, true));
-      mark.forEach((l, n) => text(l, mid(oc.mark), y + P + n * 28, 21, o.mark === "חדש", "center"));
-      let iy = y + P;
+      text(String(i + 1), cNum.left + cNum.w / 2, y + 6, S, false, "center");
+      name.forEach((l, n) => text(l, cName.right - 7, y + 6 + n * LH, S, true));
+      mark.forEach((l, n) => text(l, cMark.left + cMark.w / 2, y + 6 + n * 23, 17, o.mark === "חדש", "center"));
+      point.forEach((l, n) => text(l, cPoint.right - 7, y + 6 + n * 23, 17, true));
+      let iy = y + 6;
       items.forEach((it, n) => {
-        if (n) { g.strokeStyle = "#999"; g.lineWidth = 1; g.beginPath(); g.moveTo(oc.qty.left, iy - 4); g.lineTo(oc.items.right, iy - 4); g.stroke(); }
-        it.lines.forEach((l, j) => text(l, oc.items.right - 8, iy + j * LH, it.plain ? 22 : S, !it.plain));
-        text(String(it.qty), mid(oc.qty), iy, 27, true, "center");
-        iy += it.lines.length * LH + P;
+        if (n) { g.strokeStyle = "#aaa"; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(cItems.left + 4, iy - 4); g.lineTo(cItems.right - 4, iy - 4); g.stroke(); g.setLineDash([]); }
+        it.lines.forEach((l, j) => text(l, cItems.right - 7, iy + j * LH, it.plain ? 17 : S, !it.plain));
+        text(String(it.qty), cItems.left + 28, iy, 22, true, "center");
+        iy += it.lines.length * LH + 6;
       });
-      notes.forEach((l, n) => text(l, oc.notes.right - 6, y + P + n * 28, 21));
-      if (o.total !== "") text(fmt(o.total) + " ₪", mid(oc.total), y + P, 21, false, "center");
+      notes.forEach((l, n) => text(l, cNotes.right - 7, y + 6 + n * 23, 17));
+      if (o.total !== "") text(fmt(o.total) + " ₪", cTotal.left + cTotal.w / 2, y + 6, S, false, "center");
       g.restore();
-      frame(list, h * k); y += h * k;
+      frame(cols, h * k); y += h * k;
     });
-    if (y + 46 > H - M) { newPage("ההזמנות (המשך)"); }
-    text(data.orders.length + " הזמנות · סה\"כ " + fmt(sum) + " ₪", W - M, y + 12, 28, true);
+    if (y + 40 > H - M) { newPage("ההזמנות (המשך)"); }
+    text(data.orders.length + " הזמנות · סה\"כ " + fmt(sum) + " ₪", W - M, y + 12, 24, true);
 
     // ---- כמויות (עמוד נפרד) ----
     if (data.totals.length) {
@@ -187,8 +183,8 @@
     if (!(f.rows || []).length) throw new Error("אין הזמנות");
     await load();
     try { await Promise.all([document.fonts.load("400 20px Heebo", "אב"), document.fonts.load("700 20px Heebo", "אב")]); } catch (e) {}
-    const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
-    draw(f).forEach((cv, i) => { if (i) pdf.addPage("a4", "landscape"); pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 297, 210); });
+    const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+    draw(f).forEach((cv, i) => { if (i) pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297); });
     const d = new Date();
     const name = ("הזמנות " + f.name + " " + d.getDate() + "-" + (d.getMonth() + 1)).replace(/[\\/:*?"<>|]/g, "") + ".pdf";
     return new File([pdf.output("arraybuffer")], name, { type: "application/pdf" });
