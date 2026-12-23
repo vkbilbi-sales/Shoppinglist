@@ -178,6 +178,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-sub{color:#4A6E6B;font-size:.85rem;margin:.15rem 0 .5rem}
   .of-links{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.5rem 0}
   .of-links a,.of-links button{text-decoration:none;font-size:.85rem;padding:.55rem .6rem}
+  .of-links .of-pdf{background:#B3261E;color:#fff}
   .of-lb{background:#DDF0EF;color:#126F74}
   .of-tbl{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:.4rem}
   .of-tbl th,.of-tbl td{border:1px solid #D3E4E2;padding:.35rem .45rem;text-align:center}
@@ -377,7 +378,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         (f.supUrl ? '<button class="btn bg" type="button" data-supwa="' + i + '">💬 גיליון ליצרן בוואטסאפ</button>' : '') +
         (f.api ? '<button class="btn bg" type="button" data-sumwa="' + i + '">📋 סיכום כאקסל לוואטסאפ</button>' : '') +
         '<button class="btn of-lb" type="button" data-mail="' + i + '">📧 שליחת הגיליון החי למייל של היצרן</button>' +
-        '<button class="btn bg" type="button" data-pdf="' + i + '">📄 שליחת PDF ליצרן</button>' +
+        (["noorz", "asia"].includes(formId(f.formUrl)) ? '' : '<button class="btn of-pdf" type="button" data-pdf="' + i + '">📄 שליחת PDF ליצרן</button>') +
         (ARCH[formId(f.formUrl)] ? '<a class="btn of-lb" href="' + esc(ARCH[formId(f.formUrl)]) + '" target="_blank" rel="noopener">🗄️ ארכיון (רק לך)</a>' : "") +
         '<button class="btn bg" type="button" data-wa="' + esc(shareUrl(f.formUrl)) + '" data-n="' + esc(f.name) + '">💬 שליחה ללקוחות בוואטסאפ</button>' +
         "</div>" + (f.api ? '<button class="btn of-lb" type="button" style="width:100%;padding:.55rem" data-ed="' + i + '">✏️ עריכת הטופס – נקודות, מוצרים ומחירים</button><div class="of-ed" id="of-ed' + i + '" hidden></div>' : "") + 
