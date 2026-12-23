@@ -6,6 +6,18 @@
   const num = v => Number(txt(v).replace(/[₪,\s]/g, "")) || 0;
   const fmt = n => (Math.round(n * 100) / 100).toLocaleString("he-IL");
 
+  // סדר החלוקה: רמת השרון, שליחות רמה"ש, גליל ים, רעננה, שליחות רעננה, גני תקווה, שליחות גני תקווה
+  const rank = p => {
+    const courier = /שליח|משלוח/.test(p) ? 1 : 0;
+    if (/גליל ים|הרצלי/.test(p)) return 2;
+    if (/רמת השרון/.test(p)) return courier;
+    if (/רעננה/.test(p)) return 3 + courier;
+    if (/גני תקו/.test(p)) return 5 + courier;
+    return 7;
+  };
+  // בלי תאריך: רק "חדש" או לפני כמה זמן
+  const since = s => /חדש/.test(s) ? "חדש" : s.replace(/\(.*?\)/g, "").replace(/^הזמנה אחרונה\s*/, "").trim();
+
   function parse(f) {
     const h = (f.head || []).map(txt);
     const c = {
@@ -34,10 +46,10 @@
       return {
         name: get(c.name), point: get(c.point) || "—", items: items, bundles: get(c.bundles), notes: get(c.notes),
         total: get(c.total) === "" ? "" : num(r[c.total]),
-        mark: /חדש/.test(get(c.isNew)) ? "לקוח חדש" : get(c.prev)
+        mark: /חדש/.test(get(c.isNew)) ? "חדש" : since(get(c.prev))
       };
     });
-    orders.sort((a, b) => a.point.localeCompare(b.point, "he") || a.name.localeCompare(b.name, "he"));
+    orders.sort((a, b) => rank(a.point) - rank(b.point) || a.point.localeCompare(b.point, "he") || a.name.localeCompare(b.name, "he"));
     return { orders: orders, totals: Array.from(tot).filter(x => x[1]) };
   }
 
@@ -96,36 +108,44 @@
     const bottom = H - M - 20;
 
     // ---- הזמנות ----
-    const oc = table([["מס'", .05], ["שם לקוח", .19], ["נקודת איסוף", .14], ["מוצרים וכמות", .40], ["הערות", .13], ["לתשלום", .09]]);
+    const oc = table([["מס'", .05], ["שם לקוח", .18], ["הזמנה אחרונה", .13], ["מוצרים וכמות", .43], ["הערות", .12], ["לתשלום", .09]]);
     const S = 19, LH = 25;
     newPage("ההזמנות"); header(oc);
     let sum = 0;
     data.orders.forEach((o, i) => {
       sum += o.total || 0;
-      const name = wrap(o.name, oc[1].w - 14, S, true), mark = o.mark ? wrap(o.mark, oc[1].w - 14, 15) : [];
-      const point = wrap(o.point, oc[2].w - 14, S);
+      const name = wrap(o.name, oc[1].w - 14, S, true), mark = o.mark ? wrap(o.mark, oc[2].w - 14, 17) : [];
+      const first = !i || data.orders[i - 1].point !== o.point, BAND = 36;
       const items = o.items.map(it => ({ lines: wrap(it.name, oc[3].w - 70, S, true), qty: it.qty }));
       if (o.bundles) items.push({ lines: wrap(o.bundles, oc[3].w - 70, 17), qty: "", plain: true });
       const notes = o.notes ? wrap(o.notes, oc[4].w - 14, 17) : [];
       const itemsH = items.reduce((a, it) => a + it.lines.length * LH + 6, 0);
-      const h = Math.max(name.length * LH + mark.length * 19, point.length * LH, itemsH, notes.length * 23, LH) + 12;
-      if (y + h > bottom && y > M + 130) { newPage("ההזמנות (המשך)"); header(oc); }
+      const h = Math.max(name.length * LH, mark.length * 23, itemsH, notes.length * 23, LH) + 9;
+      // כותרת נקודה לא נשארת לבד בתחתית עמוד, וחוזרת בראש עמוד המשך
+      let band = first;
+      if (y + h + (band ? BAND : 0) > bottom && y > M + 130) { newPage("ההזמנות (המשך)"); header(oc); band = true; }
+      if (band) {
+        const n = data.orders.filter(x => x.point === o.point).length;
+        g.fillStyle = "#e9e9e9"; g.fillRect(M, y, W - 2 * M, BAND);
+        g.strokeStyle = "#222"; g.lineWidth = 3; g.strokeRect(M, y, W - 2 * M, BAND);
+        text("📍 " + o.point + (first ? " · " + (n === 1 ? "הזמנה אחת" : n + " הזמנות") : " (המשך)"), W - M - 12, y + 6, 22, true, "right", color);
+        y += BAND;
+      }
       // הזמנה ארוכה מעמוד שלם: מוקטנת כדי שתיכנס
       const k = Math.min(1, (bottom - y) / h);
       g.save(); g.translate(0, y * (1 - k)); g.scale(1, k);
-      text(String(i + 1), oc[0].left + oc[0].w / 2, y + 8, S, false, "center");
-      name.forEach((l, n) => text(l, oc[1].right - 7, y + 8 + n * LH, S, true));
-      mark.forEach((l, n) => text(l, oc[1].right - 7, y + 8 + name.length * LH + n * 19, 15, false, "right", "#555"));
-      point.forEach((l, n) => text(l, oc[2].right - 7, y + 8 + n * LH, S));
-      let iy = y + 8;
+      text(String(i + 1), oc[0].left + oc[0].w / 2, y + 6, S, false, "center");
+      name.forEach((l, n) => text(l, oc[1].right - 7, y + 6 + n * LH, S, true));
+      mark.forEach((l, n) => text(l, oc[2].left + oc[2].w / 2, y + 6 + n * 23, 17, o.mark === "חדש", "center"));
+      let iy = y + 6;
       items.forEach((it, n) => {
         if (n) { g.strokeStyle = "#aaa"; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(oc[3].left + 4, iy - 4); g.lineTo(oc[3].right - 4, iy - 4); g.stroke(); g.setLineDash([]); }
         it.lines.forEach((l, j) => text(l, oc[3].right - 7, iy + j * LH, it.plain ? 17 : S, !it.plain));
         text(String(it.qty), oc[3].left + 28, iy, 22, true, "center");
         iy += it.lines.length * LH + 6;
       });
-      notes.forEach((l, n) => text(l, oc[4].right - 7, y + 8 + n * 23, 17));
-      if (o.total !== "") text(fmt(o.total) + " ₪", oc[5].left + oc[5].w / 2, y + 8, S, false, "center");
+      notes.forEach((l, n) => text(l, oc[4].right - 7, y + 6 + n * 23, 17));
+      if (o.total !== "") text(fmt(o.total) + " ₪", oc[5].left + oc[5].w / 2, y + 6, S, false, "center");
       g.restore();
       frame(oc, h * k); y += h * k;
     });
