@@ -1863,7 +1863,7 @@ function cdText(t){let ms=t-Date.now();if(ms<=0)return["ההזמנות נסגר�
   if(d>0){const D=d===1?"יום":d+" ימים",H=h===1?"שעה":h+" שעות",M=m===1?"דקה":m+" דקות",pr=[D];if(h)pr.push(H);if(m)pr.push(M);const tx=pr.length>1?pr.slice(0,-1).join(", ")+" ו-"+pr[pr.length-1]:pr[0];return[`נשארו ${tx} להזמנה`,""]}return[`נשארו ${pad(h)}:${pad(m)}:${pad(sec)} להזמנה`,ms<3*3600e3?"soon":""]}
 function tick(){let flip=false;document.querySelectorAll("[data-cd]").forEach(el=>{const s=byH[el.dataset.cd],t=closeAt(s);const[tx,c]=cdText(t);el.textContent=tx;el.className="cd "+c;if(c==="over"&&!el.closest(".card").classList.contains("closed"))flip=true});if(flip)renderGrid()}
 
-function ksBadge(s){const k=s.ks||"",t=k==="לא כשר"?"":k;
+function ksBadge(s){const k=s.ks==="-"?"":s.ks||"",t=k==="לא כשר"?"":k;
   const cls=k==="כשר"?"kosher":k==="הקפדה על כשרות, ללא תעודה"?"kosher-home":"kosher-none",lab=t;
   if(s.ksd)return `<button type="button" class="badge ${cls} ksd-btn" data-ksd="${esc(s.h)}" aria-expanded="false" aria-controls="ksd-${esc(s.h)}">${esc(lab||"כשרות")} <span aria-hidden="true">ⓘ</span><span class="sr-only"> (פירוט)</span></button>`;
   return lab?`<span class="badge ${cls}">${esc(lab)}</span>`:""}
@@ -1932,7 +1932,7 @@ function renderGrid(){
       ${isOpen(s)?`<p class="c-status st-open"><i aria-hidden="true"></i>${closeAt(s)?"פתוח להזמנות עד "+closeShort(s):"פתוח להזמנות"}</p>`:s.o?(s.fo==="closed"?'<div class="shut-box"><b>🔒 היצרן סגור להזמנות</b><span>אפשר להיכנס, להסתכל ולהתרשם – אבל כרגע אי אפשר להזמין</span></div>':""):nextLine(s)}${freqLine(s)}
       <div class="badges">${ksBadge(s)}${String(s.tags||"").split(/[,،]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span class="badge tag">${esc(x)}</span>`).join("")}${s.f?'<span class="badge fri">🚚 יום שישי, משלוח עד הבית</span>':""}${s.dd?`<span class="badge fri">📦 יחולק ב${esc(s.dd)}</span>`:""}</div></div></div>${s.ksd?`<div class="ksd-panel" id="ksd-${esc(s.h)}" hidden><b>כשרות</b><p>${esc(s.ksd).replace(/\n/g,"<br>")}</p></div>`:""}
     <dl class="rows"${!isOpen(s)&&s.o?" hidden":""}>
-      ${s.ks?`<div><dt>כשרות</dt><dd class="ks">${esc(s.ks)}</dd></div>`:""}
+      ${s.ks&&s.ks!=="-"?`<div><dt>כשרות</dt><dd class="ks">${esc(s.ks)}</dd></div>`:""}
     </dl>
     ${s.d||s.more?`<div class="desc-panel${((s.d||"")+(s.more||"")).length>70?" clamp":""}" id="d-${esc(s.h)}">${s.d?`<p>${esc(s.d)}</p>`:""}${s.more?`<p>${esc(s.more).replace(/\n/g,"<br>")}</p>`:""}</div>${((s.d||"")+(s.more||"")).length>70?`<button type="button" class="desc-more" data-desc="${esc(s.h)}" aria-expanded="false" aria-controls="d-${esc(s.h)}">קרא עוד<span class="sr-only"> על ${esc(s.n)}</span> ▾</button>`:""}`:""}${WEEKLY[s.h]?`<p class="wk-line"><b>🛒 השבוע בחנות:</b> ${esc(WEEKLY[s.h])}</p>`:""}
     <div class="actions">
@@ -2356,7 +2356,7 @@ onValue(ref(db,LISTS+"/"+CID),snap=>{
 let draft=null;
 const DAYS=[["","לא נקבע"],["0","ראשון"],["1","שני"],["2","שלישי"],["3","רביעי"],["4","חמישי"],["5","שישי"],["6","שבת"]];
 /* kosher: preset list + free text */
-const KS_PRE=[["","לא מוצג"],["כשר","כשר (עם תעודה) ✡️"],["הקפדה על כשרות, ללא תעודה","הקפדה על כשרות, ללא תעודה"],["לא כשר","לא כשר (לא מוצג)"]];
+const KS_PRE=[["","— עוד לא נבחר —"],["-","בלי ציון כשרות (ויתרתי)"],["כשר","כשר (עם תעודה) ✡️"],["הקפדה על כשרות, ללא תעודה","הקפדה על כשרות, ללא תעודה"],["לא כשר","לא כשר (לא מוצג)"]];
 function ksField(val,attrs){val=val||"";const pre=KS_PRE.some(([v])=>v===val),e=x=>String(x).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
   return `<span class="ks-wrap"><select class="ks-sel" aria-label="כשרות">${KS_PRE.map(([v,l])=>`<option value="${e(v)}"${pre&&v===val?" selected":""}>${e(l)}</option>`).join("")}<option value="__c"${pre?"":" selected"}>✏️ כתיבה חופשית…</option></select>
   <input class="ks-txt" type="text" ${attrs} value="${pre?e(val):e(val)}" ${pre?"hidden":""} aria-label="נוסח הכשרות שיופיע ללקוחות" placeholder="למשל: בשר ללא חזיר, לא מנוקר ולא מומלח"></span>`}

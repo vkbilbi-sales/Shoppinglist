@@ -105,6 +105,7 @@ details.policy{font-size:14.5px;margin-top:8px;color:#34504F}
 details.policy summary{cursor:pointer;color:var(--leaf-deep);font-weight:700}
 details.policy h3{margin:10px 0 2px;font-size:15px;color:var(--ink)}
 details.policy p{margin:0}
+.ksline{display:inline-block;margin:6px 0;padding:6px 14px;border:2px solid #E8930C;border-radius:12px;background:#FFE9B8;color:#4A2C00;font-weight:800}
 details.privbox{border:2px solid var(--leaf-deep);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 details.privbox[open] summary{margin-bottom:8px}
 .agree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:16px;font-weight:800;color:#B3261E;background:#FDECEA;border:2px solid #E9A4A0;border-radius:12px;padding:10px 12px}
@@ -268,6 +269,7 @@ body.theme-italy .card h2{color:#0B6B39}
       <div class="illurow"><img class="logo" id="logo" alt="" hidden><img class="illu" id="illu" alt="" hidden></div>
       <div class="emoji" id="emoji" aria-hidden="true"></div>
       <h1 id="title"></h1>
+      <div class="ksline" id="ksLine" hidden></div>
       <p class="sub" id="subtitle"></p>
       <span class="chip" id="closeChip" hidden></span>
       <span class="chip" id="distChip" hidden></span>
@@ -749,6 +751,8 @@ async function sitePay() {
     const re = new RegExp("[?&]f=" + FID + "(&|$)");
     const s = Object.values(d || {}).find(x => x && re.test(String(x.url || x.l || "")));
     if (s && /^https:\/\//.test(s.pl || "")) CFG.payboxUrl = s.pl;
+    /* כשרות – מכרטיס הספק. "-" = ויתור, "לא כשר" לא מוצג */
+    if (s && s.ks && s.ks !== "-" && s.ks !== "לא כשר") { $("ksLine").textContent = "✡️ כשרות: " + s.ks; $("ksLine").hidden = false; }
     /* המלצות לקוחות מהאתר שסומנו בעורך האתר כ"על" היצרן הזה */
     if (s) {
       const sid = s.h || s.n;
