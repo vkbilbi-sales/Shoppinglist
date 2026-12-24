@@ -2377,7 +2377,8 @@ document.addEventListener("change",ev=>{const sel=ev.target.closest&&ev.target.c
 function opt(list,val){return list.map(([v,l])=>`<option value="${v}"${String(val??"")===v?" selected":""}>${l}</option>`).join("")}
 function edCours(){
   const PTS=[...new Set([...draft.couriers.map(c=>(c.area||"").trim()),...(draft.points||[]).map(p=>(p.n||"").trim())].filter(Boolean))];
-  $("ed-cours").innerHTML=draft.couriers.map((c,i)=>`<div class="ed-pt ed-cour${c.off?" ed-off":""}">
+  const was=new Set([...$("ed-cours").children].flatMap((d,i)=>d.open?[i]:[]));
+  $("ed-cours").innerHTML=draft.couriers.map((c,i)=>`<details class="ed-sup ed-cour${c.off?" ed-off":""}"${was.has(i)?" open":""}><summary><span class="dot${c.off?"":" on"}"></span><b>${esc(c.name||"שליח חדש")}</b><span class="hint">${esc(c.area||"")}${c.off?" · לא פעיל השבוע":""}</span></summary><div class="ed-pt">
     <label class="field wide ed-act"><input type="checkbox" data-cr="${i}" data-f="off"${c.off?"":" checked"}> פעיל השבוע${c.off?" <small>(לא מוצג ללקוחות. הפרטים שמורים)</small>":""}</label>
     <label class="field">נקודת איסוף<select data-cr="${i}" data-f="area">${(c.area||"").trim()?"":'<option value="">בוחרים נקודה</option>'}${PTS.map(p=>`<option${p===(c.area||"").trim()?" selected":""}>${esc(p)}</option>`).join("")}<option value="__new">+ נקודה חדשה…</option></select></label>
     <label class="field">שם השליח<input data-cr="${i}" data-f="name" value="${esc(c.name||"")}"></label>
@@ -2385,7 +2386,7 @@ function edCours(){
     <button class="rm" type="button" data-rmcour="${i}" aria-label="מחיקת שליח">×</button>
     <label class="field">תשלום לשליח ב<select data-cr="${i}" data-f="pm"><option${c.pm==="פייבוקס"?"":" selected"}>ביט</option><option${c.pm==="פייבוקס"?" selected":""}>פייבוקס</option></select></label>
     <label class="field wide">קישור לתשלום לשליח בביט או בפייבוקס (אם יש)<input data-cr="${i}" data-f="bit" value="${esc(c.bit||"")}" dir="ltr" placeholder="https://www.bitpay.co.il/app/me/…"></label>
-    <label class="field wide">הסבר קצר<input data-cr="${i}" data-f="note" value="${esc(c.note||"")}" placeholder="איסוף מכל הספקים עד פתח הבית ב־40 ₪"></label></div>`).join("")}
+    <label class="field wide">הסבר קצר<input data-cr="${i}" data-f="note" value="${esc(c.note||"")}" placeholder="איסוף מכל הספקים עד פתח הבית ב־40 ₪"></label></div></details>`).join("")}
 function edPoints(){
   $("ed-points").innerHTML=draft.points.map((p,i)=>`<div class="ed-pt">
     <label class="field">מקום<input data-pt="${i}" data-f="n" value="${esc(p.n)}"></label>
@@ -2523,10 +2524,10 @@ function edFixups(){let n=0,w=0;
   });
   if(n||w)setTimeout(()=>{const m=$("ed-msg");if(m)m.textContent=(n?"שייכתי "+n+" המלצות קיימות ליצרנים (בדקי שהשיוך נכון – הן פתוחות בחלק ההמלצות). ":"")+(w?"הוספתי חתימה \"יוסי רמת השרון\" לתמונת הדגים על הגריל. ":"")+"כדי לפרסם – לחצי \"שמירה\".";},50);
 }
-function edOpen(){draft=JSON.parse(JSON.stringify(DATA));draft.people=draft.people||[];draft.products=draft.products||[];draft.collabs=draft.collabs||[];draft.posts=(draft.posts||[]).map(p=>({...p,_open:0}));edFixups();edPosts();edThumbs("people");edThumbs("products");edCollabs();edPoints();if(!Array.isArray(draft.couriers)||!draft.couriers.length)draft.couriers=JSON.parse(JSON.stringify(COURIERS_DEF));edCours();edSups(-1);if($("ed-supq"))$("ed-supq").value="";$("ed-msg").textContent="";APPROVED=[];loadSubs();$("ed-cancel").textContent="ביטול";$("ed").hidden=false;document.body.style.overflow="hidden"}
+function edOpen(){draft=JSON.parse(JSON.stringify(DATA));draft.people=draft.people||[];draft.products=draft.products||[];draft.collabs=draft.collabs||[];draft.posts=(draft.posts||[]).map(p=>({...p,_open:0}));edFixups();edPosts();edThumbs("people");edThumbs("products");edCollabs();edPoints();if(!Array.isArray(draft.couriers)||!draft.couriers.length)draft.couriers=JSON.parse(JSON.stringify(COURIERS_DEF));$("ed-cours").innerHTML="";edCours();edSups(-1);if($("ed-supq"))$("ed-supq").value="";$("ed-msg").textContent="";APPROVED=[];loadSubs();$("ed-cancel").textContent="ביטול";$("ed").hidden=false;document.body.style.overflow="hidden"}
 // after Save the editor stays open: close the open item and go on to the next one
 function edAfterSave(){const open=document.querySelector("#ed details.ed-sup[open]"),list=open&&open.parentElement,i=open?[...list.children].indexOf(open):-1;
-  edSups(-1);edPosts();edCollabs();if($("ed-supq")){$("ed-supq").value="";$("ed-supq-msg").textContent=""}
+  edSups(-1);edPosts();edCollabs();$("ed-cours").innerHTML="";edCours();if($("ed-supq")){$("ed-supq").value="";$("ed-supq-msg").textContent=""}
   if(i>=0){const d=$(list.id)&&$(list.id).children[i];if(d){d.scrollIntoView({block:"center"});const sm=d.querySelector("summary");if(sm)sm.focus({preventScroll:true})}}
   $("ed-cancel").textContent="סגירה";$("ed-msg").textContent="נשמר ✓ אפשר להמשיך לספק הבא."}
 function edClose(){$("ed").hidden=true;document.body.style.overflow=""}
@@ -2541,7 +2542,7 @@ function edBind(){
   $("ed-addsup").addEventListener("click",()=>{draft.suppliers.unshift({h:"s"+Date.now().toString(36),n:"",c:"veg",o:1,d:"",k:"",url:"",cd:2,ct:"19:00",p:"",pl:"",ks:"",f:0});edSups(0)});
   $("ed").addEventListener("input",e=>{$("ed-cancel").textContent="ביטול";const t=e.target,f=t.dataset.f;if(!f)return;
     if(t.dataset.pt!==undefined){draft.points[+t.dataset.pt][f]=t.value;return}
-    if(t.dataset.cr!==undefined){const c=draft.couriers[+t.dataset.cr];if(f==="off"){if(t.checked)delete c.off;else c.off=1;edCours();return}if(f==="area"&&t.value==="__new"){const n=t.closest(".ed-cour");t.outerHTML=`<input data-cr="${t.dataset.cr}" data-f="area" placeholder="שם הנקודה החדשה" value="">`;const x=n.querySelector('[data-f="area"]');if(x)x.focus();return}c[f]=t.value;return}
+    if(t.dataset.cr!==undefined){const c=draft.couriers[+t.dataset.cr];if(f==="name")t.closest("details").querySelector("summary b").textContent=t.value||"שליח חדש";if(f==="off"){if(t.checked)delete c.off;else c.off=1;edCours();return}if(f==="area"&&t.value==="__new"){const n=t.closest(".ed-cour");t.outerHTML=`<input data-cr="${t.dataset.cr}" data-f="area" placeholder="שם הנקודה החדשה" value="">`;const x=n.querySelector('[data-f="area"]');if(x)x.focus();return}c[f]=t.value;return}
     if(t.dataset.i===undefined)return;const s=draft.suppliers[+t.dataset.i];
     if(t.type==="checkbox")s[f]=t.checked?1:0;else if(f==="cd"||f==="fq")s[f]=t.value===""?null:+t.value;else s[f]=t.value;
     if(f==="stt"){const v=t.value,box=t.closest("label").nextElementSibling;box.hidden=v!=="date";s.nx=0;s.ov=null;
@@ -2554,8 +2555,8 @@ function edBind(){
   let delArm=null;
   $("ed").addEventListener("click",e=>{
     const rp=e.target.closest("[data-rmpt]");if(rp){draft.points.splice(+rp.dataset.rmpt,1);edPoints();return}
-    const rc=e.target.closest("[data-rmcour]");if(rc){draft.couriers.splice(+rc.dataset.rmcour,1);edCours();return}
-    if(e.target.id==="ed-addcour"){draft.couriers.push({area:"",name:"",phone:"",note:""});edCours();return}
+    const rc=e.target.closest("[data-rmcour]");if(rc){draft.couriers.splice(+rc.dataset.rmcour,1);$("ed-cours").innerHTML="";edCours();return}
+    if(e.target.id==="ed-addcour"){draft.couriers.push({area:"",name:"",phone:"",note:""});edCours();$("ed-cours").lastElementChild.open=true;return}
     const d=e.target.closest("[data-del]");if(d){const i=+d.dataset.del;
       if(delArm!==i){delArm=i;d.textContent="לחצי שוב כדי למחוק";d.classList.add("warn");setTimeout(()=>{if(delArm===i){delArm=null;d.textContent="מחיקת הספק";d.classList.remove("warn")}},4000);return}
       delArm=null;draft.suppliers.splice(i,1);edSups(-1)}
