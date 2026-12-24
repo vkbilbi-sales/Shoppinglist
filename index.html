@@ -1003,6 +1003,7 @@ header .road-cap b,.road-cap b{font-size:25px!important;line-height:1.3!importan
 .tools .search{display:none!important}
 
 /* ---- round 3 ---- */
+.shut-box{margin:8px 0 2px;padding:10px 12px;border:3px solid #E8930C;border-radius:14px;background:#FFE9B8;color:#4A2C00;text-align:center;line-height:1.35}.shut-box b{display:block;font-size:19px}.shut-box span{display:block;margin-top:3px;font-size:14.5px;font-weight:700}
 .st-closed{color:#B3262B!important}.st-closed i{background:#D93A3F!important;box-shadow:0 0 0 3px #FBE0E1}
 .c-status{line-height:1.35}
 .desc-panel{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14.5px;color:var(--ink);line-height:1.5}
@@ -1923,12 +1924,12 @@ function renderGrid(){
   const np=ilParts(Date.now()),ct=s=>{if(np.wd!==2||!isOpen(s))return Infinity;const t=closeAt(s),p=ilParts(t);const hm=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(t));return(p.y===np.y&&p.mo===np.mo&&p.d===np.d)&&hm<="14:00"?t:Infinity};   // ביום שלישי מחצות: מי שנסגר היום עד 14:00 – ראשונים
   L.sort((a,b)=>(isOpen(b)-isOpen(a))||(srt==="mine"?((b.pin?1:0)-(a.pin?1:0))||(a.pin&&b.pin?S.indexOf(a)-S.indexOf(b):0)||(cA(a)-cA(b))||S.indexOf(a)-S.indexOf(b):0)||(srt==="close"&&isOpen(a)?closeAt(a)-closeAt(b):0)||a.n.localeCompare(b.n,"he"));
   $("grid").innerHTML=L.length?L.map(s=>{const C=CATS[s.c],inL=!!list[s.h];return `
-  <article class="card${isOpen(s)||(s.o&&s.fo!=="closed")?"":" closed"}"${s.f?" data-fri":""}${s.w?" data-ws":""} style="--cc:${STALL[S.indexOf(s)%STALL.length]};--aw:${AWN[STALL[S.indexOf(s)%STALL.length]]||STALL[S.indexOf(s)%STALL.length]}">
+  <article class="card${isOpen(s)||s.o?"":" closed"}"${s.f?" data-fri":""}${s.w?" data-ws":""} style="--cc:${STALL[S.indexOf(s)%STALL.length]};--aw:${AWN[STALL[S.indexOf(s)%STALL.length]]||STALL[S.indexOf(s)%STALL.length]}">
     <div class="mini-awning" aria-hidden="true"></div>
     ${blob(s.cov)?`<img class="cover" src="${esc(blob(s.cov))}" alt="" loading="lazy">`:""}
     <div class="top">${blob(s.img)?`<img class="mark logo-mark" src="${esc(blob(s.img))}" alt="" loading="lazy">`:`<div class="mark" aria-hidden="true">${initial(s.n)}</div>`}
       <div><div class="cat">${C.label}</div><h3>${esc(s.n)}</h3>
-      ${isOpen(s)?`<p class="c-status st-open"><i aria-hidden="true"></i>${closeAt(s)?"פתוח להזמנות עד "+closeShort(s):"פתוח להזמנות"}</p>`:s.o?"":nextLine(s)}${freqLine(s)}
+      ${isOpen(s)?`<p class="c-status st-open"><i aria-hidden="true"></i>${closeAt(s)?"פתוח להזמנות עד "+closeShort(s):"פתוח להזמנות"}</p>`:s.o?(s.fo==="closed"?'<div class="shut-box"><b>🔒 היצרן סגור להזמנות</b><span>אפשר להיכנס, להסתכל ולהתרשם – אבל כרגע אי אפשר להזמין</span></div>':""):nextLine(s)}${freqLine(s)}
       <div class="badges">${ksBadge(s)}${String(s.tags||"").split(/[,،]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span class="badge tag">${esc(x)}</span>`).join("")}${s.f?'<span class="badge fri">🚚 יום שישי, משלוח עד הבית</span>':""}${s.dd?`<span class="badge fri">📦 יחולק ב${esc(s.dd)}</span>`:""}</div></div></div>${s.ksd?`<div class="ksd-panel" id="ksd-${esc(s.h)}" hidden><b>כשרות</b><p>${esc(s.ksd).replace(/\n/g,"<br>")}</p></div>`:""}
     <dl class="rows"${!isOpen(s)&&s.o?" hidden":""}>
       ${s.ks?`<div><dt>כשרות</dt><dd class="ks">${esc(s.ks)}</dd></div>`:""}

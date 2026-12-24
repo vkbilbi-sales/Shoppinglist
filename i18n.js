@@ -290,6 +290,8 @@
     "פתוח להזמנות עד": "Open for orders until",
     "פתוח להזמנות": "Open for orders",
     "ההזמנות נסגרו לשבוע הזה": "Orders for this week are closed",
+    "🔒 היצרן סגור להזמנות": "🔒 The producer is closed for orders",
+    "אפשר להיכנס, להסתכל ולהתרשם – אבל כרגע אי אפשר להזמין": "You can come in and browse, but ordering is not possible right now",
     "מגיע השבוע": "Arriving this week",
     "לא מגיע השבוע": "Not arriving this week",
     "מגיע בשבוע הבא": "Arriving next week",

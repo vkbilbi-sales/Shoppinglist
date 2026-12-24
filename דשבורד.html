@@ -93,6 +93,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--teal-dark);color:#fff;padding:.6rem 1.3rem;border-radius:50px;font-size:.88rem;font-weight:700;opacity:0;pointer-events:none;transition:all .3s;z-index:999;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 @media(max-width:480px){.g2{grid-template-columns:1fr;}.hdr h1{font-size:1.2rem;}}
+.lk-pick label.ks-must{border:3px solid #E8930C;border-radius:12px;background:#FFE9B8;color:#4A2C00;font-weight:900;font-size:17px;padding:10px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:8px}.lk-pick label.ks-must .ks-wrap{width:100%}
 .ks-wrap{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}.ks-wrap select,.ks-wrap input{width:100%;box-sizing:border-box}.ks-wrap input[hidden]{display:none}
 .of-colrow{border:2px solid var(--line,#D3E4E2);border-radius:14px;padding:10px 12px;margin:0 0 10px;background:#fff}.of-colrow b{display:block;margin-bottom:6px}.of-pal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.of-sw{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #8aa;cursor:pointer;padding:0}.of-sw[aria-pressed="true"]{box-shadow:0 0 0 3px #173436}.of-cust{display:inline-flex;align-items:center;gap:6px;font-weight:700}.of-cust input{width:44px;height:40px;padding:0;border:0;background:none}
 @media(max-width:600px){.dual{grid-template-columns:minmax(0,1fr)}.dbox{align-items:stretch}.dbox .btn,.dbox button,.dbox a{max-width:100%;box-sizing:border-box}.dbox .seg{max-width:100%}.sup-list{overflow-x:hidden}.sup-row{max-width:100%;box-sizing:border-box}}
@@ -1448,7 +1449,7 @@ load();
         <label>אופן תשלום<select id="na-p"><option value="">כרטיס אשראי בחנות</option><option value="פייבוקס" selected>פייבוקס</option><option value="ביט">ביט</option><option value="העברה בנקאית">העברה בנקאית</option><option value="מזומן">מזומן</option></select></label>
         <label>לינק לתשלום (פייבוקס)<input id="na-pl" type="url" dir="ltr" placeholder="https://links.payboxapp.com/…"></label>
         <label>פייבוקס לספיירים<input id="na-spl" type="url" dir="ltr" placeholder="https://"></label>
-        <label>כשרות<span id="na-ks-w"></span></label>
+        <label class="ks-must">✡️ כשרות – חובה למלא!<span id="na-ks-w"></span></label>
         <label>פירוט כשרות (נפתח בלחיצה על תווית הכשרות)<textarea id="na-ksd" rows="3"></textarea></label>
       </div>
       <button class="btn bg bfull" type="button" id="na-add">הוספה לרשימה</button>
@@ -2502,8 +2503,8 @@ const NA_PIC={img:"",cov:""};
 function naPv(k){const el=$("na-"+k+"-pv");if(!el)return;const src=picSrc(NA_PIC[k]);el.outerHTML=src?`<img id="na-${k}-pv" class="${k==="img"?"pv-logo":"pv-cov"}" src="${esc(src)}" alt="">`:`<span id="na-${k}-pv" class="pv-none">אין</span>`}
 ["cov"].forEach(k=>$("na-"+k).addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$("na-up-msg").textContent="מעלה תמונה…";
   try{NA_PIC[k]=await dUpload(f);naPv(k);$("na-up-msg").textContent="התמונה הועלתה ✓"}catch(err){$("na-up-msg").textContent=err&&err.message==="big"?"התמונה גדולה מדי. נסי תמונה קטנה יותר.":"ההעלאה לא הצליחה. נסי שוב, או תמונה אחרת (JPG או PNG)."}e.target.value=""}));
-function naKs(){const w=$("na-ks-w");if(w)w.innerHTML=ksField("",'id="na-ks"')}naKs();
-$("na-add").addEventListener("click",()=>{const n=$("na-n").value.trim();let url=$("na-url").value.trim();if(url&&!/^https?:\/\//.test(url))url="https://"+url;
+function naKs(){const w=$("na-ks-w");if(!w)return;w.innerHTML=ksField("",'id="na-ks"');const s=w.querySelector(".ks-sel");s.insertAdjacentHTML("afterbegin",'<option value="__req">— בחרי כשרות —</option>');s.value="__req"}naKs();
+$("na-add").addEventListener("click",()=>{const ksS=$("na-ks-w").querySelector(".ks-sel");if(ksS.value==="__req"||(ksS.value==="__c"&&!$("na-ks").value.trim())){$("sup-msg").textContent="✡️ חסרה התייחסות לכשרות – בחרי כשרות ואז הוסיפי";alert("✡️ לא לשכוח כשרות!\nבחרי כשרות לספק לפני ההוספה.");ksS.focus();return}const n=$("na-n").value.trim();let url=$("na-url").value.trim();if(url&&!/^https?:\/\//.test(url))url="https://"+url;
   if(!n||!url){$("sup-msg").textContent="חסר: "+[!n&&"שם הספק",!url&&"קישור"].filter(Boolean).join(", ");return}
   if((DATA.suppliers||[]).some(s=>sNorm(s.n)===sNorm(n))){$("sup-msg").textContent="ספק בשם הזה כבר קיים ברשימה.";$("sup-q").value=n;supsRender();return}
   const cd=$("na-cd").value,s={h:"s"+Date.now().toString(36),n,c:$("na-c").value,o:1,nx:0,d:$("na-d").value.trim(),k:"",url,cd:cd===""?null:+cd,ct:$("na-ct").value||"",p:$("na-p").value,pl:naUrl($("na-pl").value),spl:naUrl($("na-spl").value),ks:($("na-ks").value||"").trim(),ksd:($("na-ksd").value||"").trim(),tags:"",f:0,img:NA_PIC.img,cov:NA_PIC.cov};
