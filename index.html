@@ -2523,7 +2523,12 @@ function edFixups(){let n=0,w=0;
   });
   if(n||w)setTimeout(()=>{const m=$("ed-msg");if(m)m.textContent=(n?"שייכתי "+n+" המלצות קיימות ליצרנים (בדקי שהשיוך נכון – הן פתוחות בחלק ההמלצות). ":"")+(w?"הוספתי חתימה \"יוסי רמת השרון\" לתמונת הדגים על הגריל. ":"")+"כדי לפרסם – לחצי \"שמירה\".";},50);
 }
-function edOpen(){draft=JSON.parse(JSON.stringify(DATA));draft.people=draft.people||[];draft.products=draft.products||[];draft.collabs=draft.collabs||[];draft.posts=(draft.posts||[]).map(p=>({...p,_open:0}));edFixups();edPosts();edThumbs("people");edThumbs("products");edCollabs();edPoints();if(!Array.isArray(draft.couriers)||!draft.couriers.length)draft.couriers=JSON.parse(JSON.stringify(COURIERS_DEF));edCours();edSups(-1);if($("ed-supq"))$("ed-supq").value="";$("ed-msg").textContent="";APPROVED=[];loadSubs();$("ed").hidden=false;document.body.style.overflow="hidden"}
+function edOpen(){draft=JSON.parse(JSON.stringify(DATA));draft.people=draft.people||[];draft.products=draft.products||[];draft.collabs=draft.collabs||[];draft.posts=(draft.posts||[]).map(p=>({...p,_open:0}));edFixups();edPosts();edThumbs("people");edThumbs("products");edCollabs();edPoints();if(!Array.isArray(draft.couriers)||!draft.couriers.length)draft.couriers=JSON.parse(JSON.stringify(COURIERS_DEF));edCours();edSups(-1);if($("ed-supq"))$("ed-supq").value="";$("ed-msg").textContent="";APPROVED=[];loadSubs();$("ed-cancel").textContent="ביטול";$("ed").hidden=false;document.body.style.overflow="hidden"}
+// after Save the editor stays open: close the open item and go on to the next one
+function edAfterSave(){const open=document.querySelector("#ed details.ed-sup[open]"),list=open&&open.parentElement,i=open?[...list.children].indexOf(open):-1;
+  edSups(-1);edPosts();edCollabs();if($("ed-supq")){$("ed-supq").value="";$("ed-supq-msg").textContent=""}
+  if(i>=0){const d=$(list.id)&&$(list.id).children[i];if(d){d.scrollIntoView({block:"center"});const sm=d.querySelector("summary");if(sm)sm.focus({preventScroll:true})}}
+  $("ed-cancel").textContent="סגירה";$("ed-msg").textContent="נשמר ✓ אפשר להמשיך לספק הבא."}
 function edClose(){$("ed").hidden=true;document.body.style.overflow=""}
 function edBind(){
   $("ed-open").addEventListener("click",edOpen);
@@ -2534,7 +2539,7 @@ function edBind(){
     document.querySelectorAll("#ed-sups details.ed-sup").forEach((d,i)=>{const s=draft.suppliers[i];const ok=!q||(s&&srchMatch(s,q));d.hidden=!ok;if(ok)n++});
     $("ed-supq-msg").textContent=!q?"":n?`נמצאו ${n} ספקים`:"הספק עוד לא רשום. אפשר להוסיף אותו בכפתור “+ ספק חדש”."});
   $("ed-addsup").addEventListener("click",()=>{draft.suppliers.unshift({h:"s"+Date.now().toString(36),n:"",c:"veg",o:1,d:"",k:"",url:"",cd:2,ct:"19:00",p:"",pl:"",ks:"",f:0});edSups(0)});
-  $("ed").addEventListener("input",e=>{const t=e.target,f=t.dataset.f;if(!f)return;
+  $("ed").addEventListener("input",e=>{$("ed-cancel").textContent="ביטול";const t=e.target,f=t.dataset.f;if(!f)return;
     if(t.dataset.pt!==undefined){draft.points[+t.dataset.pt][f]=t.value;return}
     if(t.dataset.cr!==undefined){const c=draft.couriers[+t.dataset.cr];if(f==="off"){if(t.checked)delete c.off;else c.off=1;edCours();return}if(f==="area"&&t.value==="__new"){const n=t.closest(".ed-cour");t.outerHTML=`<input data-cr="${t.dataset.cr}" data-f="area" placeholder="שם הנקודה החדשה" value="">`;const x=n.querySelector('[data-f="area"]');if(x)x.focus();return}c[f]=t.value;return}
     if(t.dataset.i===undefined)return;const s=draft.suppliers[+t.dataset.i];
@@ -2564,7 +2569,7 @@ function edBind(){
       edSups(bi);const d=document.querySelectorAll("#ed-sups details.ed-sup")[bi];if(d){d.scrollIntoView({behavior:"smooth",block:"center"});const f=d.querySelector(String(bad.n||"").trim()?'[data-f="url"]':'[data-f="n"]');if(f)setTimeout(()=>f.focus(),300)}return}
     $("ed-save").disabled=true;$("ed-msg").textContent="שומרת…";
     if(!(await adminAuth())){$("ed-msg").textContent="כדי לשמור צריך קודם להיכנס לדשבורד עם המייל והסיסמה, באותו דפדפן.";$("ed-save").disabled=false;return}
-    try{if(DATA.theme)draft.theme=DATA.theme;if(DATA.tabOrder)draft.tabOrder=DATA.tabOrder;{const fc=(await get(ref(db,SITE+"/formCats"))).val();if(fc)draft.formCats=fc;else delete draft.formCats}draft.ver=Date.now();await set(ref(db,SITE),JSON.parse(JSON.stringify(draft)));APPROVED.forEach(id=>set(ref(db,SUBS+"/"+id),null));APPROVED=[];$("ed-msg").textContent="נשמר ✓ הלקוחות כבר רואים את השינוי.";$("ed-save").disabled=false;setTimeout(edClose,900)}
+    try{if(DATA.theme)draft.theme=DATA.theme;if(DATA.tabOrder)draft.tabOrder=DATA.tabOrder;{const fc=(await get(ref(db,SITE+"/formCats"))).val();if(fc)draft.formCats=fc;else delete draft.formCats}draft.ver=Date.now();await set(ref(db,SITE),JSON.parse(JSON.stringify(draft)));APPROVED.forEach(id=>set(ref(db,SUBS+"/"+id),null));APPROVED=[];$("ed-save").disabled=false;edAfterSave()}
     catch(err){$("ed-msg").textContent="השמירה לא הצליחה. בדקי את החיבור ונסי שוב.";$("ed-save").disabled=false}
   });
 }
