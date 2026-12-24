@@ -1684,6 +1684,18 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
   </div>
   <div class="ed-body wrap">
     <section class="ed-sec">
+      <div class="ed-sechead"><h3>הספקים</h3><button class="btn alt" id="ed-addsup" type="button">+ ספק חדש</button></div>
+      <label class="field" for="ed-supq">חיפוש ספק (לבדוק אם כבר רשום)<input id="ed-supq" type="search" placeholder="כותבים שם ספק או מוצר…"></label>
+      <p class="hint" id="ed-supq-msg" aria-live="polite"></p>
+      <p class="hint">מסמנים "מגיע השבוע" רק לספקים שפתוחים להזמנות השבוע. מועד הסגירה הוא יום ושעה בשבוע של החלוקה, לפי שעון ישראל.</p>
+      <div id="ed-sups"></div>
+    </section>
+    <section class="ed-sec">
+      <div class="ed-sechead"><h3>שליחים</h3><button class="btn alt" id="ed-addcour" type="button">+ הוספת שליח</button></div>
+      <p class="hint">מאגר השליחים הקבוע. מסמנים "פעיל השבוע" לשליחים שעובדים השבוע; שליח לא מסומן נעלם מהלקוחות והפרטים שלו נשמרים. אפשר שני שליחים באותה נקודה. הלקוחות רואים את זה ברשימת הקניות ובלשונית השליחים, וההודעה בוואטסאפ נשלחת למספר שכתוב כאן.</p>
+      <div id="ed-cours"></div>
+    </section>
+    <section class="ed-sec">
       <h3>ממתינים לאישור (נשלחו על ידי לקוחות)</h3>
       <p class="hint">לחיצה על "אישור ופרסום" מפרסמת מיד, בלי צורך ב"שמירה".</p>
       <p id="ed-subs-msg" class="ed-msg" aria-live="polite" aria-atomic="true"></p>
@@ -1696,11 +1708,6 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
       <label class="field" for="ed-note">הערה כשאין שעות וכתובות<input id="ed-note" type="text"></label>
       <label class="field" for="ed-dist">תאריך חלוקה מיוחד (רק כשהחלוקה לא ביום רביעי)<input id="ed-dist" type="date"></label>
       <p class="hint">ממלאים רק לשבוע כזה. מועדי הסגירה של הספקים יחושבו לפי התאריך הזה, ואחרי החלוקה הדף חוזר לבד ליום רביעי. <button class="linkbtn" type="button" id="ed-dist-clear">ניקוי התאריך</button></p>
-    </section>
-    <section class="ed-sec">
-      <div class="ed-sechead"><h3>שליחים</h3><button class="btn alt" id="ed-addcour" type="button">+ הוספת שליח</button></div>
-      <p class="hint">מאגר השליחים הקבוע. מסמנים "פעיל השבוע" לשליחים שעובדים השבוע; שליח לא מסומן נעלם מהלקוחות והפרטים שלו נשמרים. אפשר שני שליחים באותה נקודה. הלקוחות רואים את זה ברשימת הקניות ובלשונית השליחים, וההודעה בוואטסאפ נשלחת למספר שכתוב כאן.</p>
-      <div id="ed-cours"></div>
     </section>
     <section class="ed-sec">
       <div class="ed-sechead"><h3>הודעות, המלצות, מתכונים, מארזים והטבות</h3><button class="btn alt" id="ed-addpost" type="button">+ פריט חדש</button></div>
@@ -1721,13 +1728,6 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
     <section class="ed-sec">
       <div class="ed-sechead"><h3>שיתופי פעולה</h3><button class="btn alt" id="ed-addco" type="button">+ שיתוף פעולה</button></div>
       <div id="ed-collabs"></div>
-    </section>
-    <section class="ed-sec">
-      <div class="ed-sechead"><h3>הספקים</h3><button class="btn alt" id="ed-addsup" type="button">+ ספק חדש</button></div>
-      <label class="field" for="ed-supq">חיפוש ספק (לבדוק אם כבר רשום)<input id="ed-supq" type="search" placeholder="כותבים שם ספק או מוצר…"></label>
-      <p class="hint" id="ed-supq-msg" aria-live="polite"></p>
-      <p class="hint">מסמנים "מגיע השבוע" רק לספקים שפתוחים להזמנות השבוע. מועד הסגירה הוא יום ושעה בשבוע של החלוקה, לפי שעון ישראל.</p>
-      <div id="ed-sups"></div>
     </section>
   </div>
 </div></script>
@@ -1840,14 +1840,24 @@ function freqNext(s,D){if(s.ps)return null;D=D||DIST;const fq=+s.fq,m=String(s.n
   return{now:n===cur,w:n-cur,date:new Date((sun+off)*864e5),after:new Date((sun+off+fq*7)*864e5)}}
 function fqTxt(fq){fq=+fq;return fq===-1?"הגעה לא קבועה – כל פעם קובעים את התאריך הבא":fq===1?"כל שבוע":fq===2?"כל שבועיים":"כל "+fq+" שבועות"}
 function dTxt(dt,wd){return (wd?"יום "+DAYN[dt.getUTCDay()]+" ":"")+dt.getUTCDate()+"."+(dt.getUTCMonth()+1)}
-function applyFreq(){const cur=DIST?wkIdx(DIST.y,DIST.mo,DIST.d):null;(DATA.suppliers||[]).forEach(s=>{if(s.ps){s.o=0;s.nx=0;return}const r=freqNext(s);if(r){if(s.ov&&s.ov.w===cur){s.o=s.ov.o?1:0;s.nx=0;return}s.o=r.now?1:0;s.nx=!r.now&&r.w===1?1:0}})}
+// ---- one-time return date (s.back): hidden until that distribution week, then back by itself ----
+function bkWeeks(s,cur){const m=String(s.back||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?wkIdx(+m[1],+m[2]-1,+m[3])-cur:null}
+function bkApply(s,cur){const b=bkWeeks(s,cur);if(b===null)return false;
+  if(b>0){s.o=0;s.nx=0;return true}
+  if(!(+s.fq)||(b===0&&!(s.ov&&s.ov.w===cur))){s.o=1;s.nx=0;return true}return false}
+function curWkE(){return wkIdx(DIST.y,DIST.mo,DIST.d)}
+function bkDate(n){const x=new Date(Date.UTC(DIST.y,DIST.mo,DIST.d));x.setUTCDate(x.getUTCDate()+3-x.getUTCDay()+7*n);return x.toISOString().slice(0,10)}
+function bkLabel(n){return dTxt(new Date(bkDate(n)))}
+function setBack(s,d){s.back=d;s.o=0;s.nx=0;s.ov=null;if(+s.fq)s.na=d}
+function sttVal(s){const b=DIST?bkWeeks(s,curWkE()):null;if(b>0)return b===1?"next":b===2?"w2":b===3?"w3":"date";return s.o?"on":s.nx?"next":"off"}
+function applyFreq(){const cur=DIST?wkIdx(DIST.y,DIST.mo,DIST.d):null;(DATA.suppliers||[]).forEach(s=>{if(s.ps){s.o=0;s.nx=0;return}if(cur!==null&&bkApply(s,cur))return;const r=freqNext(s);if(r){if(s.ov&&s.ov.w===cur){s.o=s.ov.o?1:0;s.nx=0;return}s.o=r.now?1:0;s.nx=!r.now&&r.w===1?1:0}})}
 function freqLine(s){const r=freqNext(s);if(r&&r.irr)return r.now?`<p class="c-freq"><span aria-hidden="true">🔁</span> הגעה לא קבועה · כל פעם קובעים את התאריך הבא</p>`:"";if(!r||+s.fq===1)return "";
   return r.now?`<p class="c-freq"><span aria-hidden="true">🔁</span> מגיע ${fqTxt(s.fq)} · ההגעה שאחרי: ${dTxt(r.after)}</p>`:""}
 function nextLine(s){const r=freqNext(s);if(!r)return '<p class="c-status st-next"><i aria-hidden="true"></i>מגיע בשבוע הבא</p>';
   if(!r.date)return `<p class="c-status st-next"><i aria-hidden="true"></i>הגעה לא קבועה – כל פעם קובעים את התאריך הבא</p><p class="c-nextarr"><span aria-hidden="true">🗓️</span> התאריך הבא יעודכן בקרוב</p>`;
   const tp=ilParts(Date.now()),days=Math.round((r.date-Date.UTC(tp.y,tp.mo,tp.d))/864e5);
   return `<p class="c-status st-next"><i aria-hidden="true"></i>${r.irr?"הגעה לא קבועה – כל פעם קובעים את התאריך הבא":"מגיע "+fqTxt(s.fq)}</p><p class="c-nextarr"><span aria-hidden="true">🗓️</span> ההגעה הבאה: <b class="nw">${dTxt(r.date,1)}</b>${days>0?` <span class="c-in">(בעוד ${days===1?"יום":days+" ימים"})</span>`:""}</p>`}
-function arrInfo(s){if(s.ps)return null;const r=freqNext(s);if(r)return r;if(+s.fq||!(s.o||s.nx))return null;
+function arrInfo(s){if(s.ps||(DIST&&bkWeeks(s,wkIdx(DIST.y,DIST.mo,DIST.d))>0))return null;const r=freqNext(s);if(r)return r;if(+s.fq||!(s.o||s.nx))return null;
   const w=s.o?0:1,dt=new Date(Date.UTC(DIST.y,DIST.mo,DIST.d+7*w+(s.f?2:0)));return{now:!w,w,date:dt,after:null,wk:1}}
 function renderArrivals(){const box=$("arr-list");if(!box||!DIST)return;const A=(DATA.suppliers||[]).filter(s=>arrInfo(s));
   const sec=$("arr-board");if(sec)sec.hidden=!A.length;if(!A.length){box.innerHTML="";return}
@@ -2394,7 +2404,8 @@ function edSups(openIdx){
       <label class="field">קטגוריה<select data-i="${i}" data-f="c">${opt(cats,s.c)}</select></label>
       <label class="field wide">תיאור<textarea data-i="${i}" data-f="d" rows="3">${esc(s.d)}</textarea></label>
       <label class="field wide">קישור להזמנה (חנות במייפיפס או טופס)<input data-i="${i}" data-f="url" value="${esc(s.url)}" dir="ltr"></label>
-      <label class="field">סטטוס השבוע<select data-i="${i}" data-f="stt">${opt([["on","✅ מגיע השבוע"],["next","⏳ לא מגיע השבוע, מגיע בשבוע הבא (מוצג באפור)"],["off","🚫 מוסתר מהלקוחות עד הודעה חדשה"]],s.o?"on":s.nx?"next":"off")}</select></label>
+      <label class="field">סטטוס השבוע<select data-i="${i}" data-f="stt">${opt([["on","✅ מגיע השבוע"],["next",`⏳ מגיע בשבוע הבא (${bkLabel(1)})`],["w2",`🗓️ מגיע בעוד שבועיים (${bkLabel(2)})`],["w3",`🗓️ מגיע בעוד 3 שבועות (${bkLabel(3)})`],["date","📅 תאריך אחר"],["off","🚫 מוסתר מהלקוחות עד הודעה חדשה"]],sttVal(s))}</select></label>
+      <label class="field" data-backbox${sttVal(s)==="date"?"":" hidden"}>תאריך ההגעה<input type="date" data-i="${i}" data-f="back" value="${esc(s.back||"")}"></label>
       <label class="chk"><input type="checkbox" data-i="${i}" data-f="f"${s.f?" checked":""}> יום שישי, משלוח עד הבית (לא בחלוקה של רביעי)</label>
       <label class="field">פתוח עד יום<select data-i="${i}" data-f="cd">${opt(DAYS,s.cd)}</select></label>
       <label class="field">בשעה<input type="time" data-i="${i}" data-f="ct" value="${esc(s.ct)}"></label>
@@ -2528,8 +2539,13 @@ function edBind(){
     if(t.dataset.cr!==undefined){const c=draft.couriers[+t.dataset.cr];if(f==="off"){if(t.checked)delete c.off;else c.off=1;edCours();return}if(f==="area"&&t.value==="__new"){const n=t.closest(".ed-cour");t.outerHTML=`<input data-cr="${t.dataset.cr}" data-f="area" placeholder="שם הנקודה החדשה" value="">`;const x=n.querySelector('[data-f="area"]');if(x)x.focus();return}c[f]=t.value;return}
     if(t.dataset.i===undefined)return;const s=draft.suppliers[+t.dataset.i];
     if(t.type==="checkbox")s[f]=t.checked?1:0;else if(f==="cd"||f==="fq")s[f]=t.value===""?null:+t.value;else s[f]=t.value;
-    if(f==="stt"){s.o=t.value==="on"?1:0;s.nx=t.value==="next"?1:0}
-    if(["n","o","stt","cd","ct"].includes(f)){const sm=t.closest("details").querySelector("summary");sm.querySelector("b").textContent=s.n||"ספק חדש";sm.querySelector(".dot").classList.toggle("on",!!s.o);sm.querySelector(".hint").textContent=s.o?(s.cd!==null?"יום "+DAYN[s.cd]+" "+(s.ct||""):"מגיע השבוע"):s.nx?"מגיע בשבוע הבא":"מוסתר"}});
+    if(f==="stt"){const v=t.value,box=t.closest("label").nextElementSibling;box.hidden=v!=="date";s.nx=0;s.ov=null;
+      if(v==="on"||v==="off"){s.back=null;s.o=v==="on"?1:0;if(freqNext(s))s.ov={w:curWkE(),o:s.o}}
+      else if(v==="date"){s.back=null;s.o=0;box.querySelector("input").value=""}
+      else setBack(s,bkDate(v==="next"?1:v==="w2"?2:3))}
+    if(f==="back"&&t.value){const[y,m,d]=t.value.split("-").map(Number),x=new Date(Date.UTC(y,m-1,d));x.setUTCDate(x.getUTCDate()+3-x.getUTCDay());
+      if(wkIdx(y,m-1,d)<=curWkE()){s.back=null;s.o=1;t.closest("details").querySelector('[data-f="stt"]').value="on";t.closest("label").hidden=true}else{setBack(s,x.toISOString().slice(0,10));t.value=s.back}}
+    if(["n","o","stt","back","cd","ct"].includes(f)){const sm=t.closest("details").querySelector("summary");sm.querySelector("b").textContent=s.n||"ספק חדש";sm.querySelector(".dot").classList.toggle("on",!!s.o);sm.querySelector(".hint").textContent=s.o?(s.cd!==null?"יום "+DAYN[s.cd]+" "+(s.ct||""):"מגיע השבוע"):s.back?"חוזר ב־"+dTxt(new Date(s.back)):s.nx?"מגיע בשבוע הבא":"מוסתר"}});
   let delArm=null;
   $("ed").addEventListener("click",e=>{
     const rp=e.target.closest("[data-rmpt]");if(rp){draft.points.splice(+rp.dataset.rmpt,1);edPoints();return}

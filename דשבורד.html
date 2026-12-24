@@ -2260,7 +2260,7 @@ function ksField(val,attrs){val=val||"";const pre=KS_PRE.some(([v])=>v===val),e=
 document.addEventListener("change",ev=>{const sel=ev.target.closest&&ev.target.closest(".ks-sel");if(!sel)return;const t=sel.parentNode.querySelector(".ks-txt");
   if(sel.value==="__c"){t.hidden=false;if(KS_PRE.some(([v])=>v===t.value))t.value="";t.dispatchEvent(new Event("input",{bubbles:true}));t.focus()}
   else{t.hidden=true;t.value=sel.value;t.dispatchEvent(new Event("input",{bubbles:true}))}});
-const SUPFIELDS=["fo","ov","ps","fq","na","o","nx","n","url","c","cd","ct","d","p","pl","img","cov","ks","ksd","tags","spl","pts"];
+const SUPFIELDS=["fo","ov","ps","fq","na","o","nx","n","url","c","cd","ct","d","p","pl","img","cov","ks","ksd","tags","spl","pts","back"];
 const DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const PICS=new Map();
 function picSrc(v){v=String(v||"");if(/^(https:\/\/|img\/)/.test(v))return v;const m=v.match(/^fb:([A-Za-z0-9_-]+)$/);if(!m)return "";
@@ -2293,7 +2293,12 @@ function fqTxt(fq){fq=+fq;return fq===-1?"לא קבוע":fq===1?"כל שבוע":
 function dTxt(dt){return "יום "+DAYS[dt.getUTCDay()]+" "+dt.getUTCDate()+"."+(dt.getUTCMonth()+1)}
 function curWk(){const D=dDist();return wkIdx(D.y,D.mo,D.d)}
 function ovOn(s){return !!(s.ov&&s.ov.w===curWk())}
-function applyFreqD(){const cur=curWk();(DATA.suppliers||[]).forEach(s=>{if(s.ps){s.o=0;s.nx=0;return}const r=freqNext(s);if(r){if(s.ov&&s.ov.w===cur){s.o=s.ov.o?1:0;s.nx=0;return}s.o=r.now?1:0;s.nx=!r.now&&r.w===1?1:0}})}
+// ---- one-time return date (s.back): hidden until that distribution week, then back by itself ----
+function bkWeeks(s,cur){const m=String(s.back||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?wkIdx(+m[1],+m[2]-1,+m[3])-cur:null}
+function bkApply(s,cur){const b=bkWeeks(s,cur);if(b===null)return false;
+  if(b>0){s.o=0;s.nx=0;return true}
+  if(!(+s.fq)||(b===0&&!(s.ov&&s.ov.w===cur))){s.o=1;s.nx=0;return true}return false}
+function applyFreqD(){const cur=curWk();(DATA.suppliers||[]).forEach(s=>{if(s.ps){s.o=0;s.nx=0;return}if(bkApply(s,cur))return;const r=freqNext(s);if(r){if(s.ov&&s.ov.w===cur){s.o=s.ov.o?1:0;s.nx=0;return}s.o=r.now?1:0;s.nx=!r.now&&r.w===1?1:0}})}
 
 // ---- שני מתגים לכל ספק, באותו מקום: (1) מגיע השבוע / לא מגיע באתר  (2) טופס פתוח / סגור להזמנות. נשמרים מיד, בלי "שמירה" ----
 const QTZ="Asia/Jerusalem";
@@ -2365,10 +2370,10 @@ function dMsg(m){$("sup-msg").textContent=m}
 function dFocus(s,sel){const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){const a=row.querySelector(sel);if(a)a.focus()}}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-arr]");if(!b)return;const s=DATA.suppliers[+b.dataset.arr];if(!s||s.ps)return;
   const on=b.dataset.v==="1";if(!!s.o===on&&!(s.ov&&freqNext(s)))return;
-  const prev={o:s.o,nx:s.nx,ov:s.ov};const r=freqNext(s);
+  const prev={o:s.o,nx:s.nx,ov:s.ov,back:s.back,na:s.na};s.back=null;const r=freqNext(s);
   if(r){s.ov=(r.now===on)?null:{w:curWk(),o:on?1:0}}else{s.o=on?1:0;if(on)s.nx=0}
   supsRender();dFocus(s,`[data-arr][data-v="${on?1:0}"]`);dMsg("שומרת…");
-  try{applyFreqD();await quickSave(s,["o","nx","ov"]);dMsg(`נשמר ✓ ${s.n}: ${on?"מגיע השבוע – מופיע באתר":"לא מגיע השבוע – מוסתר מהלקוחות"}.`);render()}
+  try{applyFreqD();await quickSave(s,["o","nx","ov","back"]);dMsg(`נשמר ✓ ${s.n}: ${on?"מגיע השבוע – מופיע באתר":"לא מגיע השבוע – מוסתר מהלקוחות"}.`);render()}
   catch(err){Object.assign(s,prev);supsRender();dMsg(err&&err.message==="new"?"הספק עוד לא נשמר. נסי שוב בעוד רגע.":"השמירה לא הצליחה. בדקי את החיבור ונסי שוב.")}});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-fo]");if(!b)return;const s=DATA.suppliers[+b.dataset.fo];if(!s)return;const v=b.dataset.v;
   if(v==="closed"&&!confirm("לסגור עכשיו את ההזמנות של "+s.n+"?\nזה נשאר סגור עד שתפתחי."))return;
@@ -2421,7 +2426,7 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
   const one=({s,i,kd})=>{const dr=!SRCH&&(kd==="pin"||kd==="auto"),op=SUPOPEN.has(s.h)||SUPEDIT===s.h;return `<div class="aitem sup-row k-${kd}${op?" open":" shut"}${SUPCH.has(s.h)||SUPADD.has(s.h)?" ch":""}${!s.o?" off":""}${s.ps?" ps":""}" data-i="${i}" data-h="${s.h}">
       ${dr?`<span class="drag-handle grip" aria-hidden="true" title="גרירה לשינוי הסדר באתר">☰</span>`:""}${kd!=="off"?`<span class="snum" title="המקום באתר">${++num}</span>`:""}
       <span class="aitem-name" data-tg="${i}">${kd==="pin"||(kd==="cl"&&s.pin)?`<span class="pintag">📌 ראשון באתר</span>`:""}${esc(s.n||"ספק חדש")}${s.ks?"":`<span class="ksmiss">✡️ חסרה כשרות</span>`}<small class="sup-close">${s.cd!==null&&s.cd!==undefined&&s.cd!==""?" · נסגר "+DAYS[+s.cd]+(s.ct?" "+esc(s.ct):""):""}</small></span>
-      ${s.ps?`<span class="atag pstag" id="fqn-${i}">⏸ מושהה</span>`:freqNext(s)?(()=>{const r=freqNext(s);return ovOn(s)?`<span class="atag fqtag${s.o?" on":""}" id="fqn-${i}">✋ השבוע: ${s.o?"מגיע":"לא מגיע"} (שינוי חד־פעמי) · <button type="button" class="ovreset" data-ovreset="${i}">ביטול</button></span>`:`<span class="atag fqtag${r.now?" on":""}" id="fqn-${i}">🔁 ${fqTxt(s.fq)} · ${r.now?"מגיע השבוע":r.date?"הבא: "+dTxt(r.date):"⚠ צריך לקבוע תאריך הבא"}</span>`})():s.o?'':`<button type="button" class="nxbtn${s.nx?" on":""}" data-nx="${i}" aria-pressed="${s.nx?"true":"false"}">⏳ שבוע הבא</button>`}
+      ${s.ps?`<span class="atag pstag" id="fqn-${i}">⏸ מושהה</span>`:bkWeeks(s,curWk())>0?`<span class="atag fqtag" id="fqn-${i}">🗓️ חוזר: ${dTxt(new Date(s.back))}</span> ${bkWeeks(s,curWk())===1?`<button type="button" class="nxbtn on" data-nx="${i}" aria-pressed="true">⏳ שבוע הבא</button>`:""}`:freqNext(s)?(()=>{const r=freqNext(s);return ovOn(s)?`<span class="atag fqtag${s.o?" on":""}" id="fqn-${i}">✋ השבוע: ${s.o?"מגיע":"לא מגיע"} (שינוי חד־פעמי) · <button type="button" class="ovreset" data-ovreset="${i}">ביטול</button></span>`:`<span class="atag fqtag${r.now?" on":""}" id="fqn-${i}">🔁 ${fqTxt(s.fq)} · ${r.now?"מגיע השבוע":r.date?"הבא: "+dTxt(r.date):"⚠ צריך לקבוע תאריך הבא"}</span>`})():s.o?'':`<button type="button" class="nxbtn${s.nx?" on":""}" data-nx="${i}" aria-pressed="${s.nx?"true":"false"}">⏳ שבוע הבא</button>`}
       ${dr?`<span class="sarrs"><button type="button" class="arr" data-sup2="${i}" aria-label="להעלות באתר: ${esc(s.n)}">⬆<span>למעלה</span></button>${kd==="pin"?`<button type="button" class="arr" data-sdn2="${i}" aria-label="להוריד באתר: ${esc(s.n)}">⬇<span>למטה</span></button>`:""}</span>`:""}
       <button type="button" class="tgbtn" data-tg="${i}" aria-expanded="${op}" aria-label="${op?"סגירת":"פתיחת"} החלון של ${esc(s.n)}">${op?"▲ סגירה":"▼ פתיחה"}</button>
       ${arrv(s)?rowFo(s,i):""}
@@ -2496,9 +2501,9 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   SUPDELASK=null;DATA.suppliers.splice(+b.dataset.del,1);if(SUPADD.has(s.h))SUPADD.delete(s.h);else SUPDEL.add(s.h);SUPOPEN.delete(s.h);if(SUPEDIT===s.h)SUPEDIT=null;supsRender();render();supSaveAll(`${s.n} נמחק מהרשימה ונשמר ✓`)});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ovreset]");if(!b)return;const s=DATA.suppliers[+b.dataset.ovreset];if(!s)return;s.ov=null;SUPCH.add(s.h);supsRender();supSaveAll(`נשמר ✓ ${s.n}: חזר לתדירות הקבועה.`);const x=document.querySelector(`.sup-row[data-h="${s.h}"] [data-on]`);if(x)x.focus()});
 document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("[data-on]");if(!t)return;const s=DATA.suppliers[+t.dataset.on];if(!s)return;
-  if(freqNext(s)){s.ov={w:curWk(),o:t.checked?1:0}}else{s.o=t.checked?1:0;if(s.o)s.nx=0}SUPCH.add(s.h);supsRender();supSaveAll(`נשמר ✓ ${s.n}.`);const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){row.scrollIntoView({block:"nearest"});const a=row.querySelector("[data-on]");if(a)a.focus()}});
+  s.back=null;if(freqNext(s)){s.ov={w:curWk(),o:t.checked?1:0}}else{s.o=t.checked?1:0;if(s.o)s.nx=0}SUPCH.add(s.h);supsRender();supSaveAll(`נשמר ✓ ${s.n}.`);const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){row.scrollIntoView({block:"nearest"});const a=row.querySelector("[data-on]");if(a)a.focus()}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nx]");if(!b)return;const s=DATA.suppliers[+b.dataset.nx];if(!s)return;
-  s.nx=s.nx?0:1;SUPCH.add(s.h);supsRender();supSaveAll(`נשמר ✓ ${s.n}: ${s.nx?"מגיע בשבוע הבא":"בוטל שבוע הבא"}.`);const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){const a=row.querySelector("[data-nx]");if(a)a.focus()}});
+  const nextWk=!(bkWeeks(s,curWk())===1||s.nx);s.nx=0;s.ov=null;if(nextWk){const x=new Date(Date.UTC(dDist().y,dDist().mo,dDist().d));x.setUTCDate(x.getUTCDate()+3-x.getUTCDay()+7);s.back=x.toISOString().slice(0,10);s.o=0;if(+s.fq)s.na=s.back}else s.back=null;SUPCH.add(s.h);supsRender();supSaveAll(`נשמר ✓ ${s.n}: ${nextWk?"מגיע בשבוע הבא":"בוטל שבוע הבא"}.`);const row=document.querySelector(`.sup-row[data-h="${s.h}"]`);if(row){const a=row.querySelector("[data-nx]");if(a)a.focus()}});
 function naUrl(u){u=(u||"").trim();return u&&!/^https?:\/\//i.test(u)?"https://"+u:u}
 const NA_PIC={img:"",cov:""};
 function naPv(k){const el=$("na-"+k+"-pv");if(!el)return;const src=picSrc(NA_PIC[k]);el.outerHTML=src?`<img id="na-${k}-pv" class="${k==="img"?"pv-logo":"pv-cov"}" src="${esc(src)}" alt="">`:`<span id="na-${k}-pv" class="pv-none">אין</span>`}
