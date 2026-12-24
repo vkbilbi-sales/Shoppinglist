@@ -2371,7 +2371,7 @@ onValue(ref(db,LISTS+"/"+CID),snap=>{
 let draft=null;
 const DAYS=[["","לא נקבע"],["0","ראשון"],["1","שני"],["2","שלישי"],["3","רביעי"],["4","חמישי"],["5","שישי"],["6","שבת"]];
 /* kosher: preset list + free text */
-const KS_PRE=[["","— עוד לא נבחר —"],["-","בלי ציון כשרות (ויתרתי)"],["כשר","כשר (עם תעודה) ✡️"],["הקפדה על כשרות, ללא תעודה","הקפדה על כשרות, ללא תעודה"],["לא כשר","לא כשר (לא מוצג)"]];
+const KS_PRE=[["","— עוד לא נבחר —"],["-","בלי ציון כשרות"],["כשר","כשר (עם תעודה) ✡️"],["הקפדה על כשרות, ללא תעודה","הקפדה על כשרות, ללא תעודה"],["לא כשר","לא כשר (לא מוצג)"]];
 function ksField(val,attrs){val=val||"";const pre=KS_PRE.some(([v])=>v===val),e=x=>String(x).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
   return `<span class="ks-wrap"><select class="ks-sel" aria-label="כשרות">${KS_PRE.map(([v,l])=>`<option value="${e(v)}"${pre&&v===val?" selected":""}>${e(l)}</option>`).join("")}<option value="__c"${pre?"":" selected"}>✏️ כתיבה חופשית…</option></select>
   <input class="ks-txt" type="text" ${attrs} value="${pre?e(val):e(val)}" ${pre?"hidden":""} aria-label="נוסח הכשרות שיופיע ללקוחות" placeholder="למשל: בשר ללא חזיר, לא מנוקר ולא מומלח"></span>`}
