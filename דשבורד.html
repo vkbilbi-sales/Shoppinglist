@@ -2027,9 +2027,14 @@ function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&l
 .dbtn:focus-visible{outline:3px solid #A35F0C;outline-offset:2px}.dnote.warn{color:#8A2F2F}
 .sup-close{font-weight:400;color:#4A6E6B;font-size:.8rem}
 .sup-row{flex-wrap:wrap}
-.sup-row .rowfo{flex:1 1 100%;font:inherit;font-weight:700;font-size:.85rem;min-height:44px;padding:.3rem .7rem;border-radius:10px;border:2px solid;cursor:pointer;background:#fff}
-.sup-row .rowfo.do-close{color:#8A2F2F;border-color:#8A2F2F}.sup-row .rowfo.do-open{color:#1E6B47;border-color:#1E6B47}
-.sup-row .rowfo:disabled{opacity:.6;cursor:default}
+.sup-row .rowctl{flex:1 1 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin-top:.35rem}
+.sup-row .rowctl button{font:inherit;font-weight:700;font-size:.85rem;min-height:44px;padding:.3rem .5rem;border-radius:10px;border:2px solid;cursor:pointer;background:#fff}
+.sup-row .rowctl .is-on,.sup-row .rowctl .is-open{color:#14532F;border-color:#1E6B47;background:#E6F4EC}
+.sup-row .rowctl .is-off{color:#44504F;border-color:#8A9796;background:#fff}
+.sup-row .rowctl .is-closed{color:#7A2424;border-color:#8A2F2F;background:#FBEBEB}
+.sup-row .rowctl .rowrs{grid-column:1/-1;color:#0F5B5F;border-color:#127479}
+.sup-row .rowctl .rowrs-m{grid-column:1/-1;font-size:.82rem;color:#8A2F2F}.sup-row .rowctl .rowrs-m:empty{display:none}
+.sup-row .rowctl button:disabled{opacity:.6;cursor:default}
 .sup-row .sup-more{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.4rem;padding-top:.5rem;border-top:1px solid #E3ECEB}
 .sup-row .sup-more>.delbtn{order:-1}
 .sup-row.shut .fqtag,.sup-row.shut .pstag,.sup-row.shut .nxbtn{display:none}
@@ -2338,7 +2343,19 @@ function fNow(s){const K=fKind(s),x=FST[s.h];
 /* כפתור פתיחה/סגירה ישירות על שורת הספק (רק למי שמגיע השבוע) */
 function rowFo(s,i){const K=fKind(s),x=FST[s.h];if(K.k==="site"&&!x)fLoad(s);
   const load=K.k==="site"&&(!FST[s.h]||FST[s.h].loading),open=fNow(s).open;
-  return `<button type="button" id="rfo-${s.h}" class="rowfo ${open?"do-close":"do-open"}" data-fo="${i}" data-v="${open?"closed":"open"}" aria-label="${open?"סגירת":"פתיחת"} ההזמנות של ${esc(s.n)}"${load?" disabled":""}>${load?"⏳ בודקת…":open?"🔒 לסגור הזמנות":"🔓 לפתוח הזמנות"}</button>`}
+  return `<button type="button" id="rfo-${s.h}" class="rowfo ${open?"is-open":"is-closed"}" data-fo="${i}" data-v="${open?"closed":"open"}" aria-label="${load?"בודקת את":open?"הטופס פתוח, לחיצה תסגור את":"הטופס סגור, לחיצה תפתח את"} ההזמנות של ${esc(s.n)}"${load?" disabled":""}>${load?"⏳ בודקת…":open?"🔓 הטופס פתוח":"🔒 הטופס סגור"}</button>`}
+/* שלושת הלחצנים על שורת הספק: מגיע/לא מגיע, פתוח/סגור, ואיפוס טופס לשבוע חדש */
+const ROWRS=["napoli","hummus","monka","rosenberg","kamara","protein","hanoch","noorz","barama","lotus","eggs","erlich"];
+function rowCtl(s,i){const on=!!s.o&&!s.ps,K=fKind(s);
+  return `<div class="rowctl"><button type="button" class="rowarr ${on?"is-on":"is-off"}" data-arr="${i}" data-v="${on?0:1}" aria-label="${esc(s.n)}: ${on?"מגיע השבוע, לחיצה תסמן לא מגיע":"לא מגיע השבוע, לחיצה תסמן מגיע"}"${s.ps?" disabled":""}>${s.ps?"⏸ מושהה":on?"✅ מגיע השבוע":"🚫 לא מגיע"}</button>${rowFo(s,i)}${K.k==="site"&&ROWRS.includes(K.id)?`<button type="button" class="rowrs" data-rowrs="${K.id}">🔄 איפוס טופס לשבוע חדש</button><span class="rowrs-m" id="rrm-${s.h}" aria-live="polite"></span>`:""}</div>`}
+/* הלחצן בשורה מפעיל את "שבוע חדש עכשיו" של אותו טופס – אותו אישור ואותה פעולה */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rowrs]");if(!b)return;
+  const m=b.nextElementSibling,n=document.querySelector(`.of-form[data-fid="${b.dataset.rowrs}"] [data-nw]`);
+  if(!n){m.textContent="כדי לאפס צריך להכניס פעם אחת את המפתח בכרטיס \"📋 טפסי הזמנה\", או לחכות שהטפסים ייטענו.";return}
+  const src=document.getElementById("of-wkm"+n.dataset.nw);m.textContent="";
+  if(src)new MutationObserver(()=>{m.textContent=src.textContent}).observe(src,{childList:true});
+  n.click()});
+document.addEventListener("rk-forms-rendered",()=>document.querySelectorAll(".rowrs-m").forEach(x=>x.textContent=""));
 function formBox(s,i){const K=fKind(s),x=FST[s.h],load=K.k==="site"&&(!x||x.loading);
   if(K.k==="site"&&!x)fLoad(s);
   const n=fNow(s),ca=qCloseAt(s);
@@ -2429,7 +2446,7 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
       ${s.ps?`<span class="atag pstag" id="fqn-${i}">⏸ מושהה</span>`:bkWeeks(s,curWk())>0?`<span class="atag fqtag" id="fqn-${i}">🗓️ חוזר: ${dTxt(new Date(s.back))}</span> ${bkWeeks(s,curWk())===1?`<button type="button" class="nxbtn on" data-nx="${i}" aria-pressed="true">⏳ שבוע הבא</button>`:""}`:freqNext(s)?(()=>{const r=freqNext(s);return ovOn(s)?`<span class="atag fqtag${s.o?" on":""}" id="fqn-${i}">✋ השבוע: ${s.o?"מגיע":"לא מגיע"} (שינוי חד־פעמי) · <button type="button" class="ovreset" data-ovreset="${i}">ביטול</button></span>`:`<span class="atag fqtag${r.now?" on":""}" id="fqn-${i}">🔁 ${fqTxt(s.fq)} · ${r.now?"מגיע השבוע":r.date?"הבא: "+dTxt(r.date):"⚠ צריך לקבוע תאריך הבא"}</span>`})():s.o?'':`<button type="button" class="nxbtn${s.nx?" on":""}" data-nx="${i}" aria-pressed="${s.nx?"true":"false"}">⏳ שבוע הבא</button>`}
       ${dr?`<span class="sarrs"><button type="button" class="arr" data-sup2="${i}" aria-label="להעלות באתר: ${esc(s.n)}">⬆<span>למעלה</span></button>${kd==="pin"?`<button type="button" class="arr" data-sdn2="${i}" aria-label="להוריד באתר: ${esc(s.n)}">⬇<span>למטה</span></button>`:""}</span>`:""}
       <button type="button" class="tgbtn" data-tg="${i}" aria-expanded="${op}" aria-label="${op?"סגירת":"פתיחת"} החלון של ${esc(s.n)}">${op?"▲ סגירה":"▼ פתיחה"}</button>
-      ${arrv(s)?rowFo(s,i):""}
+      ${rowCtl(s,i)}
       ${op?`<div class="sup-more">
       <button type="button" class="delbtn" data-edit="${i}" aria-expanded="${SUPEDIT===s.h}" aria-label="עריכת הגדרות הספק ${esc(s.n)}" title="שם, קטגוריה, שעות סגירה, תמונה ותגיות">✏️ הגדרות ספק</button>
       <button type="button" class="delbtn${SUPDELASK===s.h?" ask":""}" data-del="${i}" aria-label="מחיקת ${esc(s.n)}">${SUPDELASK===s.h?"למחוק? לחצי שוב":"🗑"}</button>
