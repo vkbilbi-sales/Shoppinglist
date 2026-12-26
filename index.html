@@ -1165,6 +1165,17 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
 </style>
 <style>/* editor section headings */
 @font-face{font-family:'Suez One';font-weight:400;font-display:swap;src:url(suez-one-hebrew.woff2) format('woff2')}
+/* עריכת הדף: כל הקטגוריות סגורות ונפתחות בלחיצה */
+.ed-body .ed-sec.closed>:not(.ed-sechead):not(h3),.ed-body .ed-sec.closed>.ed-sechead>.btn{display:none!important}
+.ed-tg,.ed-grp,.ed-ptd>summary{font-family:'Suez One',var(--display)!important;font-weight:700!important;color:#8E3B63!important;cursor:pointer}
+.ed-tg,.ed-grp{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:6px 0;text-align:start;font-size:inherit}
+.ed-tg::after,.ed-grp::after{content:"▾";color:#146C72;text-decoration:none;display:inline-block}
+.ed-tg[aria-expanded="true"]::after,.ed-grp[aria-expanded="true"]::after{content:"▴"}
+.ed-body .ed-sec h3{flex:1;margin:0;font-weight:700!important;text-decoration:none!important}
+.ed-tg>span{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.ed-grp{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:18px}
+.ed-ptd>summary{font-size:18px}
+.ed-ptd>.ed-pt{padding:4px 12px 14px;border-bottom:0!important}
 .ed-body .ed-sec h3{font-family:'Suez One',var(--display)!important;font-weight:400!important;color:#8E3B63!important;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 </style>
 </head>
@@ -2392,12 +2403,13 @@ function edCours(){
     <label class="field wide">קישור לתשלום לשליח בביט או בפייבוקס (אם יש)<input data-cr="${i}" data-f="bit" value="${esc(c.bit||"")}" dir="ltr" placeholder="https://www.bitpay.co.il/app/me/…"></label>
     <label class="field wide">הסבר קצר<input data-cr="${i}" data-f="note" value="${esc(c.note||"")}" placeholder="איסוף מכל הספקים עד פתח הבית ב־40 ₪"></label></div></details>`).join("")}
 function edPoints(){
-  $("ed-points").innerHTML=draft.points.map((p,i)=>`<div class="ed-pt">
+  const was=new Set([...$("ed-points").children].flatMap((d,i)=>d.open?[i]:[]));
+  $("ed-points").innerHTML=draft.points.map((p,i)=>`<details class="ed-sup ed-ptd"${was.has(i)||p._new?" open":""}><summary>${esc(p.n||"נקודה חדשה")}</summary><div class="ed-pt">
     <label class="field">מקום<input data-pt="${i}" data-f="n" value="${esc(p.n)}"></label>
     <label class="field">שעות איסוף<input data-pt="${i}" data-f="t" value="${esc(p.t)}" placeholder="18:30–19:00"></label>
     <label class="field">כתובת<input data-pt="${i}" data-f="a" value="${esc(p.a)}"></label>
     <label class="field">קישור לוויז<input data-pt="${i}" data-f="w" dir="ltr" value="${esc(p.w||"")}" placeholder="https://waze.com/ul/..."></label>
-    <button class="rm" type="button" data-rmpt="${i}" aria-label="מחיקת נקודה">×</button></div>`).join("");
+    <button class="rm" type="button" data-rmpt="${i}" aria-label="מחיקת נקודה">×</button></div></details>`).join("");
   $("ed-note").value=draft.note||"";$("ed-dist").value=draft.distDate||"";
 }
 function edSups(openIdx){
@@ -2487,8 +2499,9 @@ function supOpts(cur){const L=(draft.suppliers||[]).filter(x=>x&&x.n).map(x=>[x.
   return L.map(([v,n])=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(n)}</option>`).join("")}
 /* המלצה שלקוח שלח: מנחשים את היצרן לפי מה שכתב ב"על איזה ספק או מוצר?" */
 function guessSup(t){t=String(t||"");if(!t)return "";const x=(draft.suppliers||[]).filter(x=>x&&x.n&&x.n.length>2).sort((a,b)=>b.n.length-a.n.length).find(x=>t.includes(x.n)||t.includes(x.n.replace(/^(משק|מחלבת|הבצקים של)\s+/,"")));return x?(x.h||x.n):""}
+const ED_GRP=new Set();
 function edPosts(){
-  $("ed-posts").innerHTML=(draft.posts||[]).map((p,i)=>`<details class="ed-sup"${p._open?" open":""}><summary><span class="mv"><button type="button" class="mvb" data-mv="posts:${i}:-1" aria-label="להזיז למעלה">↑</button><button type="button" class="mvb" data-mv="posts:${i}:1" aria-label="להזיז למטה">↓</button></span><label class="vis-tg" title="${p.hid?"מוסתר מהלקוחות – הורידי את הסימון כדי להציג":"מוצג ללקוחות – סמני כדי להסתיר"}" style="display:inline-flex;align-items:center;gap:.3rem;border:1.5px solid ${p.hid?"#999":"#2F7D32"};background:${p.hid?"#eee":"#E8F5E9"};color:${p.hid?"#555":"#1B5E20"};border-radius:8px;padding:.1rem .5rem;font-size:.85rem;font-weight:700;cursor:pointer;margin-inline-end:.4rem"><input type="checkbox" data-povis="${i}"${p.hid?" checked":""} style="width:1.1rem;height:1.1rem;margin:0;cursor:pointer"> מוסתר</label><b>${esc(p.t||p.b?.slice(0,40)||"פריט חדש")}</b><span class="hint">${p.hid?"מוסתר מהלקוחות · ":""}${(PSECS.find(x=>x[0]===p.sec)||["",""])[1]}</span></summary>
+  const card=(p,i)=>`<details class="ed-sup"${p._open?" open":""}><summary><span class="mv"><button type="button" class="mvb" data-mv="posts:${i}:-1" aria-label="להזיז למעלה">↑</button><button type="button" class="mvb" data-mv="posts:${i}:1" aria-label="להזיז למטה">↓</button></span><label class="vis-tg" title="${p.hid?"מוסתר מהלקוחות – הורידי את הסימון כדי להציג":"מוצג ללקוחות – סמני כדי להסתיר"}" style="display:inline-flex;align-items:center;gap:.3rem;border:1.5px solid ${p.hid?"#999":"#2F7D32"};background:${p.hid?"#eee":"#E8F5E9"};color:${p.hid?"#555":"#1B5E20"};border-radius:8px;padding:.1rem .5rem;font-size:.85rem;font-weight:700;cursor:pointer;margin-inline-end:.4rem"><input type="checkbox" data-povis="${i}"${p.hid?" checked":""} style="width:1.1rem;height:1.1rem;margin:0;cursor:pointer"> מוסתר</label><b>${esc(p.t||p.b?.slice(0,40)||"פריט חדש")}</b><span class="hint">${p.hid?"מוסתר מהלקוחות · ":""}${(PSECS.find(x=>x[0]===p.sec)||["",""])[1]}</span></summary>
     <div class="ed-grid">
       <label class="field wide ed-act"><input type="checkbox" data-po="${i}" data-f="hid"${p.hid?" checked":""}> 🙈 להסתיר מהלקוחות (ההודעה נשמרת, ואפשר להחזיר אותה בהורדת הסימון)</label>
       <label class="field">אזור בדף<select data-po="${i}" data-f="sec">${PSECS.map(([k,t])=>`<option value="${k}"${p.sec===k?" selected":""}>${t}</option>`).join("")}</select></label>
@@ -2500,15 +2513,19 @@ function edPosts(){
       <label class="field">קישור<input data-po="${i}" data-f="url" value="${esc(p.url||"")}" dir="ltr" placeholder="https://"></label>
       <div class="field wide"><span>תמונות (אפשר לבחור כמה בבת אחת. הראשונה, במסגרת ירוקה, היא התמונה הגדולה בכרטיס)</span><div class="ed-pimgs">${pImgs(p).map((u,k)=>`<div class="ed-pimg${k===0?" first":""}"><img src="${blob(u)}" alt="תמונה ${k+1}">${k===0?"⭐ ראשית":`<button class="linkbtn" type="button" data-poimgfirst="${i}:${k}">⭐ לעשות ראשית</button>`}<button class="linkbtn" type="button" data-poimgdel="${i}:${k}">הסרה</button></div>`).join("")}<label class="linkbtn" for="up-po-${i}" style="align-self:center">${pImgs(p).length?"➕ הוספת עוד תמונות":"➕ הוספת תמונות"}<input id="up-po-${i}" type="file" accept="image/*,application/octet-stream" data-poimg="${i}" multiple hidden></label></div></div>
       <div class="wide ed-del"><button class="btn ghost" type="button" data-podel="${i}">מחיקת הפריט</button></div>
-    </div></details>`).join("")||'<p class="hint">עוד אין פריטים.</p>';
+    </div></details>`;
+  const L=draft.posts||[],known=PSECS.map(x=>x[0]);
+  const G=[...PSECS,...[...new Set(L.map(p=>p.sec))].filter(k=>!known.includes(k)).map(k=>[k,"אחר"])];
+  $("ed-posts").innerHTML=G.map(([k,t])=>{const open=ED_GRP.has(k),items=L.map((p,i)=>p.sec===k?card(p,i):"").join("");
+    return items?`<button type="button" class="ed-grp" data-grp="${esc(k)}" aria-expanded="${open}">${esc(t)}</button><div${open?"":" hidden"}>${items}</div>`:""}).join("")||'<p class="hint">עוד אין פריטים.</p>';
 }
 function edPostsBind(){
   $("ed-posts").addEventListener("click",e=>{const b=e.target.closest("[data-povis]");if(!b)return;e.preventDefault();e.stopPropagation();
     const i=+b.dataset.povis,p=draft.posts[i];if(!p)return;if(p.hid)delete p.hid;else p.hid=1;setTimeout(()=>{edPosts();const nb=document.querySelector(`[data-povis="${i}"]`);if(nb)nb.focus()},0);
     $("ed-msg").textContent=(p.hid?"ההמלצה/ההודעה תוסתר":"ההמלצה/ההודעה תוצג")+' ללקוחות אחרי שתלחצי "שמירה".'});
-  $("ed-addpost").addEventListener("click",()=>{draft.posts.unshift({sec:"news",t:"",b:"",who:"",url:"",img:"",_open:1});edPosts()});
+  $("ed-addpost").addEventListener("click",()=>{draft.posts.unshift({sec:"news",t:"",b:"",who:"",url:"",img:"",_open:1});ED_GRP.add("news");edPosts()});
   $("ed").addEventListener("input",e=>{const t=e.target;if(t.dataset.po===undefined)return;const p=draft.posts[+t.dataset.po];if(t.dataset.f==="hid"){if(t.checked)p.hid=1;else delete p.hid;p._open=1;edPosts();const x=document.querySelector(`[data-po="${t.dataset.po}"][data-f="hid"]`);if(x)x.focus();return}p[t.dataset.f]=t.value;
-    if(t.dataset.f==="sec")p._open=1,edPosts();});
+    if(t.dataset.f==="sec")p._open=1,ED_GRP.add(t.value),edPosts();});
   $("ed").addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset.posup===undefined)return;const i=t.dataset.posup,p=draft.posts[+i];if(!p)return;
     setSups(p,[...document.querySelectorAll(`[data-posup="${i}"]:checked`)].map(x=>x.value));p._open=1;});
   $("ed").addEventListener("change",async e=>{const t=e.target;if(t.dataset.poimg===undefined||!t.files.length)return;const i=+t.dataset.poimg,F=[...t.files];t.value="";await uploadFiles(F,id=>{const p=draft.posts[i];setImgs(p,[...pImgs(p),id]);p._open=1;edPosts()})});
@@ -2528,7 +2545,14 @@ function edFixups(){let n=0,w=0;
   });
   if(n||w)setTimeout(()=>{const m=$("ed-msg");if(m)m.textContent=(n?"שייכתי "+n+" המלצות קיימות ליצרנים (בדקי שהשיוך נכון – הן פתוחות בחלק ההמלצות). ":"")+(w?"הוספתי חתימה \"יוסי רמת השרון\" לתמונת הדגים על הגריל. ":"")+"כדי לפרסם – לחצי \"שמירה\".";},50);
 }
-function edOpen(){draft=JSON.parse(JSON.stringify(DATA));draft.people=draft.people||[];draft.products=draft.products||[];draft.collabs=draft.collabs||[];draft.posts=(draft.posts||[]).map(p=>({...p,_open:0}));edFixups();edPosts();edThumbs("people");edThumbs("products");edCollabs();edPoints();if(!Array.isArray(draft.couriers)||!draft.couriers.length)draft.couriers=JSON.parse(JSON.stringify(COURIERS_DEF));$("ed-cours").innerHTML="";edCours();edSups(-1);if($("ed-supq"))$("ed-supq").value="";$("ed-msg").textContent="";APPROVED=[];loadSubs();$("ed-cancel").textContent="ביטול";$("ed").hidden=false;document.body.style.overflow="hidden"}
+function edSecInit(){document.querySelectorAll("#ed .ed-sec").forEach(sec=>{const h=sec.querySelector("h3");
+  if(!h.querySelector(".ed-tg"))h.innerHTML=`<button type="button" class="ed-tg"><span>${h.innerHTML}</span></button>`;
+  sec.classList.add("closed");h.firstElementChild.setAttribute("aria-expanded","false")});ED_GRP.clear();$("ed-points").innerHTML=""}
+document.addEventListener("click",e=>{const b=e.target.closest("#ed .ed-tg,#ed .ed-grp");if(!b)return;
+  const open=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",open);
+  if(b.dataset.grp===undefined){b.closest(".ed-sec").classList.toggle("closed",!open);return}
+  b.nextElementSibling.hidden=!open;if(open)ED_GRP.add(b.dataset.grp);else ED_GRP.delete(b.dataset.grp)});
+function edOpen(){edSecInit();draft=JSON.parse(JSON.stringify(DATA));draft.people=draft.people||[];draft.products=draft.products||[];draft.collabs=draft.collabs||[];draft.posts=(draft.posts||[]).map(p=>({...p,_open:0}));edFixups();edPosts();edThumbs("people");edThumbs("products");edCollabs();edPoints();if(!Array.isArray(draft.couriers)||!draft.couriers.length)draft.couriers=JSON.parse(JSON.stringify(COURIERS_DEF));$("ed-cours").innerHTML="";edCours();edSups(-1);if($("ed-supq"))$("ed-supq").value="";$("ed-msg").textContent="";APPROVED=[];loadSubs();$("ed-cancel").textContent="ביטול";$("ed").hidden=false;document.body.style.overflow="hidden"}
 // after Save the editor stays open: close the open item and go on to the next one
 function edAfterSave(){const open=document.querySelector("#ed details.ed-sup[open]"),list=open&&open.parentElement,i=open?[...list.children].indexOf(open):-1;
   edSups(-1);edPosts();edCollabs();$("ed-cours").innerHTML="";edCours();if($("ed-supq")){$("ed-supq").value="";$("ed-supq-msg").textContent=""}
@@ -2538,14 +2562,14 @@ function edClose(){$("ed").hidden=true;document.body.style.overflow=""}
 function edBind(){
   $("ed-open").addEventListener("click",edOpen);
   $("ed-cancel").addEventListener("click",edClose);
-  $("ed-addpt").addEventListener("click",()=>{draft.points.push({n:"",t:"",a:"",w:""});edPoints()});
+  $("ed-addpt").addEventListener("click",()=>{draft.points.push({n:"",t:"",a:"",w:""});edPoints();$("ed-points").lastElementChild.open=true});
   $("ed-note").addEventListener("input",e=>{draft.note=e.target.value});
   $("ed-supq").addEventListener("input",e=>{const q=e.target.value.trim();let n=0;
     document.querySelectorAll("#ed-sups details.ed-sup").forEach((d,i)=>{const s=draft.suppliers[i];const ok=!q||(s&&srchMatch(s,q));d.hidden=!ok;if(ok)n++});
     $("ed-supq-msg").textContent=!q?"":n?`נמצאו ${n} ספקים`:"הספק עוד לא רשום. אפשר להוסיף אותו בכפתור “+ ספק חדש”."});
   $("ed-addsup").addEventListener("click",()=>{draft.suppliers.unshift({h:"s"+Date.now().toString(36),n:"",c:"veg",o:1,d:"",k:"",url:"",cd:2,ct:"19:00",p:"",pl:"",ks:"",f:0});edSups(0)});
   $("ed").addEventListener("input",e=>{$("ed-cancel").textContent="ביטול";const t=e.target,f=t.dataset.f;if(!f)return;
-    if(t.dataset.pt!==undefined){draft.points[+t.dataset.pt][f]=t.value;return}
+    if(t.dataset.pt!==undefined){draft.points[+t.dataset.pt][f]=t.value;if(f==="n")t.closest("details").querySelector("summary").textContent=t.value||"נקודה חדשה";return}
     if(t.dataset.cr!==undefined){const c=draft.couriers[+t.dataset.cr];if(f==="name")t.closest("details").querySelector("summary b").textContent=t.value||"שליח חדש";if(f==="off"){if(t.checked)delete c.off;else c.off=1;edCours();return}if(f==="area"&&t.value==="__new"){const n=t.closest(".ed-cour");t.outerHTML=`<input data-cr="${t.dataset.cr}" data-f="area" placeholder="שם הנקודה החדשה" value="">`;const x=n.querySelector('[data-f="area"]');if(x)x.focus();return}c[f]=t.value;return}
     if(t.dataset.i===undefined)return;const s=draft.suppliers[+t.dataset.i];
     if(t.type==="checkbox")s[f]=t.checked?1:0;else if(f==="cd"||f==="fq")s[f]=t.value===""?null:+t.value;else s[f]=t.value;
