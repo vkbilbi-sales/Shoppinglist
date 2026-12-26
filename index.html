@@ -2547,7 +2547,7 @@ function edFixups(){let n=0,w=0;
 }
 function edSecInit(){document.querySelectorAll("#ed .ed-sec").forEach(sec=>{const h=sec.querySelector("h3");
   if(!h.querySelector(".ed-tg"))h.innerHTML=`<button type="button" class="ed-tg"><span>${h.innerHTML}</span></button>`;
-  sec.classList.add("closed");h.firstElementChild.setAttribute("aria-expanded","false")});ED_GRP.clear();$("ed-points").innerHTML=""}
+  const open=!!sec.querySelector("#ed-subs");sec.classList.toggle("closed",!open);h.firstElementChild.setAttribute("aria-expanded",open)});ED_GRP.clear();$("ed-points").innerHTML=""}
 document.addEventListener("click",e=>{const b=e.target.closest("#ed .ed-tg,#ed .ed-grp");if(!b)return;
   const open=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",open);
   if(b.dataset.grp===undefined){b.closest(".ed-sec").classList.toggle("closed",!open);return}
