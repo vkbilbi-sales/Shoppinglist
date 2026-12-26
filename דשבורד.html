@@ -1223,9 +1223,10 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     <div class="slabel">📥 ממתין לאישור שלך</div>
     <p class="lk-p">כל מה שלקוחות שלחו דרך האתר ועוד לא פורסם: המלצות, מתכונים, תמונות, הצעות הטבה ועוד. שום דבר לא מופיע באתר לפני שאת מאשרת.</p>
     <p id="pend-sum" role="status" aria-live="polite" style="font-size:1.05rem;margin:.2rem 0 .6rem">בודקת…</p>
-    <div id="pend-groups"></div>
+    <div id="pend-groups" hidden></div>
+    <iframe class="part-frame" data-part="subs" title="אישור ופרסום" style="height:60vh"></iframe>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
-      <button class="btn bt" type="button" id="pend-open">✏️ לאישור / מחיקה (פתיחת העורך)</button>
+      <button class="btn bt" type="button" id="pend-open" hidden style="display:none">✏️ לאישור / מחיקה (פתיחת העורך)</button>
       <button class="btn bg" type="button" id="pend-refresh">🔄 רענון</button>
     </div>
     <details id="imp-box" style="margin-top:.8rem;border:1.5px dashed #6f9c97;border-radius:12px;padding:.3rem .8rem;background:#F7FBFA">
@@ -1416,6 +1417,21 @@ $("dr-list").addEventListener("click",e=>{
 $("dr-reload").onclick=load;
 load();
 </script>
+
+  <div class="card" id="pts-card">
+    <div class="slabel">📍 נקודות חלוקה ותאריך מיוחד</div>
+    <iframe class="part-frame" data-part="points" title="📍 נקודות חלוקה ותאריך מיוחד" style="height:70vh"></iframe>
+  </div>
+
+  <div class="card" id="txt-card">
+    <div class="slabel">📝 מה כתוב באתר</div>
+    <iframe class="part-frame" data-part="content" title="📝 מה כתוב באתר" style="height:75vh"></iframe>
+  </div>
+
+  <div class="card" id="media-card">
+    <div class="slabel">🖼️ תמונות ושיתופי פעולה</div>
+    <iframe class="part-frame" data-part="media" title="🖼️ תמונות ושיתופי פעולה" style="height:75vh"></iframe>
+  </div>
 
   <div class="card" id="edit-card">
     <div class="slabel">✏️ עריכת תוכן האתר</div>
@@ -2265,7 +2281,7 @@ function ksField(val,attrs){val=val||"";const pre=KS_PRE.some(([v])=>v===val),e=
 document.addEventListener("change",ev=>{const sel=ev.target.closest&&ev.target.closest(".ks-sel");if(!sel)return;const t=sel.parentNode.querySelector(".ks-txt");
   if(sel.value==="__c"){t.hidden=false;if(KS_PRE.some(([v])=>v===t.value))t.value="";t.dispatchEvent(new Event("input",{bubbles:true}));t.focus()}
   else{t.hidden=true;t.value=sel.value;t.dispatchEvent(new Event("input",{bubbles:true}))}});
-const SUPFIELDS=["fo","ov","ps","fq","na","o","nx","n","url","c","cd","ct","d","p","pl","img","cov","ks","ksd","tags","spl","pts","back"];
+const SUPFIELDS=["fo","ov","ps","fq","na","o","nx","n","url","c","cd","ct","d","p","pl","img","cov","ks","ksd","tags","spl","pts","back","k","more","dd","ud","f"];
 const DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const PICS=new Map();
 function picSrc(v){v=String(v||"");if(/^(https:\/\/|img\/)/.test(v))return v;const m=v.match(/^fb:([A-Za-z0-9_-]+)$/);if(!m)return "";
@@ -2474,6 +2490,11 @@ function supsRender(){applyFreqD();ofPark();if(!SUPEDIT)autoSort();const q=$("su
         <label>לינק פייבוקס לספיירים (מוצג ללקוחות מיום החלוקה ועד סוף יומיים אחריו)<input type="url" dir="ltr" data-ef="spl" data-ei="${i}" value="${esc(s.spl||"")}" placeholder="https://"></label>
         <label>כשרות${ksField(s.ks,`data-ef="ks" data-ei="${i}"`)}</label>
         <label>פירוט כשרות (נפתח בלחיצה על תווית הכשרות)<textarea data-ef="ksd" data-ei="${i}" rows="4" placeholder="למשל: בקר וטלה: שחיטה כשרה, לא מנוקר ולא מוכשר. עוף והודו: כשרים ומוכשרים.">${esc(s.ksd||"")}</textarea></label>
+        <label>מילות חיפוש<input type="text" data-ef="k" data-ei="${i}" value="${esc(s.k||"")}"></label>
+        <label>מידע נוסף (נפתח בלחיצה בכרטיס: סיפור, הוראות, כשרות, משלוח)<textarea data-ef="more" data-ei="${i}" rows="4">${esc(s.more||"")}</textarea></label>
+        <label>יחולק ב (למשל: יום רביעי 18.11)<input type="text" data-ef="dd" data-ei="${i}" value="${esc(s.dd||"")}"></label>
+        <label>הזמנה חד-פעמית: פתוח עד תאריך<input type="date" data-ef="ud" data-ei="${i}" value="${esc(s.ud||"")}"></label>
+        <label class="ps-chk"><input type="checkbox" data-ef="f" data-ei="${i}"${s.f?" checked":""}> יום שישי, משלוח עד הבית (לא בחלוקה של רביעי)</label>
         <label>תגיות (מפרידים בפסיק)<input type="text" data-ef="tags" data-ei="${i}" value="${esc(s.tags||"")}" placeholder="טבעוני, ללא גלוטן"></label>
         <div class="sup-pics">
           
@@ -2507,6 +2528,7 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||!t.
   try{s[t.dataset.up]=await dUpload(f);SUPCH.add(s.h);supsRender();const m2=document.getElementById("up-msg-"+t.dataset.ui);if(m2)m2.textContent='התמונה הועלתה ✓ עכשיו לוחצים "💾 שמירה" כאן למטה.'}
   catch(err){if(msg)msg.textContent=err&&err.message==="big"?"התמונה גדולה מדי. נסי תמונה קטנה יותר.":"ההעלאה לא הצליחה. נסי שוב, או תמונה אחרת (JPG או PNG)."}});
 document.addEventListener("input",e=>{const t=e.target.closest&&e.target.closest("[data-ef]");if(!t)return;const s=DATA.suppliers[+t.dataset.ei];if(!s)return;const f=t.dataset.ef;
+  if(f==="f"){s.f=t.checked?1:0;SUPCH.add(s.h);supDirty();return}
   if(f==="ps"){if(t.checked)s.ps=1;else{delete s.ps;s.ps=0}SUPCH.add(s.h);supsRender();render();const x=document.querySelector(`[data-ef="ps"][data-ei="${t.dataset.ei}"]`);if(x)x.focus();return}
   if(f==="fq"||f==="na"){if(f==="fq"){if(t.value===""){delete s.fq}else s.fq=+t.value}else s.na=t.value;SUPCH.add(s.h);supsRender();render();const x=document.querySelector(`[data-ef="${f}"][data-ei="${t.dataset.ei}"]`);if(x)x.focus();return}
   s[f]=f==="cd"?(t.value===""?null:+t.value):t.value;if((f==="url"||f==="pl")&&s[f]&&!/^https?:\/\//.test(s[f])&&/^[\w.-]+\.[a-z]{2,}/i.test(s[f]))s[f]="https://"+s[f];SUPCH.add(s.h);supDirty();
@@ -2608,12 +2630,40 @@ $("cr-save").addEventListener("click",async()=>{const bad=CR.filter(c=>!c.off&&(
     CRDIRTY=false;CRNEW.clear();CREDIT=-1;CR=JSON.parse(JSON.stringify(DATA.couriers));crRender();$("cr-msg").textContent="נשמר ✓ הלקוחות כבר רואים את השליחים של השבוע.";render();lookInit();supsRender()}
   catch(e){$("cr-msg").textContent="השמירה לא הצליחה ("+(e&&e.message?e.message:"שגיאה")+"). בדקי את החיבור ונסי שוב.";$("cr-save").disabled=false}});
 load();
+document.addEventListener("rk-saved",()=>{if(!dirty&&!CRDIRTY&&!SUPCH.size&&!SUPADD.size&&!SUPDEL.size&&!lookDirty)load()});
+</script>
+<style>.part-frame{width:100%;border:1.5px solid #6f9c97;border-radius:12px;background:#F3F8F7}</style>
+<script>
+/* סדר הכרטיסים בדף האחד, והצגת חלקי העורך בתוך הכרטיסים */
+(function(){
+  var dash=document.getElementById("adash");if(!dash)return;
+  var ids=["of-card","pend-card","dr-card","sups-card","cour-card","pts-card","txt-card","ord-card","media-card","visits-card","members-card"];
+  var rep=[].slice.call(dash.querySelectorAll(":scope>.card:not([id]):not([hidden])"));
+  var list=ids.map(function(i){return document.getElementById(i)}).concat(rep,[document.getElementById("look-card"),document.getElementById("edit-card")]).filter(Boolean);
+  var mark=document.createComment("cards");dash.insertBefore(mark,list[0]);
+  list.forEach(function(c){dash.insertBefore(c,mark)});
+  function open(c){return !c.classList.contains("cc-closed")}
+  function load(f){f.dataset.dirty="";f.src="index.html?p="+f.dataset.part+"&t="+Date.now()+"#admin-edit-part-"+f.dataset.part}
+  var frames=[].slice.call(dash.querySelectorAll(".part-frame"));
+  /* טוענים רק כשהכרטיס פתוח ומחוברים. בפתיחה מחדש טוענים שוב, אלא אם יש שינוי שלא נשמר */
+  function sync(){frames.forEach(function(f){var c=f.closest(".card"),o=open(c)&&dash.style.display!=="none";
+    if(o&&f.dataset.open!=="1"){f.dataset.open="1";if(!f.dataset.dirty)load(f)}else if(!o)f.dataset.open=""})}
+  var mo=new MutationObserver(sync);
+  mo.observe(dash,{attributes:true,attributeFilter:["style"]});
+  frames.forEach(function(f){mo.observe(f.closest(".card"),{attributes:true,attributeFilter:["class"]});
+    f.addEventListener("load",function(){try{var doc=f.contentDocument,mark=function(){f.dataset.dirty="1"};doc.addEventListener("input",mark);doc.addEventListener("change",mark)}catch(e){}})});
+  window.addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||e.data.rk!=="saved")return;
+    frames.forEach(function(f){if(f.contentWindow===e.source)f.dataset.dirty=""});
+    document.dispatchEvent(new Event("rk-saved"))});
+  var r=document.getElementById("pend-refresh");if(r)r.addEventListener("click",function(){var f=dash.querySelector('.part-frame[data-part="subs"]');if(f)load(f)});
+  setTimeout(sync,0);
+})();
 </script>
 <script>
 /* כל כרטיס בדשבורד נפתח ונסגר בלחיצה על הכותרת. פתוחים כברירת מחדל: הזמנות השבוע וממתין לאישור */
 (function(){
   var dash=document.getElementById("adash");if(!dash)return;
-  var OPEN={"of-card":1,"pend-card":1};
+  var OPEN={"pend-card":1};
   var cards=[].slice.call(dash.querySelectorAll(":scope>.card")).filter(function(c){return c.querySelector(":scope>.slabel")});
   function setOpen(c,o){c.classList.toggle("cc-open",o);c.classList.toggle("cc-closed",!o);var h=c.querySelector(":scope>.slabel");h.setAttribute("aria-expanded",o?"true":"false")}
   cards.forEach(function(c){

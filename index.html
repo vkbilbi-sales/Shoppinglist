@@ -1166,6 +1166,9 @@ button.ct-tile{font:inherit;cursor:pointer;color:inherit}
 <style>/* editor section headings */
 @font-face{font-family:'Suez One';font-weight:400;font-display:swap;src:url(suez-one-hebrew.woff2) format('woff2')}
 /* עריכת הדף: כל הקטגוריות סגורות ונפתחות בלחיצה */
+.ed-part .ed-sec[hidden],.ed-part #ed-h,.ed-part #ed-cancel,.ed-part-subs .ed-bar,.ed-part .ed-solo>h3,.ed-part .ed-solo>.ed-sechead>h3{display:none!important}
+.ed-part .ed-body{gap:10px;padding-block:10px}
+body:has(.ed-part)>*:not(#rk-root),body:has(.ed-part) #rk-root>*:not(#ed){visibility:hidden}
 .ed-body .ed-sec.closed>:not(.ed-sechead):not(h3),.ed-body .ed-sec.closed>.ed-sechead>.btn{display:none!important}
 .ed-tg,.ed-grp,.ed-ptd>summary{font-family:'Suez One',var(--display)!important;font-weight:700!important;color:#8E3B63!important;cursor:pointer}
 .ed-tg,.ed-grp{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:6px 0;text-align:start;font-size:inherit}
@@ -2545,6 +2548,38 @@ function edFixups(){let n=0,w=0;
   });
   if(n||w)setTimeout(()=>{const m=$("ed-msg");if(m)m.textContent=(n?"שייכתי "+n+" המלצות קיימות ליצרנים (בדקי שהשיוך נכון – הן פתוחות בחלק ההמלצות). ":"")+(w?"הוספתי חתימה \"יוסי רמת השרון\" לתמונת הדגים על הגריל. ":"")+"כדי לפרסם – לחצי \"שמירה\".";},50);
 }
+/* מצב כרטיס: הדשבורד מציג חלק אחד מהעורך. השמירה מעדכנת רק את החלק הזה */
+const PART=(location.hash.match(/part-(points|content|media|subs)/)||[])[1];
+const PART_KEYS={points:["points","note","distDate"],content:["posts"],media:["people","products","collabs"]};
+const PART_SEL={points:["#ed-points"],content:["#ed-posts"],media:["#ed-people","#ed-products","#ed-collabs"],subs:["#ed-subs"]};
+let PART_BASE={};
+const itemKey=x=>[x.sec,x.t,x.b,x.img,x.id,x.n].join("|");
+function partSetup(){if(!PART)return;$("ed").classList.add("ed-part","ed-part-"+PART);
+  document.querySelectorAll("#ed .ed-sec").forEach(sec=>{const mine=PART_SEL[PART].some(q=>sec.querySelector(q));sec.hidden=!mine;
+    if(mine&&PART!=="media"){sec.classList.remove("closed");sec.classList.add("ed-solo")}});
+  PART_BASE={};(PART_KEYS[PART]||[]).forEach(k=>{if(Array.isArray(draft[k]))PART_BASE[k]=new Set(draft[k].map(itemKey))})}
+async function partSave(){
+  const msg=t=>{$("ed-msg").textContent=t};
+  $("ed-save").disabled=true;msg("שומרת…");
+  try{
+    if(!(await adminAuth())){msg("כדי לשמור צריך להיות מחוברת לדשבורד.");return}
+    const live=(await get(ref(db,SITE))).val();
+    const out=JSON.parse(JSON.stringify(live&&Array.isArray(live.suppliers)?live:DATA));
+    const mine={};PART_KEYS[PART].forEach(k=>{mine[k]=draft[k]});
+    if(mine.collabs)mine.collabs=mine.collabs.filter(c=>(c.n||"").trim());
+    if(mine.posts)mine.posts=mine.posts.filter(p=>(p.t||"").trim()||(p.b||"").trim()||p.img).map(({_open,...p})=>p);
+    for(const k of PART_KEYS[PART]){
+      let v=mine[k];
+      /* פריטים שנוספו בינתיים ממקום אחר (למשל אישור של המלצה) לא נמחקים */
+      if(Array.isArray(v)&&PART_BASE[k]&&k!=="points"){const have=new Set(v.map(itemKey));const added=Object.values(out[k]||{}).filter(x=>x&&!PART_BASE[k].has(itemKey(x))&&!have.has(itemKey(x)));v=added.concat(v)}
+      if(v===undefined)delete out[k];else out[k]=v}
+    out.ver=Date.now();await set(ref(db,SITE),JSON.parse(JSON.stringify(out)));
+    PART_KEYS[PART].forEach(k=>{if(out[k]!==undefined){draft[k]=JSON.parse(JSON.stringify(out[k]));if(Array.isArray(draft[k]))PART_BASE[k]=new Set(draft[k].map(itemKey))}});
+    if(PART==="points")edPoints();if(PART==="content")edPosts();if(PART==="media"){edThumbs("people");edThumbs("products");edCollabs()}
+    msg("נשמר ✓");parent.postMessage({rk:"saved",part:PART},location.origin);
+  }catch(e){msg("השמירה לא הצליחה. בדקי את החיבור ונסי שוב.")}
+  finally{$("ed-save").disabled=false}
+}
 function edSecInit(){document.querySelectorAll("#ed .ed-sec").forEach(sec=>{const h=sec.querySelector("h3");
   if(!h.querySelector(".ed-tg"))h.innerHTML=`<button type="button" class="ed-tg"><span>${h.innerHTML}</span></button>`;
   const open=!!sec.querySelector("#ed-subs");sec.classList.toggle("closed",!open);h.firstElementChild.setAttribute("aria-expanded",open)});ED_GRP.clear();$("ed-points").innerHTML=""}
@@ -2552,7 +2587,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("#ed .ed-tg,#ed .
   const open=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",open);
   if(b.dataset.grp===undefined){b.closest(".ed-sec").classList.toggle("closed",!open);return}
   b.nextElementSibling.hidden=!open;if(open)ED_GRP.add(b.dataset.grp);else ED_GRP.delete(b.dataset.grp)});
-function edOpen(){edSecInit();draft=JSON.parse(JSON.stringify(DATA));draft.people=draft.people||[];draft.products=draft.products||[];draft.collabs=draft.collabs||[];draft.posts=(draft.posts||[]).map(p=>({...p,_open:0}));edFixups();edPosts();edThumbs("people");edThumbs("products");edCollabs();edPoints();if(!Array.isArray(draft.couriers)||!draft.couriers.length)draft.couriers=JSON.parse(JSON.stringify(COURIERS_DEF));$("ed-cours").innerHTML="";edCours();edSups(-1);if($("ed-supq"))$("ed-supq").value="";$("ed-msg").textContent="";APPROVED=[];loadSubs();$("ed-cancel").textContent="ביטול";$("ed").hidden=false;document.body.style.overflow="hidden"}
+function edOpen(){edSecInit();draft=JSON.parse(JSON.stringify(DATA));draft.people=draft.people||[];draft.products=draft.products||[];draft.collabs=draft.collabs||[];draft.posts=(draft.posts||[]).map(p=>({...p,_open:0}));edFixups();edPosts();edThumbs("people");edThumbs("products");edCollabs();edPoints();if(!Array.isArray(draft.couriers)||!draft.couriers.length)draft.couriers=JSON.parse(JSON.stringify(COURIERS_DEF));$("ed-cours").innerHTML="";edCours();edSups(-1);if($("ed-supq"))$("ed-supq").value="";$("ed-msg").textContent="";APPROVED=[];loadSubs();$("ed-cancel").textContent="ביטול";$("ed").hidden=false;document.body.style.overflow="hidden";partSetup()}
 // after Save the editor stays open: close the open item and go on to the next one
 function edAfterSave(){const open=document.querySelector("#ed details.ed-sup[open]"),list=open&&open.parentElement,i=open?[...list.children].indexOf(open):-1;
   edSups(-1);edPosts();edCollabs();$("ed-cours").innerHTML="";edCours();if($("ed-supq")){$("ed-supq").value="";$("ed-supq-msg").textContent=""}
@@ -2590,6 +2625,7 @@ function edBind(){
       delArm=null;draft.suppliers.splice(i,1);edSups(-1)}
   });
   $("ed-save").addEventListener("click",async()=>{
+    if(PART)return partSave();
     draft.collabs=(draft.collabs||[]).filter(c=>(c.n||"").trim());
     draft.posts=(draft.posts||[]).filter(p=>(p.t||"").trim()||(p.b||"").trim()||p.img).map(({_open,...p})=>p);
     draft.suppliers.forEach(s=>{const u=String(s.url||"").trim();if(u&&!/^https?:\/\//.test(u)&&/^[\w.-]+\.[a-z]{2,}/i.test(u))s.url="https://"+u;else s.url=u});
