@@ -148,7 +148,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   <!-- Order forms (Google Apps Script) — orders by pickup point, links for customers and sheets -->
   <div class="card" id="of-card">
     <div class="slabel">📋 כל הטפסים – סיכום הזמנות</div>
-    <p class="lk-p">לוחצים על <b>מספר ההזמנות</b> (בטבלה או במספרים הגדולים) ורואים מי הזמין, מה וכמה, לאיזו נקודה, ובאיזה טופס. הלינקים ועריכת הטופס נמצאים בכרטיס "🌱 כל הספקים", מתחת לשם הספק.</p>
+    <p class="lk-p">לוחצים על <b>מספר ההזמנות</b> (בטבלה או במספרים הגדולים) ורואים מי הזמין, מה וכמה, לאיזו נקודה, ובאיזה טופס. הלינקים ועריכת הטופס נמצאים בכרטיס "🌱 מאגר ספקים", מתחת לשם הספק.</p>
     <div id="of-login" hidden>
       <p class="lk-p">כדי לראות את ההזמנות צריך את המפתח הפרטי של מרכז הטפסים (פעם אחת בכל מכשיר). המפתח נשמר רק במכשיר הזה.</p>
       <div style="display:flex;gap:.5rem"><input id="of-key" type="password" placeholder="מפתח" style="flex:1;padding:.6rem;border:1.5px solid var(--border);border-radius:10px;font:inherit" aria-label="מפתח פרטי"><button class="btn bt" type="button" id="of-save">שמירה</button></div>
@@ -443,7 +443,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const txt = st.closed ? "🔒 הטופס סגור להזמנות" : "🟢 הטופס פתוח להזמנות";
         const why = man ? " (ידני – " + (man === "closed" ? "סגרת" : "פתחת") + ")" : " (לפי השעות הקבועות)";
         el.innerHTML = '<span class="of-stt ' + (st.closed ? "cl" : "op") + '">' + txt + '<small>' + why + '</small></span>' +
-          '<small style="display:block;color:#4A6E6B">פותחים/סוגרים בכרטיס "🌱 כל הספקים", ליד "מגיע השבוע".</small>';
+          '<small style="display:block;color:#4A6E6B">פותחים/סוגרים בכרטיס "🌱 מאגר ספקים", ליד "מגיע השבוע".</small>';
         el.querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => {
           const v = b.getAttribute("data-sv");
           if (v === "closed" && !confirm("לסגור עכשיו את הטופס של " + f.name + "?\nלקוחות לא יוכלו להזמין עד שתפתחי אותו.")) return;
@@ -1429,7 +1429,7 @@ load();
 
   <!-- Suppliers this week: status, search, quick add -->
   <div class="card" id="sups-card">
-    <h2 class="slabel slabel-pink">🌱 כל הספקים — מי מגיע השבוע, וסדר הספקים באתר</h2>
+    <h2 class="slabel slabel-pink">🌱 מאגר ספקים — מי מגיע השבוע, וסדר הספקים באתר</h2>
     <p class="lk-p" id="sup-cnt" style="font-weight:700"></p>
     <p class="lk-p"><b>הרשימה מסודרת בדיוק כמו שהלקוחות רואים בדף הבית, מלמעלה למטה.</b><br>📂 כל ספק מופיע כשורה סגורה עם השם בלבד. כדי לערוך, לפתוח/לסגור או לראות הזמנות, לוחצים על השם או על "▼ פתיחה", ובסיום על "▲ סגירה". את הסדר אפשר לשנות גם כשהשורה סגורה.<br>הכפתורים נשמרים מיד (בלי "שמירה"):<br>🌱 <b>באתר השבוע</b> – מגיע / לא מגיע. ספק שלא מגיע מוסתר מהלקוחות ויורד לסוף.<br>📝 <b>טופס הזמנות</b> – פתוח / סגור. ספק יכול להופיע באתר עם טופס סגור (למשל עד שמתקנים מוצרים). "↩️ חזרה לשעות הקבועות" מבטל שינוי ידני.<br>↕️ <b>סדר באתר</b> – ספק שרוצים שיראו קודם: גוררים אותו (לוחצים ומחזיקים על ☰) אל מעל הפס הכתום, או לוחצים ⬆. מה שמתחת לפס מסתדר לבד לפי מי שנסגר ראשון.<br>ספק שמגיע בשבוע הבא: "⏳ שבוע הבא". ספק שהפסקת לעבוד איתו: 🗑. מחיקה (🗑) נשמרת מיד. שינויים בעריכה (✏️), כמו תמונה או שעות, נשמרים בכפתור "💾 שמירה" שבתוך החלון של אותו ספק.</p>
     <label class="sq-lab" for="sup-q">חיפוש ספק</label>
@@ -1479,7 +1479,7 @@ load();
   <!-- Order of suppliers and messages on the customer page (new.html) -->
   <div class="card" id="ord-card">
     <div class="slabel">↕️ סדר ההודעות, המתכונים וההמלצות, והסתרת הודעות</div>
-    <p style="margin:.2rem 0 .7rem;color:var(--muted);font-size:.85rem;">את סדר הספקים מסדרים עכשיו בכרטיס "🌱 כל הספקים", באותו מקום שמסמנים מי מגיע. כאן גוררים כל שורה למקום שרוצים (לוחצים ומחזיקים על ☰). בהודעות אפשר גם "🙈 להסתיר" הודעה מהלקוחות בלי למחוק אותה, או "✏️ עריכה" כדי לשנות את הטקסט. בסוף לוחצים "💾 שמירה".</p>
+    <p style="margin:.2rem 0 .7rem;color:var(--muted);font-size:.85rem;">את סדר הספקים מסדרים עכשיו בכרטיס "🌱 מאגר ספקים", באותו מקום שמסמנים מי מגיע. כאן גוררים כל שורה למקום שרוצים (לוחצים ומחזיקים על ☰). בהודעות אפשר גם "🙈 להסתיר" הודעה מהלקוחות בלי למחוק אותה, או "✏️ עריכה" כדי לשנות את הטקסט. בסוף לוחצים "💾 שמירה".</p>
     <div class="ord-tabs">
       <button class="btn bt bsm" type="button" data-ordk="news">📣 הודעות</button>
       <button class="btn bg bsm" type="button" data-ordk="recipes">🍳 מתכונים</button>
