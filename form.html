@@ -1355,7 +1355,13 @@ function fillDraft(d) {
 }
 function peekMode() {
   const n = $("editNotice"); n.hidden = false;
-  n.textContent = "👀 הצצה בלבד: כך הטופס נראה כשהלקוח עצר. אי אפשר לשלוח מכאן, ושום דבר לא נשמר.";
+  const sent = EDIT || (PRE && PRE.sent);
+  n.textContent = sent ? "👀 צפייה בלבד בהזמנה שנשלחה. אי אפשר לשלוח מכאן, ושום דבר לא נשמר." : "👀 הצצה בלבד: כך הטופס נראה כשהלקוח עצר. אי אפשר לשלוח מכאן, ושום דבר לא נשמר.";
+  if (PRE && PRE.sent) {
+    if (PRE.nt) $("notes").value = PRE.nt;
+    n.style.whiteSpace = "pre-line"; n.textContent += "\n\nמה שנקלט בגיליון:\n" + PRE.it;
+  }
+  $("cancelWrap").hidden = true;
   $("send").disabled = true; $("send").textContent = "הצצה בלבד – אין שליחה";
 }
 /* יוצאים מהדף לפני שהשמירה הספיקה לצאת – שולחים מיד */
@@ -1498,6 +1504,7 @@ $("cancelYes").onclick = async () => {
     await Promise.all([(CFG.points || CFG.pointsFromSite) ? loadSite() : null, sitePay()]);
     render();
     if (ord) fillOrder(ord, token, !EDIT);
+    if (ord && PEEK) peekMode();
     else if (PRE) { if (PRE.short) loadMe(); fillDraft(PRE); if (PEEK) peekMode(); }
     else if (!EDIT && localSel()) { forgetToken(); loadMe(); fillDraft(localSel()); const n = $("editNotice"); n.hidden = false; n.textContent = "🙂 המשכנו מאיפה שעצרת. אפשר לשנות ולשלוח."; }
     else { if (!EDIT) forgetToken(); if (EDIT) { $("editNotice").hidden = false; $("editNotice").textContent = "לא מצאנו את ה" + F.noun + " (אולי השבוע כבר נסגר). אפשר למלא חדשה."; } loadMe(); }
