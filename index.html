@@ -1590,7 +1590,7 @@ body:has(.ed-part)>*:not(#rk-root),body:has(.ed-part) #rk-root>*:not(#ed){visibi
 </main>
 
 <div class="ck-bar" id="ck-bar" role="region" aria-label="פרטיות ועוגיות" hidden>
-  <p><span aria-hidden="true">🍪</span> האתר שומר מידע במכשיר שלך כדי שרשימת הקניות והפרטים שלך יישמרו. בנוסף, אם תאשר/י, נספור ביקורים באתר בלי לזהות אותך. <a href="#privacy" data-privacy>מדיניות הפרטיות</a></p>
+  <p><span aria-hidden="true">🍪</span> האתר שומר מידע במכשיר שלך כדי שרשימת הקניות והפרטים שלך יישמרו. בנוסף, אם תאשר/י, נספור ביקורים באתר. אם תתקין/י את האפליקציה ומילאת שם באתר, השם יישמר עם ההתקנה. <a href="#privacy" data-privacy>מדיניות הפרטיות</a></p>
   <div class="ck-btns"><button type="button" class="ck-yes" data-ck="all">מאשר/ת</button><button type="button" class="ck-no" data-ck="ess">רק הכרחי</button></div>
 </div>
 <footer>
@@ -1623,7 +1623,7 @@ body:has(.ed-part)>*:not(#rk-root),body:has(.ed-part) #rk-root>*:not(#ed){visibi
       <li><b>כתובת מלאה (רחוב, דירה, קומה, קוד כניסה, הערות לשליח):</b> נשמרת רק במכשיר שלכם. היא מגיעה לשליח ולורד רק כשאתם בוחרים לשלוח את הרשימה לשליח, לצורך המשלוח בלבד.</li>
       <li><b>הצטרפות למאגר הלקוחות:</b> שם מלא, מייל, טלפון ונקודת חלוקה (לא חובה), בהסכמה מפורשת. משמשים לשליחת עדכונים על היצרנים של השבוע, מבצעים והטבות.</li>
       <li><b>המלצות, מתכונים ותמונות ששולחים לנו:</b> השם, הטקסט והתמונה. מתפרסמים באתר רק אחרי אישור.</li>
-      <li><b>סטטיסטיקת ביקורים:</b> ספירה של מספר הביקורים ביום והתקנות של האפליקציה, לפי מזהה אקראי ובלי שם. נאספת רק אם אישרתם זאת בהגדרות הפרטיות.</li>
+      <li><b>סטטיסטיקת ביקורים:</b> ספירה של מספר הביקורים ביום לפי מזהה אקראי ובלי שם, ורישום של התקנות האפליקציה (תאריך וסוג מכשיר). אם מילאתם שם באתר, הוא יישמר עם ההתקנה. נאספת רק אם אישרתם זאת בהגדרות הפרטיות.</li>
     </ul>
     <p>אין חובה חוקית למסור את המידע. בלי פרטי איסוף או משלוח לא נוכל לתאם את ההזמנה, ובלי הסכמה לא נשלח לכם עדכונים.</p>
     <h3>עוגיות ומידע שנשמר במכשיר</h3>
@@ -2299,7 +2299,7 @@ function ckGet(){try{return localStorage.getItem("rk-consent")||""}catch(e){retu
 function statsOk(){return ckGet()==="all"}
 function ckShow(){const b=$("ck-bar");if(b){b.hidden=false;const y=b.querySelector(".ck-yes");if(y)setTimeout(()=>y.focus({preventScroll:true}),50)}}
 if(!ckGet()&&!/admin/.test(location.hash)){const b=$("ck-bar");if(b)b.hidden=false}
-document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-ck]");if(c){try{localStorage.setItem("rk-consent",c.dataset.ck)}catch(x){}$("ck-bar").hidden=true;return}
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-ck]");if(c){try{localStorage.setItem("rk-consent",c.dataset.ck);localStorage.setItem("rk-consent-name",c.dataset.ck==="all"?"1":"0")}catch(x){}$("ck-bar").hidden=true;return}
   if(e.target.closest&&e.target.closest("[data-cookieset]"))ckShow()});
 // dialogs: move focus in, keep it inside, Escape closes, return focus on close
 {const DLG=[...document.querySelectorAll('[role="dialog"]')],ret=new Map();
@@ -2673,7 +2673,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!
 })();
 // ---- save to home screen ----
 let A2P=null;const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-function markInstall(how){if(!statsOk())return;try{set(ref(db,"installs/"+CID),{how,name:(me&&me.name)||"",date:new Date().toLocaleDateString("he-IL"),ts:Date.now()}).catch(()=>{})}catch(e){}}
+function markInstall(how){if(!statsOk())return;try{const d=new Date().toLocaleDateString("he-IL"),ua=navigator.userAgent;
+  const dev=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"אייפון":/Android/i.test(ua)?"אנדרואיד":"מחשב";
+  const rec={how,dev,date:d,ts:Date.now()};
+  if(!LS.get("rk-inst-first",""))LS.set("rk-inst-first",d);rec.first=LS.get("rk-inst-first",d);
+  /* שם נשמר רק למי שאישר אחרי שנוסח הפרטיות עודכן, ולא ברשימה ששיתף מישהו אחר */
+  if(!SHARED&&LS.get("rk-consent-name",0)&&me&&me.name)rec.name=me.name;
+  update(ref(db,"installs/"+ownId()),rec).catch(()=>{})}catch(e){}}
 if(STANDALONE)setTimeout(()=>markInstall("home"),1500);
 addEventListener("appinstalled",()=>markInstall("android"));
 if(STANDALONE)document.querySelectorAll("[data-a2hs]").forEach(b=>b.hidden=true);

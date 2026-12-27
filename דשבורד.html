@@ -1670,6 +1670,16 @@ load();
     <div id="report-list"><div style="color:var(--muted);font-size:.88rem;">לחצי "רענן" לטעינה</div></div>
   </div>
 
+  <!-- Installs report -->
+  <div class="card">
+    <details id="inst-box"><summary class="slabel" style="cursor:pointer">📲 מי הוריד את האפליקציה <span id="inst-t"></span></summary>
+    <div class="brow" style="margin:.6rem 0 .85rem;">
+      <button class="btn bt bsm" type="button" id="inst-re">🔄 רענן</button>
+      <button class="btn bg bsm" type="button" id="inst-x">📥 ייצוא לאקסל</button>
+    </div>
+    <div id="inst-list"></div></details>
+  </div>
+
   <!-- Courier pool -->
   <div class="card" id="cour-card">
     <div class="slabel">🛵 מאגר השליחים</div>
@@ -1939,6 +1949,27 @@ window._savePoint=function(){
   saveG();
 };
 window._cancelPoint=function(){ document.getElementById('pedit').classList.remove('show'); };
+
+// Installs report
+let INST=[];
+function loadInstalls(){
+  const el=document.getElementById('inst-list');
+  el.innerHTML='<div style="color:var(--muted);">⏳ טוען...</div>';
+  get(ref(db,'installs')).then(sn=>{
+    INST=Object.values(sn.val()||{}).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    document.getElementById('inst-t').textContent='('+INST.length+')';
+    el.innerHTML=INST.length?INST.map(r=>`<div class="report-row" style="border:2px solid #126F74;border-radius:12px;padding:.6rem .8rem;margin-bottom:.6rem"><strong>${esc(r.name||'ללא שם')}</strong><br><span style="color:var(--muted);">📅 ${esc(r.first||r.date||'—')} | 📱 ${esc(r.dev||(r.how==='android'?'אנדרואיד':'—'))}</span></div>`).join(''):'<div style="color:var(--muted);">אין נתונים עדיין</div>';
+  }).catch(()=>{el.innerHTML='<div style="color:var(--coral);">שגיאה</div>';});
+}
+document.getElementById('inst-box').addEventListener('toggle',e=>{if(e.target.open)loadInstalls();});
+document.getElementById('inst-re').addEventListener('click',loadInstalls);
+document.getElementById('inst-x').addEventListener('click',()=>{
+  if(!INST.length){showToast('אין נתונים');return;}
+  const q=v=>'"'+String(v||'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const csv='שם,תאריך,מכשיר\n'+INST.map(r=>[r.name||'ללא שם',r.first||r.date,r.dev||(r.how==='android'?'אנדרואיד':'')].map(q).join(',')).join('\n');
+  const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  const a=document.createElement('a');a.href=url;a.download='דוח-הורדות.csv';a.click();URL.revokeObjectURL(url);
+});
 
 // Report
 window._loadReport=function(){
