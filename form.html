@@ -589,7 +589,7 @@ function render() {
   else if (c.heroImg && imgs[c.heroImg]) { $("hero").src = imgs[c.heroImg]; $("hero").hidden = false; }
   /* שבב "חלוקה ביום..." הוסר מכל הטפסים — מועד החלוקה מופיע בכרטיס הספק באתר */
   if (minOrder()) { $("minChip").hidden = false; $("minChip").textContent = "מינימום הזמנה " + minOrder() + " ₪"; }
-  if (c.alert) document.querySelectorAll("[data-alert]").forEach(a => { a.hidden = false; a.innerHTML = ""; if (c.alertTitle) a.append(el("b", {}, c.alertTitle)); a.append(document.createTextNode(c.alert)); });
+  if (c.alert && !((c.alertTitle || "") + c.alert).includes("החלוקה הקרובה")) document.querySelectorAll("[data-alert]").forEach(a => { a.hidden = false; a.innerHTML = ""; if (c.alertTitle) a.append(el("b", {}, c.alertTitle)); a.append(document.createTextNode(c.alert)); });
   if (c.facts && c.facts.length) { $("facts").hidden = false; c.facts.forEach(t => $("facts").appendChild(el("span", {}, t))); }
   if (c.packImg && imgs[c.packImg]) { $("packImg").src = imgs[c.packImg]; $("packImg").hidden = false; $("packImg").onclick = () => zoom($("packImg").src, ""); }
   if (c.recommend) { $("rec").hidden = false; $("rec").textContent = "👈 " + c.recommend; }
