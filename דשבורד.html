@@ -248,7 +248,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-ctl .rowctl{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
   .of-ctl .rowctl button{font:inherit;font-weight:700;font-size:.9rem;min-height:44px;padding:.4rem .8rem;border-radius:10px;border:2px solid #126F74;background:#fff;color:#0E5A54;cursor:pointer}
   .of-cust{color:#0E5A54;text-decoration:underline;font:inherit;font-weight:800;background:none;border:0;padding:0;cursor:pointer}
-  .of-full{margin-top:.5rem;border-top:2px solid #9FB9B7;padding-top:.5rem}.of-full iframe{width:100%;height:75vh;border:2px solid #126F74;border-radius:12px}
+  .of-full{margin-top:.5rem}.of-full .btn{display:block;text-align:center;text-decoration:none}
   #sup-list.in-table{max-height:none!important;overflow:visible!important}
   #sup-list.in-table .drag-handle,#sup-list.in-table .sarrs,#sup-list.in-table .snum{display:none}
   .of-kpis .of-kc{cursor:pointer;border:2px solid #9FB9B7}.of-kpis .of-kc:hover,.of-kpis .of-kc:focus{background:#DDF0EF;outline:3px solid #126F74}
@@ -661,19 +661,19 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
       (f.head || []).forEach((h, k) => { if (META.test(h)) return; const v = String(r[k] == null ? "" : r[k]).trim(); if (!v || v === "0") return;
         const n = Number(v.replace(/[₪,\s]/g, "")); if (!isNaN(n) && n > 0) { items.push(esc(h) + " <b>× " + esc(v) + "</b>"); raw.push(n + " × " + h); } });
       const digits = ph.replace(/\D/g, ""), wa = digits ? "https://wa.me/" + (digits.startsWith("0") ? "972" + digits.slice(1) : digits) : "";
+      const ic = (f.head || []).findIndex(h => String(h).trim() === "מוצרים");
+      if (ic >= 0) String(r[ic] == null ? "" : r[ic]).split("\n").map(t => t.trim()).filter(Boolean).forEach(line => {
+        const m = line.match(/^(\d+)\s*(?:(?:יחידה|יחידות)\s*-|×)\s*(.+)$/); raw.push(m ? m[1] + " × " + m[2] : "1 × " + line); });
       const cu = custUrl(f, raw, name, ph, g(/מייל|mail/i), pt, note, r);
-      return '<div class="of-oc" style="--ofc:' + esc(f.color) + '"><div class="t"><span>' + (cu ? '<button type="button" class="of-cust" data-cust="' + esc(cu) + '" data-orig="' + esc(f.formUrl) + '" aria-expanded="false">' + esc(name) + '</button>' : esc(name)) + (/חדש/.test(nw) ? '<span class="of-new">חדש</span>' : "") + '</span><span>' + (tot ? esc(tot.replace(/[₪\s]/g, "")) + " ₪" : "") + '</span></div>' +
+      return '<div class="of-oc" style="--ofc:' + esc(f.color) + '"><div class="t"><span>' + (cu ? '<button type="button" class="of-cust" data-cust aria-expanded="false">' + esc(name) + '</button>' : esc(name)) + (/חדש/.test(nw) ? '<span class="of-new">חדש</span>' : "") + '</span><span>' + (tot ? esc(tot.replace(/[₪\s]/g, "")) + " ₪" : "") + '</span></div>' +
         '<div class="m">' + (showForm ? esc(f.emoji) + " " + esc(f.name) + " · " : "") + (pt ? "📍 " + esc(pt) : "") +
         (ph ? ' · <a href="tel:' + esc(digits) + '">' + esc(ph) + '</a>' + (wa ? ' · <a href="' + esc(wa) + '" target="_blank" rel="noopener">וואטסאפ</a>' : "") : "") + (when ? " · " + esc(when) : "") + '</div>' +
         (items.length ? '<div class="it">' + items.join(" · ") + '</div>' : "") + (note ? '<div class="m">📝 ' + esc(note) + '</div>' : "") +
-        '<div class="of-full" hidden><table class="of-tbl">' + (f.head || []).map((h, k) => String(r[k] == null ? "" : r[k]).trim() ? '<tr><th>' + esc(h) + '</th><td>' + esc(r[k]) + '</td></tr>' : "").join("") + '</table></div></div>';
+        (cu ? '<div class="of-full" hidden><a class="btn bt" href="' + esc(cu) + '" target="_blank" rel="noopener">👀 צפייה בטופס המלא שלה</a></div>' : "") + '</div>';
     }
     document.addEventListener("click", e => {
       const b = e.target.closest && e.target.closest("[data-cust]"); if (!b) return;
       const box = b.closest(".of-oc").querySelector(".of-full"), open = box.hidden;
-      if (open && !box.querySelector("iframe")) box.insertAdjacentHTML("beforeend",
-        '<p><a class="btn bt" href="' + esc(b.dataset.orig) + '" target="_blank" rel="noopener">🔗 לטופס המקורי</a> <a class="btn of-lb" href="' + esc(b.dataset.cust) + '" target="_blank" rel="noopener">⤢ הטופס שלה במסך מלא</a></p>' +
-        '<iframe title="טופס ההזמנה" src="' + esc(b.dataset.cust) + '"></iframe>');
       box.hidden = !open; b.setAttribute("aria-expanded", String(open));
     });
     function showDet(which, today) {

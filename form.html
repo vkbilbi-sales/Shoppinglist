@@ -1343,12 +1343,19 @@ function fillDraft(d) {
   let q = d.q && typeof d.q === "object" ? d.q : null;
   if (!q && d.it) {   // טיוטות ישנות: רק טקסט "2 × שם מוצר"
     q = {}; const nn = t => String(t || "").replace(/^🔥\s*/, "").replace(/\s+/g, " ").trim();
+    // השוואת שמות בלי אימוג'ים, פיסוק ופירוט בסוגריים – כך שגם שורה מהגיליון מסומנת
+    const key = t => String(t || "").replace(/[^\u05D0-\u05EAa-zA-Z0-9]/g, "");
+    const bare = t => key(String(t || "").replace(/\s*\([^()]*\)\s*$/, ""));
     String(d.it).split("\n").forEach(line => { const m = line.match(/^(\d+)\s*×\s*(.+)$/); if (!m) return;
-      const pr = CFG.products.find(p => nn(p.name) === nn(m[2])); if (pr) q[pr.id] = +m[1]; });
+      const t = m[2], list = CFG.products;
+      let pr = list.find(p => nn(p.name) === nn(t)) || list.find(p => key(p.name) === key(t)) || list.find(p => bare(p.name) === bare(t));
+      if (!pr) pr = list.filter(p => bare(p.name) && key(t).startsWith(bare(p.name))).sort((a, b) => bare(b.name).length - bare(a.name).length)[0];
+      if (pr) q[pr.id] = (q[pr.id] || 0) + +m[1]; });
   }
   Object.keys(q || {}).forEach(k => { if (k in qty) qty[k] = +q[k] || 0; });
   Object.keys(d.fl || {}).forEach(k => { if (k in fqty) fqty[k] = +d.fl[k] || 0; });
-  if (d.pt) document.querySelectorAll("input[name=point]").forEach(r => r.checked = r.value === d.pt);
+  if (d.pt) { const k = t => String(t || "").replace(/[^\u05D0-\u05EAa-zA-Z0-9]/g, ""), rs = [...document.querySelectorAll("input[name=point]")];
+    const hit = rs.find(r => r.value === d.pt) || rs.find(r => k(r.value) === k(d.pt)); if (hit) hit.checked = true; }
   showPointInfo(); renderProds();
   if (CFG.flavors && CFG.flavors.length) renderFlavors();
   if (!PEEK && d.di) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ id: d.di, t: Date.now() })); } catch (e) {} draftTouched = true; }
