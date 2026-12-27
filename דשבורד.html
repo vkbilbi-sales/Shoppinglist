@@ -247,7 +247,10 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   .of-xbox .of-form{margin:0}.of-xbox .of-h{display:none}
   .of-ctl .rowctl{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
   .of-ctl .rowctl button{font:inherit;font-weight:700;font-size:.9rem;min-height:44px;padding:.4rem .8rem;border-radius:10px;border:2px solid #126F74;background:#fff;color:#0E5A54;cursor:pointer}
-  .of-cust{color:#0E5A54;text-decoration:underline;font-weight:800}
+  .of-cust{color:#0E5A54;text-decoration:underline;font:inherit;font-weight:800;background:none;border:0;padding:0;cursor:pointer}
+  .of-full{margin-top:.5rem;border-top:2px solid #9FB9B7;padding-top:.5rem}.of-full iframe{width:100%;height:75vh;border:2px solid #126F74;border-radius:12px}
+  #sup-list.in-table{max-height:none!important;overflow:visible!important}
+  #sup-list.in-table .drag-handle,#sup-list.in-table .sarrs,#sup-list.in-table .snum{display:none}
   .of-kpis .of-kc{cursor:pointer;border:2px solid #9FB9B7}.of-kpis .of-kc:hover,.of-kpis .of-kc:focus{background:#DDF0EF;outline:3px solid #126F74}
   .of-kpis .of-kc small{display:block;font-size:.75rem;color:#126F74;text-decoration:underline}
   .of-st{width:100%;border-collapse:collapse;font-size:.95rem;margin-bottom:.8rem}
@@ -613,34 +616,35 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     }
     /* לחיצה על שם היצרן בטבלה פותחת מתחתיו את כל מה שקשור אליו */
     const OPENSUP = new Set();
-    function parkSups(root) {
-      const L = $("of-list");
-      root.querySelectorAll(".of-xbox > .of-form").forEach(n => {
-        const twin = [...document.querySelectorAll('.of-form[data-fid="' + n.dataset.fid + '"]')].some(m => m !== n);
-        if (twin) n.remove(); else L.appendChild(n);
-      });
-      if (window.rkOfPlace) window.rkOfPlace();
+    /* רשימת הספקים עצמה (עם כל הכפתורים וההגדרות) עוברת אל מתחת לשורה בטבלה, ומוצג בה רק היצרן שנבחר */
+    function parkSups() {
+      const L = $("sup-list"), M = $("sup-msg"), home = document.getElementById("sup-home");
+      if (L && home && L.classList.contains("in-table")) { L.classList.remove("in-table"); delete L.dataset.only; home.before(L); if (M) home.before(M); }
     }
     function openSup(i) {
       const fid = formId(DATA.forms[i].formUrl), tr = document.querySelector('#of-sum .of-xrow[data-x="' + i + '"]');
-      const n = document.querySelector('.of-form[data-fid="' + fid + '"]');
-      if (!tr || !n) return;
-      const box = tr.firstChild.firstChild;
-      box.innerHTML = '<div class="of-ctl"></div>';
-      n.classList.remove("ofc-closed"); box.appendChild(n);
-      const ctl = () => { const h = window.rkRowCtl ? window.rkRowCtl(fid) : ""; const c = box.querySelector(".of-ctl"); if (c && c.__h !== h) { c.__h = h; c.innerHTML = h.replace(/ id="[^"]*"/g, ""); } };
-      ctl(); clearInterval(box.__t); box.__t = setInterval(() => box.isConnected && !tr.hidden ? ctl() : clearInterval(box.__t), 700);
+      if (!tr) return;
+      document.querySelectorAll("#of-sum .of-xrow:not([hidden])").forEach(closeSup);
+      const box = tr.firstChild.firstChild, L = $("sup-list"), M = $("sup-msg");
+      const h = window.rkSupOpen ? window.rkSupOpen(fid) : "";
+      if (!h || !L) { box.innerHTML = '<p class="lk-p">טוען את פרטי היצרן… לחצי שוב בעוד רגע.</p>'; tr.hidden = false; return; }
+      if (!document.getElementById("sup-home")) { const m = document.createElement("span"); m.id = "sup-home"; m.hidden = true; L.before(m); }
+      box.innerHTML = ""; L.classList.add("in-table"); L.dataset.only = h;
+      let st = document.getElementById("sup-only"); if (!st) { st = document.createElement("style"); st.id = "sup-only"; document.head.appendChild(st); }
+      st.textContent = '#sup-list.in-table .sup-row:not([data-h="' + h + '"]),#sup-list.in-table>:not(:has([data-h="' + h + '"])):not([data-h="' + h + '"]),#sup-list.in-table .sup-grp>:not(.sup-row):not(:has([data-h="' + h + '"])){display:none!important}';
+      box.appendChild(L); if (M) box.appendChild(M);
+      window.rkSupShow(h);
       tr.hidden = false; OPENSUP.add(fid);
       const b = document.querySelector('#of-sum [data-fi="' + i + '"][data-goform]'); if (b) b.setAttribute("aria-expanded", "true");
     }
     function closeSup(tr) {
-      parkSups(tr); tr.hidden = true;
+      parkSups(); tr.hidden = true;
       const i = tr.dataset.x; OPENSUP.delete(formId(DATA.forms[+i].formUrl));
       const b = document.querySelector('#of-sum [data-fi="' + i + '"][data-goform]'); if (b) b.setAttribute("aria-expanded", "false");
     }
     function toggleSup(i) { const tr = document.querySelector('#of-sum .of-xrow[data-x="' + i + '"]'); if (!tr) return; if (tr.hidden) openSup(i); else closeSup(tr); }
-    // עריכה מכרטיס הספקים: קודם מחזירים את הטופס למקומו
-    document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-fed]")) document.querySelectorAll("#of-sum .of-xrow:not([hidden])").forEach(closeSup); }, true);
+    // כשחוזרים לכרטיס "מאגר ספקים" הרשימה חוזרת למקומה
+    document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#sups-card")) document.querySelectorAll("#of-sum .of-xrow:not([hidden])").forEach(closeSup); }, true);
 
     /* לחיצה על שם לקוח: הטופס שלו כמו שהלקוח רואה אותו, לצפייה בלבד */
     function custUrl(f, items, name, phone, mail, pt, note, r) {
@@ -658,11 +662,20 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         const n = Number(v.replace(/[₪,\s]/g, "")); if (!isNaN(n) && n > 0) { items.push(esc(h) + " <b>× " + esc(v) + "</b>"); raw.push(n + " × " + h); } });
       const digits = ph.replace(/\D/g, ""), wa = digits ? "https://wa.me/" + (digits.startsWith("0") ? "972" + digits.slice(1) : digits) : "";
       const cu = custUrl(f, raw, name, ph, g(/מייל|mail/i), pt, note, r);
-      return '<div class="of-oc" style="--ofc:' + esc(f.color) + '"><div class="t"><span>' + (cu ? '<a class="of-cust" href="' + esc(cu) + '" target="_blank" rel="noopener">' + esc(name) + '</a>' : esc(name)) + (/חדש/.test(nw) ? '<span class="of-new">חדש</span>' : "") + '</span><span>' + (tot ? esc(tot.replace(/[₪\s]/g, "")) + " ₪" : "") + '</span></div>' +
+      return '<div class="of-oc" style="--ofc:' + esc(f.color) + '"><div class="t"><span>' + (cu ? '<button type="button" class="of-cust" data-cust="' + esc(cu) + '" data-orig="' + esc(f.formUrl) + '" aria-expanded="false">' + esc(name) + '</button>' : esc(name)) + (/חדש/.test(nw) ? '<span class="of-new">חדש</span>' : "") + '</span><span>' + (tot ? esc(tot.replace(/[₪\s]/g, "")) + " ₪" : "") + '</span></div>' +
         '<div class="m">' + (showForm ? esc(f.emoji) + " " + esc(f.name) + " · " : "") + (pt ? "📍 " + esc(pt) : "") +
         (ph ? ' · <a href="tel:' + esc(digits) + '">' + esc(ph) + '</a>' + (wa ? ' · <a href="' + esc(wa) + '" target="_blank" rel="noopener">וואטסאפ</a>' : "") : "") + (when ? " · " + esc(when) : "") + '</div>' +
-        (items.length ? '<div class="it">' + items.join(" · ") + '</div>' : "") + (note ? '<div class="m">📝 ' + esc(note) + '</div>' : "") + '</div>';
+        (items.length ? '<div class="it">' + items.join(" · ") + '</div>' : "") + (note ? '<div class="m">📝 ' + esc(note) + '</div>' : "") +
+        '<div class="of-full" hidden><table class="of-tbl">' + (f.head || []).map((h, k) => String(r[k] == null ? "" : r[k]).trim() ? '<tr><th>' + esc(h) + '</th><td>' + esc(r[k]) + '</td></tr>' : "").join("") + '</table></div></div>';
     }
+    document.addEventListener("click", e => {
+      const b = e.target.closest && e.target.closest("[data-cust]"); if (!b) return;
+      const box = b.closest(".of-oc").querySelector(".of-full"), open = box.hidden;
+      if (open && !box.querySelector("iframe")) box.insertAdjacentHTML("beforeend",
+        '<p><a class="btn bt" href="' + esc(b.dataset.orig) + '" target="_blank" rel="noopener">🔗 לטופס המקורי</a> <a class="btn of-lb" href="' + esc(b.dataset.cust) + '" target="_blank" rel="noopener">⤢ הטופס שלה במסך מלא</a></p>' +
+        '<iframe title="טופס ההזמנה" src="' + esc(b.dataset.cust) + '"></iframe>');
+      box.hidden = !open; b.setAttribute("aria-expanded", String(open));
+    });
     function showDet(which, today) {
       const forms = DATA.forms, list = which === "all" ? forms.map((f, i) => i) : [+which];
       let n = 0, html = "";
@@ -691,7 +704,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
         .sort((a, b) => (b.n - a.n) || (a.i - b.i));
       const nb = (n, w, t, lbl) => '<button type="button" class="of-nb" data-det="' + w + '"' + (t ? ' data-today="1"' : "") + (n ? "" : " disabled") + ' aria-label="' + esc(lbl) + '">' + fmt(n) + '</button>';
       const N = info.reduce((a, x) => a + x.n, 0), TD = info.reduce((a, x) => a + x.td, 0), T = info.reduce((a, x) => a + (x.tot || 0), 0);
-      parkSups(el);
+      parkSups();
       el.innerHTML = '<div class="of-scroll" style="max-height:none"><table class="of-st"><thead><tr><th>טופס</th><th>הזמנות</th><th>היום</th><th>סה"כ ₪</th><th>חדשים</th></tr></thead><tbody>' +
         info.map(x => '<tr' + (x.n ? "" : ' class="z"') + '><td>' + esc(x.f.emoji) + ' <button type="button" class="of-lnk" data-fi="' + x.i + '" data-goform="' + esc(formId(x.f.formUrl) || "") + '" data-gourl="' + esc(x.f.formUrl || "") + '" aria-expanded="false" aria-label="פתיחת כל הפרטים של ' + esc(x.f.name) + '">' + esc(x.f.name) + '</button> <button type="button" class="of-lnk" data-frsum="' + x.i + '" aria-label="איפוס הטופס ' + esc(x.f.name) + '">🔄 איפוס</button></td><td>' + nb(x.n, x.i, false, "הזמנות של " + x.f.name) + '</td><td>' + nb(x.td, x.i, true, "הזמנות היום של " + x.f.name) + '</td><td>' + (x.tot == null ? "—" : fmt(Math.round(x.tot))) + '</td><td>' + (x.nw == null ? "—" : fmt(x.nw)) + '</td></tr><tr class="of-xrow" data-x="' + x.i + '" hidden><td colspan="5"><div class="of-xbox"></div></td></tr>').join("") +
         '</tbody><tfoot><tr><td>סה"כ</td><td>' + nb(N, "all", false, "כל ההזמנות") + '</td><td>' + nb(TD, "all", true, "כל ההזמנות של היום") + '</td><td>' + fmt(Math.round(T)) + '</td><td></td></tr></tfoot></table></div>';
@@ -2472,8 +2485,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   const txt=v==="auto"?"חזר לשעות הקבועות":v==="open"?"פתוח להזמנות":"סגור להזמנות";
   dMsg(`נשמר ✓ ${s.n}: ${txt}.`+(K.k==="mypips"?" לא לשכוח לשנות גם בחנות במייפיפס.":"")+(!formOk?" ⚠️ באתר זה עודכן, אבל הטופס עצמו לא – ראי את ההערה בכרטיס.":""))});
 
-window.rkRowCtl=fid=>{const A=(DATA&&DATA.suppliers)||[];const i=A.findIndex(x=>{const K=fKind(x);return K.k==="site"&&K.id===fid});return i<0?"":rowCtl(A[i],i)};
-window.rkOfPlace=()=>ofPlace();
+window.rkSupOpen=fid=>{const A=(DATA&&DATA.suppliers)||[];const x=A.find(x=>{const K=fKind(x);return K.k==="site"&&K.id===fid});return x?x.h:""};
+window.rkSupShow=h=>{$("sup-q").value="";SUPOPEN.add(h);OFOPEN.add(h);supsRender();ofPlace();const sl=document.getElementById("ofs-"+h);if(sl){sl.hidden=false;sl.open=true}};
 // ---- הטפסים שבנינו מופיעים בתוך השורה של הספק (מועברים מכרטיס "טפסי הזמנה", עם כל הכפתורים שלהם) ----
 const OFOPEN=new Set();
 const uNorm=u=>String(u||"").trim().replace(/^https?:\/\//i,"").replace(/\/+$/,"").toLowerCase();
