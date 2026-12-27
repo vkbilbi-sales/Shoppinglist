@@ -1046,6 +1046,7 @@ header .road-cap b,.road-cap b{font-size:25px!important;line-height:1.3!importan
 .ct-ic{font-size:30px;width:54px;height:54px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
 .ct-tile h3{margin:0;font-size:20px;font-weight:800;color:var(--leaf-deep);line-height:1.2}
 .ct-who{margin:0;font-size:15px}
+.ct-who .ct-cname{display:block;font-size:34px;line-height:1.2;color:var(--leaf-deep)}
 .ct-phone{white-space:nowrap;font-size:17px;font-weight:800;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .ct-phone.big{font-size:26px}
 .ct-grid.one .ct-phone{font-size:22px}
@@ -2085,7 +2086,7 @@ function renderCourTiles(){const g=$("ct-grid");if(!g)return;
     if(ga===null)return `<button type="button" class="ct-tile ct-pick" data-ctile="${gr.ix[0]}"><span class="ct-ic" aria-hidden="true">🛵</span><span class="ct-name">שליחות ${esc(gr.area)}</span>${names.length?`<span class="ct-names">${names.length>1?"השליחים":"השליח"}: ${names.map(esc).join(" · ")}</span>`:""}</button>`;
     const c=COURIERS[ci];
     const pick=gr.ix.length>1?`<p class="ct-who" id="ct-two">בנקודה הזאת יש ${gr.ix.length} שליחים. בוחרים למי לשלוח:</p><div class="ct-two" role="group" aria-labelledby="ct-two">${gr.ix.map(i=>`<button type="button" class="ct-who-b" data-ctwho="${i}" aria-pressed="${i===ci}">${i===ci?"✓ ":""}${esc(COURIERS[i].name)}</button>`).join("")}</div>`:"";
-    return `<article class="ct-tile on"><span class="ct-ic" aria-hidden="true">🛵</span><h3>שליחות ${esc(gr.area)}</h3>${pick}<p class="ct-who">השליח שלכם: <b>${esc(c.name)}</b></p>${tel(c.phone)}${c.note?`<p class="ct-note">${esc(c.note)}</p>`:""}<button class="linkbtn" type="button" data-ctreset>החלפת נקודה</button></article>`}).join("");
+    return `<article class="ct-tile on"><span class="ct-ic" aria-hidden="true">🛵</span><h3>שליחות ${esc(gr.area)}</h3>${pick}<p class="ct-who">השליח שלכם: <b class="ct-cname">${esc(c.name)}</b></p>${tel(c.phone)}${c.note?`<p class="ct-note">${esc(c.note)}</p>`:""}<button class="linkbtn" type="button" data-ctreset>החלפת נקודה</button></article>`}).join("");
   g.classList.toggle("one",ci>=0);const f=$("ct-form");if(f)f.hidden=ci<0}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ctile],[data-ctwho]");if(!b)return;let i=+(b.dataset.ctile??b.dataset.ctwho);if(!cOn(i))return;
   if(b.dataset.ctile!==undefined&&cOn(me.carea)&&(COURIERS[+me.carea].area||"").trim()===(COURIERS[i].area||"").trim())i=+me.carea;
