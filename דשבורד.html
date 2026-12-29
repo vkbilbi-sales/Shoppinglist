@@ -1411,7 +1411,7 @@ function when(ts){const d=new Date(ts),m=Math.round((Date.now()-ts)/6e4);
   if(m<60)return "לפני "+Math.max(1,m)+" דק׳";if(m<24*60)return "לפני "+Math.round(m/60)+" שע׳";
   return d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric"})+" "+d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}
 function stamp(ts){const d=new Date(ts);
-  return d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric",year:"numeric"})+" בשעה "+d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}
+  return d.toLocaleDateString("he-IL",{day:"numeric",month:"numeric",year:"numeric"})+" בשעה "+d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}
 // מי שכבר הזמין (לפי טלפון בגיליון של אותו טופס) לא מופיע – גם אם שלח ממכשיר או דפדפן אחר
 const tel=v=>String(v??"").replace(/\D/g,"").slice(-9);
 function ordered(f,x){const d=window.__rkOrders;const fm=d&&(d.forms||[]).find(y=>new RegExp("[?&]f="+f+"(?:[&#]|$)").test(String(y.formUrl||"")));
