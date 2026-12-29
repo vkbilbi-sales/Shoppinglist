@@ -1373,7 +1373,7 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
   <!-- הזמנות שלא הושלמו בטפסי ההזמנה (טיוטות מ-formdrafts) -->
   <div class="card" id="dr-card">
     <div class="slabel">🛒 הזמנות שלא הושלמו</div>
-    <p class="lk-p">לקוחות שמילאו שם וטלפון בטופס הזמנה ולא שלחו. "👀 הצצה בטופס" פותח את הטופס בדיוק כמו שהלקוח השאיר אותו (בלי אפשרות לשלוח). בהודעת הוואטסאפ יש ללקוח לינק שממשיך מאיפה שעצר. מי שבסוף שלח הזמנה יורד מהרשימה לבד. לוחצים "💬 וואטסאפ", ההודעה נפתחת מוכנה בווטסאפ שלך, ואת רק לוחצת שליחה. מוצגות טיוטות מ-7 הימים האחרונים; טיוטות בנות יותר משבועיים נמחקות.</p>
+    <p class="lk-p">לקוחות שהתחילו לסמן מוצרים בטופס הזמנה ולא שלחו. "👀 הצצה בטופס" פותח את הטופס בדיוק כמו שהלקוח השאיר אותו (בלי אפשרות לשלוח). בהודעת הוואטסאפ יש ללקוח לינק שממשיך מאיפה שעצר. מי שבסוף שלח הזמנה יורד מהרשימה לבד. לוחצים "💬 וואטסאפ", ההודעה נפתחת מוכנה בווטסאפ שלך, ואת רק לוחצת שליחה. מוצגות טיוטות מ-7 הימים האחרונים; טיוטות בנות יותר משבועיים נמחקות.</p>
     <div class="st-sum" id="dr-sum"></div>
     <div id="dr-list"><p class="lk-p">טוען…</p></div>
     <button class="btn bg bfull" type="button" id="dr-reload">🔄 רענון</button>
@@ -1455,6 +1455,7 @@ async function load(){
       if(now-(x.ts||0)>14*DAY){remove(ref(db,"formdrafts/"+f+"/"+id)).catch(()=>{});continue}
       if(now-(x.ts||0)>7*DAY)continue;
       if(ordered(f,x))continue;
+      if(!x.wa&&!x.items&&!Object.keys(x.fl||{}).length)continue;   // רק מי שהתחיל לסמן מוצרים, או לקוח מהחלוקה הקודמת
       rows.push([id,x])}
     rows.sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
     if(rows.length){groups.push([f,rows]);n+=rows.length}
@@ -1464,7 +1465,7 @@ async function load(){
   $("dr-list").innerHTML=n?groups.map(([f,rows])=>`<h3 class="dr-form">${esc(rows[0][1].title||f)} (${rows.length})</h3>`+rows.map(([id,x])=>`
     <div class="dr-item${x.sentAt?" sent":""}">
       <div class="dr-top"><span class="dr-name">${esc(x.name)}</span><span class="dr-when">${esc(when(x.ts||0))}</span></div>
-      <div class="dr-stage ${x.items?"st-cart":"st-none"}">${x.wa?"🔁 לקוח מהחלוקה הקודמת – עוד לא הזמין השבוע":x.items?"🛒 בחר/ה מוצרים ועצר/ה לפני השליחה":"✋ עצר/ה אחרי שם וטלפון – עוד לא בחר/ה מוצרים"}${x.pt?" · 📍 "+esc(x.pt):""}</div>
+      <div class="dr-stage ${x.items?"st-cart":"st-none"}">${x.wa?"🔁 לקוח מהחלוקה הקודמת – עוד לא הזמין השבוע":x.items?"🛒 בחר/ה מוצרים ועצר/ה לפני השליחה":"🛒 התחיל/ה לבחור ועצר/ה לפני השליחה"}${x.pt?" · 📍 "+esc(x.pt):""}</div>
       <div class="dr-items">${x.items?esc(x.items)+(x.total?"\nסה״כ: "+esc(x.total)+" ₪":""):""}</div>
       <div class="dr-btns">
         <a class="dr-peek" href="${esc(peekUrl(x,f,id))}" target="_blank" rel="noopener" aria-label="הצצה בטופס של ${esc(x.name)}">👀 הצצה בטופס</a>
