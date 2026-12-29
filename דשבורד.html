@@ -1410,6 +1410,8 @@ const DAY=864e5;
 function when(ts){const d=new Date(ts),m=Math.round((Date.now()-ts)/6e4);
   if(m<60)return "לפני "+Math.max(1,m)+" דק׳";if(m<24*60)return "לפני "+Math.round(m/60)+" שע׳";
   return d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric"})+" "+d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}
+function stamp(ts){const d=new Date(ts);
+  return d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric",year:"numeric"})+" בשעה "+d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}
 // מי שכבר הזמין (לפי טלפון בגיליון של אותו טופס) לא מופיע – גם אם שלח ממכשיר או דפדפן אחר
 const tel=v=>String(v??"").replace(/\D/g,"").slice(-9);
 function ordered(f,x){const d=window.__rkOrders;const fm=d&&(d.forms||[]).find(y=>new RegExp("[?&]f="+f+"(?:[&#]|$)").test(String(y.formUrl||"")));
@@ -1464,7 +1466,7 @@ async function load(){
   $("dr-sum").textContent=n?n+" הזמנות שלא הושלמו ב-7 הימים האחרונים":"";
   $("dr-list").innerHTML=n?groups.map(([f,rows])=>`<h3 class="dr-form">${esc(rows[0][1].title||f)} (${rows.length})</h3>`+rows.map(([id,x])=>`
     <div class="dr-item${x.sentAt?" sent":""}">
-      <div class="dr-top"><span class="dr-name">${esc(x.name)}</span><span class="dr-when">${esc(when(x.ts||0))}</span></div>
+      <div class="dr-top"><span class="dr-name">${esc(x.name)}</span><span class="dr-when">${esc(stamp(x.ts||0))}</span></div>
       <div class="dr-stage ${x.items?"st-cart":"st-none"}">${x.wa?"🔁 לקוח מהחלוקה הקודמת – עוד לא הזמין השבוע":x.items?"🛒 בחר/ה מוצרים ועצר/ה לפני השליחה":"🛒 התחיל/ה לבחור ועצר/ה לפני השליחה"}${x.pt?" · 📍 "+esc(x.pt):""}</div>
       <div class="dr-items">${x.items?esc(x.items)+(x.total?"\nסה״כ: "+esc(x.total)+" ₪":""):""}</div>
       <div class="dr-btns">
