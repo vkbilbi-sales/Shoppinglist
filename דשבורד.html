@@ -297,18 +297,20 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
 
     async function load() {
       const k = getKey();
-      if (!k) { $("of-login").hidden = false; $("of-top").hidden = true; try { if (!JSON.parse(localStorage.getItem("rk-pending-done") || "{}")["hanoch-natorina-2026-12-07"]) pendBar("⏳ מחכה עדכון לטופס של חנוך – יופעל אחרי הכנסת המפתח למטה."); } catch (e) {} return; }
+      const failed = () => { window.__rkOrdersErr = true; document.dispatchEvent(new CustomEvent("rk-forms-failed")); };
+      if (!k) { failed(); $("of-login").hidden = false; $("of-top").hidden = true; try { if (!JSON.parse(localStorage.getItem("rk-pending-done") || "{}")["hanoch-natorina-2026-12-07"]) pendBar("⏳ מחכה עדכון לטופס של חנוך – יופעל אחרי הכנסת המפתח למטה."); } catch (e) {} return; }
       $("of-login").hidden = true; $("of-top").hidden = false;
       $("of-list").innerHTML = '<p class="lk-p">טוען הזמנות…</p>';
       try {
         const r = await fetch(HUB + "?api=data&k=" + encodeURIComponent(k), { credentials: "omit" });
         const j = await r.json();
-        if (!j.ok) { pendBar("⚠️ עדכון חנוך: המפתח לא התקבל", "#C9393B"); setKey(""); $("of-list").innerHTML = '<p class="of-err">המפתח לא נכון. נסי שוב.</p>'; $("of-login").hidden = false; $("of-top").hidden = true; return; }
+        if (!j.ok) { failed(); pendBar("⚠️ עדכון חנוך: המפתח לא התקבל", "#C9393B"); setKey(""); $("of-list").innerHTML = '<p class="of-err">המפתח לא נכון. נסי שוב.</p>'; $("of-login").hidden = false; $("of-top").hidden = true; return; }
         await loadReset();
         render(j.data);
         runPending().catch(() => {});
       } catch (e) {
         const why = String(e && e.message || e || "").slice(0, 160);
+        if (!window.__rkOrders) failed();
         $("of-list").innerHTML = '<p class="of-err">לא הצלחנו לטעון את ההזמנות. נסי לרענן.' + (why ? '<br><small dir="ltr">' + esc(why) + '</small>' : '') + '</p>';
         pendBar("⚠️ לא הצלחנו לטעון את רשימת הטפסים – נסי לרענן." + (why ? ' <small dir="ltr">(' + esc(why) + ')</small>' : ''), "#C9393B");
       }
@@ -364,10 +366,11 @@ body{font-family:'Heebo',sans-serif;font-size:16px;background:linear-gradient(15
     // טפסים שיש להם לחצני "שבוע חדש" ו"החזרת השבוע האחרון"
     const WEEKF = ["napoli", "hummus", "monka", "rosenberg", "kamara", "protein", "hanoch", "noorz", "barama", "lotus", "eggs", "erlich"];
     const formId = u => (String(u || "").match(/[?&]f=([\w-]+)/) || [])[1] || "";
+    window.__rkLoadOrders = load;
     function render(d) {
       // טופס שהגיליון שלו לא נקרא (שדה error) מגיע בלי טבלאות – משלימים ריק כדי שטופס אחד לא יפיל את כל הרשימה
       ((d && d.forms) || []).forEach(f => { ["byPoint", "rows", "head", "qtyHead", "recent"].forEach(k => { if (!Array.isArray(f[k])) f[k] = []; }); f.byPoint.forEach(p => { if (!Array.isArray(p.q)) p.q = []; }); });
-      DATA = d; window.__rkOrders = d;
+      DATA = d; window.__rkOrders = d; window.__rkOrdersErr = false;
       $("of-upd").textContent = "עודכן " + d.updated;
       $("of-kpis").hidden = false;
       const since0 = sinceReset(d), since = since0 && RESET.at ? since0 : null;
@@ -1414,12 +1417,17 @@ function stamp(ts){const d=new Date(ts);
   return d.toLocaleDateString("he-IL",{day:"numeric",month:"numeric",year:"numeric"})+" בשעה "+d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}
 // מי שכבר הזמין (לפי טלפון בגיליון של אותו טופס) לא מופיע – גם אם שלח ממכשיר או דפדפן אחר
 const tel=v=>String(v??"").replace(/\D/g,"").slice(-9);
-function ordered(f,x){const d=window.__rkOrders;const fm=d&&(d.forms||[]).find(y=>new RegExp("[?&]f="+f+"(?:[&#]|$)").test(String(y.formUrl||"")));
-  if(!fm||tel(x.phone).length<9)return false;const pi=(fm.head||[]).findIndex(h=>/טלפון|נייד/.test(h));if(pi<0)return false;
-  const di=fm.head.findIndex(h=>/תאריך|זמן|נשלח/.test(h));
-  return (fm.rows||[]).some(r=>{if(tel(r[pi])!==tel(x.phone))return false;const m=String(r[di]??"").match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/);
+const formOrders=f=>{const d=window.__rkOrders;return d&&(d.forms||[]).find(y=>new RegExp("[?&]f="+f+"(?:[&#]|$)").test(String(y.formUrl||"")))};
+const norm=v=>String(v??"").trim().replace(/\s+/g," ").toLowerCase();
+function ordered(f,x){const fm=formOrders(f);if(!fm)return false;const head=(fm.head||[]).map(String);
+  const col=re=>head.findIndex(h=>re.test(h)&&!/קודמ|אחרונ|מוצר/.test(h));
+  const pi=col(/טלפון|נייד/),ei=col(/מייל|mail/i),ni=col(/שם/),di=col(/תאריך|זמן|נשלח/);
+  return (fm.rows||[]).some(r=>{
+    const same=(pi>=0&&tel(x.phone).length>=9&&tel(r[pi])===tel(x.phone))||(ei>=0&&norm(x.email)&&norm(r[ei])===norm(x.email))||(ni>=0&&norm(x.name).includes(" ")&&norm(r[ni])===norm(x.name));
+    if(!same)return false;const m=String(r[di]??"").match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/);
     if(!m)return true;const t=new Date(+m[3]<100?2000+ +m[3]:+m[3],m[2]-1,+m[1]).getTime();return t>=(x.ts||0)-7*DAY})}
 document.addEventListener("rk-forms-rendered",()=>load());
+document.addEventListener("rk-forms-failed",()=>load());
 // אימוג'ים לפי סוג הספק (הקטגוריה של הספק באתר)
 const EMO={veg:"🍅🥒🥬",dairy:"🥚🧀🥛",meat:"🥩🍗🐟",bake:"🥐🥖🥟",cooked:"🧆🥙🍲",sweet:"🍪🍫🧁",pantry:"🫒🍯🥫",well:"🌿🧴💆‍♀️"};
 let SUPS=[];
@@ -1448,6 +1456,10 @@ async function load(){
     const [snap,ss]=await Promise.all([get(ref(db,"formdrafts")),get(ref(db,"site5/suppliers")).catch(()=>null)]);ALL=snap.val()||{};
     const sv=ss&&ss.val();SUPS=Array.isArray(sv)?sv:Object.values(sv||{});
   }catch(e){$("dr-list").innerHTML='<p class="lk-p">לא הצלחתי לטעון את ההזמנות שלא הושלמו. אם זו הפעם הראשונה, צריך להוסיף הרשאה ב-Firebase (Claude יעזור).</p>';return}
+  // לא מציגים רשימה לפני שיודעים מי כבר הזמין
+  if(!window.__rkOrders&&!window.__rkOrdersErr){$("dr-list").innerHTML='<p class="lk-p">⏳ בודק מי כבר הזמין… הרשימה תופיע כשההזמנות ייטענו.</p>';return}
+  const warn=window.__rkOrdersErr?'<p class="of-err">⚠️ ההזמנות לא נטענו, ולכן לא נבדק מי כבר הזמין. כדאי לרענן לפני ששולחים הודעות.</p>':"";
+  const unchecked=f=>{const fm=formOrders(f);return !warn&&(!fm||fm.error)?'<p class="of-err">⚠️ לא ניתן לבדוק מי כבר הזמין בטופס הזה.</p>':""};
   const now=Date.now(),groups=[];let n=0;
   for(const [f,ds] of Object.entries(ALL)){
     if(SUPS.length&&!supOf(f))continue;   // רק טפסים שיש להם כרטיס ספק באתר הבית
@@ -1464,7 +1476,7 @@ async function load(){
   }
   groups.sort((a,b)=>(b[1][0][1].ts||0)-(a[1][0][1].ts||0));
   $("dr-sum").textContent=n?n+" הזמנות שלא הושלמו ב-7 הימים האחרונים":"";
-  $("dr-list").innerHTML=n?groups.map(([f,rows])=>`<h3 class="dr-form">${esc(rows[0][1].title||f)} (${rows.length})</h3>`+rows.map(([id,x])=>`
+  $("dr-list").innerHTML=warn+(n?groups.map(([f,rows])=>`<h3 class="dr-form">${esc(rows[0][1].title||f)} (${rows.length})</h3>`+unchecked(f)+rows.map(([id,x])=>`
     <div class="dr-item${x.sentAt?" sent":""}">
       <div class="dr-top"><span class="dr-name">${esc(x.name)}</span><span class="dr-when">${esc(stamp(x.ts||0))}</span></div>
       <div class="dr-stage ${x.items?"st-cart":"st-none"}">${x.wa?"🔁 לקוח מהחלוקה הקודמת – עוד לא הזמין השבוע":x.items?"🛒 בחר/ה מוצרים ועצר/ה לפני השליחה":"🛒 התחיל/ה לבחור ועצר/ה לפני השליחה"}${x.pt?" · 📍 "+esc(x.pt):""}</div>
@@ -1475,7 +1487,7 @@ async function load(){
         <button class="dr-del" type="button" data-del="${esc(f)}/${esc(id)}" aria-label="הסרה מהרשימה: ${esc(x.name)}">✓ טופל – להסיר</button>
         ${x.sentAt?`<span class="dr-sent">✓ נשלחה הודעה ${esc(when(x.sentAt))}</span>`:""}
       </div>
-    </div>`).join("")).join(""):'<p class="lk-p">אין כרגע הזמנות שלא הושלמו 👍</p>';
+    </div>`).join("")).join(""):'<p class="lk-p">אין כרגע הזמנות שלא הושלמו 👍</p>');
 }
 $("dr-list").addEventListener("click",e=>{
   const s=e.target.closest("[data-sent]");
@@ -1483,7 +1495,8 @@ $("dr-list").addEventListener("click",e=>{
   const d=e.target.closest("[data-del]");
   if(d){d.disabled=true;remove(ref(db,"formdrafts/"+d.dataset.del)).then(load).catch(()=>{d.disabled=false})}
 });
-$("dr-reload").onclick=load;
+// רענון טוען מחדש גם את ההזמנות, כדי לתפוס מי שהזמין מאז שהדף נפתח
+$("dr-reload").onclick=()=>{if(!window.__rkLoadOrders)return load();window.__rkOrders=null;window.__rkOrdersErr=false;load();window.__rkLoadOrders()};
 load();
 </script>
 
