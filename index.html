@@ -1961,7 +1961,7 @@ function renderGrid(){
     <div class="mini-awning" aria-hidden="true"></div>
     ${blob(s.cov)?`<img class="cover" src="${esc(blob(s.cov))}" alt="" loading="lazy">`:""}
     <div class="top">${blob(s.img)?`<img class="mark logo-mark" src="${esc(blob(s.img))}" alt="" loading="lazy">`:`<div class="mark" aria-hidden="true">${initial(s.n)}</div>`}
-      <div><div class="cat">${C.label}</div><h3>${esc(s.n)}</h3>
+      <div><h3>${esc(s.n)}</h3>
       ${isOpen(s)?`<p class="c-status st-open"><i aria-hidden="true"></i>${closeAt(s)?"פתוח להזמנות עד "+closeShort(s):"פתוח להזמנות"}</p>`:s.o?(s.fo==="closed"?'<div class="shut-box"><b>🔒 היצרן סגור להזמנות</b><span>אפשר להיכנס, להסתכל ולהתרשם – אבל כרגע אי אפשר להזמין</span></div>':""):nextLine(s)}${freqLine(s)}
       <div class="badges">${ksBadge(s)}${String(s.tags||"").split(/[,،]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span class="badge tag">${esc(x)}</span>`).join("")}${s.f?'<span class="badge fri">🚚 יום שישי, משלוח עד הבית</span>':""}${s.dd?`<span class="badge fri">📦 יחולק ב${esc(s.dd)}</span>`:""}</div></div></div>${s.ksd?`<div class="ksd-panel" id="ksd-${esc(s.h)}" hidden><b>כשרות</b><p>${esc(s.ksd).replace(/\n/g,"<br>")}</p></div>`:""}
     <dl class="rows"${!isOpen(s)&&s.o?" hidden":""}>
